@@ -8039,3 +8039,47 @@ tr.step-just-updated td {
 .btn-online-tip-apply:hover {
   opacity: 0.92;
 }
+
+/* ==========================================================================
+   📊 In-App Digital Quiz Gradebook Auto-Refresh & Live Pulse Styles
+   ========================================================================== */
+@keyframes livePulseDot {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    transform: scale(0.95);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    transform: scale(1.1);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    transform: scale(0.95);
+  }
+}
+
+.live-pulse-dot {
+  width: 8px;
+  height: 8px;
+  background-color: #10b981;
+  border-radius: 50%;
+  display: inline-block;
+  animation: livePulseDot 2s infinite ease-in-out;
+}
+
+@keyframes statPopAnim {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+    color: #059669;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.stat-pop-anim {
+  animation: statPopAnim 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}

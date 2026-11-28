@@ -648,6 +648,16 @@
           answers: userAnswers
         };
 
+        // Cache locally for instant multi-tab sync
+        try {
+          const lKey = 'alps_quiz_subs_' + payload.quizId;
+          const ex = JSON.parse(localStorage.getItem(lKey) || '[]');
+          const idx = ex.findIndex(s => (s.studentName || '').trim().toLowerCase() === payload.studentName.toLowerCase());
+          if (idx >= 0) ex[idx] = payload;
+          else ex.push(payload);
+          localStorage.setItem(lKey, JSON.stringify(ex));
+        } catch (e) {}
+
         const res = await fetch('/api/quiz/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

@@ -19692,8 +19692,13 @@ function testOpenQuizWebLink() {
 }
 
 // ==========================================
-// 📊 IN-APP QUIZ GRADEBOOK LOGIC
+// 📊 IN-APP QUIZ GRADEBOOK LOGIC & AUTO-REFRESH
 // ==========================================
+
+let gradebookAutoRefreshTimer = null;
+let gradebookIsSyncing = false;
+let gradebookAutoRefreshEnabled = true;
+let gradebookLastKnownCount = 0;
 
 function getLocalQuizSubmissions(quizId) {
   try {
@@ -19733,22 +19738,106 @@ function openQuizGradebookModal(testType = state.activeQuizType || 'pre') {
 
   // Load and Render Local Data
   const subs = getLocalQuizSubmissions(quizId);
-  renderGradebookTable(subs);
+  gradebookLastKnownCount = subs.length;
+  renderGradebookTable(subs, false);
 
   // Show Modal
   const modal = document.getElementById('quizGradebookModal');
   if (modal) modal.style.display = 'flex';
 
-  // Background Cloud Sync (Silent)
+  // Immediate Cloud Sync and start active auto-refresh polling
   syncQuizSubmissionsFromCloud(false);
+  startGradebookAutoRefresh();
 }
 
 function closeQuizGradebookModal() {
+  stopGradebookAutoRefresh();
   const modal = document.getElementById('quizGradebookModal');
   if (modal) modal.style.display = 'none';
 }
 
-function renderGradebookTable(subs = []) {
+function startGradebookAutoRefresh() {
+  stopGradebookAutoRefresh();
+  gradebookAutoRefreshEnabled = true;
+  updateGradebookAutoRefreshUI();
+
+  // Active polling every 4 seconds while modal is open
+  gradebookAutoRefreshTimer = setInterval(async () => {
+    const modal = document.getElementById('quizGradebookModal');
+    if (!modal || modal.style.display === 'none') {
+      stopGradebookAutoRefresh();
+      return;
+    }
+    if (!gradebookAutoRefreshEnabled || gradebookIsSyncing) return;
+    await syncQuizSubmissionsFromCloud(false);
+  }, 4000);
+}
+
+function stopGradebookAutoRefresh() {
+  if (gradebookAutoRefreshTimer) {
+    clearInterval(gradebookAutoRefreshTimer);
+    gradebookAutoRefreshTimer = null;
+  }
+  updateGradebookAutoRefreshUI();
+}
+
+function toggleGradebookAutoRefresh() {
+  gradebookAutoRefreshEnabled = !gradebookAutoRefreshEnabled;
+  if (gradebookAutoRefreshEnabled) {
+    startGradebookAutoRefresh();
+    syncQuizSubmissionsFromCloud(false);
+  } else {
+    stopGradebookAutoRefresh();
+  }
+}
+
+function updateGradebookAutoRefreshUI() {
+  const badge = document.getElementById('gradebookAutoRefreshStatus');
+  const label = document.getElementById('gradebookAutoRefreshLabel');
+  const dot = document.getElementById('gradebookPulseDot');
+  const toggleBtn = document.getElementById('btnToggleAutoSync');
+
+  if (gradebookAutoRefreshEnabled) {
+    if (badge) {
+      badge.style.background = '#ecfdf5';
+      badge.style.color = '#047857';
+      badge.style.borderColor = '#a7f3d0';
+    }
+    if (dot) dot.style.display = 'inline-block';
+    if (label) label.textContent = 'Auto-Refresh: កំពុងដំណើរការ (រៀងរាល់ ៤វិ)';
+    if (toggleBtn) {
+      toggleBtn.innerHTML = '<i class="fa-solid fa-arrows-rotate text-success"></i> Auto-Sync: បើក';
+      toggleBtn.style.color = '#047857';
+      toggleBtn.style.borderColor = '#a7f3d0';
+    }
+  } else {
+    if (badge) {
+      badge.style.background = '#fef2f2';
+      badge.style.color = '#b91c1c';
+      badge.style.borderColor = '#fecaca';
+    }
+    if (dot) dot.style.display = 'none';
+    if (label) label.textContent = 'Auto-Refresh: ផ្អាក (Paused)';
+    if (toggleBtn) {
+      toggleBtn.innerHTML = '<i class="fa-solid fa-pause text-danger"></i> Auto-Sync: ផ្អាក';
+      toggleBtn.style.color = '#b91c1c';
+      toggleBtn.style.borderColor = '#fecaca';
+    }
+  }
+}
+
+function updateGradebookStatNumber(el, newVal, animate = false) {
+  if (!el) return;
+  const isChanged = el.textContent !== newVal;
+  el.textContent = newVal;
+  if (isChanged && animate) {
+    el.classList.remove('stat-pop-anim');
+    void el.offsetWidth; // trigger reflow
+    el.classList.add('stat-pop-anim');
+  }
+}
+
+function renderGradebookTable(subs = [], animate = false) {
   const tbody = document.getElementById('gradebookTableBody');
   const emptyState = document.getElementById('gradebookEmptyState');
   const statTotal = document.getElementById('statTotalStudents');
@@ -19759,16 +19848,16 @@ function renderGradebookTable(subs = []) {
   if (!subs || subs.length === 0) {
     if (tbody) tbody.innerHTML = '';
     if (emptyState) emptyState.style.display = 'block';
-    if (statTotal) statTotal.textContent = '0 នាក់';
-    if (statAvg) statAvg.textContent = '0 / 10';
-    if (statPass) statPass.textContent = '0%';
-    if (statHigh) statHigh.textContent = '0 នាក់';
+    updateGradebookStatNumber(statTotal, '0 នាក់', animate);
+    updateGradebookStatNumber(statAvg, '0 / 10', animate);
+    updateGradebookStatNumber(statPass, '0%', animate);
+    updateGradebookStatNumber(statHigh, '0 នាក់', animate);
     return;
   }
 
   if (emptyState) emptyState.style.display = 'none';
 
-  // Calculate statistics
+  // Calculate real-time statistics
   const totalCount = subs.length;
   let totalScore = 0;
   let passCount = 0;
@@ -19786,10 +19875,10 @@ function renderGradebookTable(subs = []) {
   const avgScore = (totalScore / totalCount).toFixed(1);
   const passRate = Math.round((passCount / totalCount) * 100);
 
-  if (statTotal) statTotal.textContent = `${totalCount} នាក់`;
-  if (statAvg) statAvg.textContent = `${avgScore} / 10`;
-  if (statPass) statPass.textContent = `${passRate}%`;
-  if (statHigh) statHigh.textContent = `${highGainCount} នាក់`;
+  updateGradebookStatNumber(statTotal, `${totalCount} នាក់`, animate);
+  updateGradebookStatNumber(statAvg, `${avgScore} / 10`, animate);
+  updateGradebookStatNumber(statPass, `${passRate}%`, animate);
+  updateGradebookStatNumber(statHigh, `${highGainCount} នាក់`, animate);
 
   // Sort by date descending
   subs.sort((a, b) => new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0));
@@ -19834,6 +19923,12 @@ function renderGradebookTable(subs = []) {
 }
 
 async function syncQuizSubmissionsFromCloud(notify = true) {
+  if (gradebookIsSyncing) return;
+  gradebookIsSyncing = true;
+  const syncBtn = document.getElementById('btnGradebookSync');
+  const syncIcon = syncBtn ? syncBtn.querySelector('i') : null;
+  if (syncIcon) syncIcon.classList.add('fa-spin');
+
   const quizId = state.activeQuizId || getOrGenerateQuizId();
   try {
     const res = await fetch(`/api/quiz/results?quizId=${encodeURIComponent(quizId)}`);
@@ -19845,24 +19940,49 @@ async function syncQuizSubmissionsFromCloud(notify = true) {
     if (data.success && Array.isArray(data.submissions)) {
       const remoteSubs = data.submissions;
       const localSubs = getLocalQuizSubmissions(quizId);
+      const prevCount = localSubs.length;
 
       // Merge: keep latest submission per student name
       const map = new Map();
-      localSubs.forEach(s => map.set(s.studentName.trim().toLowerCase(), s));
-      remoteSubs.forEach(s => map.set(s.studentName.trim().toLowerCase(), s));
+      localSubs.forEach(s => map.set((s.studentName || '').trim().toLowerCase(), s));
+      remoteSubs.forEach(s => map.set((s.studentName || '').trim().toLowerCase(), s));
       const merged = Array.from(map.values());
 
       setLocalQuizSubmissions(quizId, merged);
-      renderGradebookTable(merged);
 
-      if (notify) {
+      const hasNewStudents = merged.length > prevCount;
+      const countChanged = merged.length !== prevCount || merged.length !== gradebookLastKnownCount;
+      gradebookLastKnownCount = merged.length;
+
+      renderGradebookTable(merged, countChanged);
+
+      if (hasNewStudents) {
+        const diff = merged.length - prevCount;
+        showToast(`🎉 ទទួលបានពិន្ទុសិស្សថ្មី +${diff} នាក់!`, 'success');
+      } else if (notify) {
         showToast(`✅ បានធ្វើបច្ចុប្បន្នភាពទាញយកពិន្ទុជោគជ័យ! (សរុប ${merged.length} នាក់)`, 'success');
       }
     }
   } catch (err) {
     if (notify) showToast('⚠️ មិនអាចតភ្ជាប់ Sync ទៅ Cloud បានឡើយ: ' + err.message, 'warning');
+  } finally {
+    gradebookIsSyncing = false;
+    if (syncIcon) syncIcon.classList.remove('fa-spin');
   }
 }
+
+// Instant cross-tab sync listener
+window.addEventListener('storage', (e) => {
+  if (e.key && e.key.startsWith('alps_quiz_subs_')) {
+    const quizId = state.activeQuizId;
+    if (quizId && e.key === `alps_quiz_subs_${quizId}`) {
+      const subs = getLocalQuizSubmissions(quizId);
+      const countChanged = subs.length !== gradebookLastKnownCount;
+      gradebookLastKnownCount = subs.length;
+      renderGradebookTable(subs, countChanged);
+    }
+  }
+});
 
 function toggleTelegramImportBox() {
   const box = document.getElementById('boxTelegramImport');
