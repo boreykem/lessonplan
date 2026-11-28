@@ -18725,7 +18725,7 @@ async function checkLicenseStatus() {
 // ==========================================
 // 🔄 CLOUD AUTO-UPDATER SYSTEM
 // ==========================================
-const CURRENT_APP_VERSION = '2.7.0';
+const CURRENT_APP_VERSION = '2.7.1';
 
 function isRemoteVersionNewer(remoteVer, localVer) {
   const parseV = (v) => (String(v || '').match(/\d+/g) || []).map(Number);
@@ -19367,6 +19367,456 @@ function downloadInteractiveHtmlQuiz(testType = state.activeQuizType || 'pre') {
   link.click();
   document.body.removeChild(link);
   showToast(`📥 បានទាញយក File Quiz (.html) រួចរាល់! អាចផ្ញើតាម Telegram បានភ្លាមៗ`, 'success');
+}
+
+// ==========================================
+// 🔗 PUBLIC WEB QUIZ LINK & IN-APP GRADEBOOK
+// ==========================================
+
+function getOrGenerateQuizId(plan = state.currentPlan || {}, testType = state.activeQuizType || 'pre') {
+  const title = (plan.lessonTitle || 'Lesson').trim().replace(/[^a-zA-Z0-9\u1780-\u17FF]/g, '_').substring(0, 30);
+  const subject = (plan.subject || 'Subject').trim().replace(/[^a-zA-Z0-9\u1780-\u17FF]/g, '_').substring(0, 20);
+  return `qz_${subject}_${title}_${testType}`.toLowerCase();
+}
+
+function encodeQuizPayloadUnicode(obj) {
+  try {
+    const jsonStr = JSON.stringify(obj);
+    const utf8Bytes = new TextEncoder().encode(jsonStr);
+    let binary = '';
+    utf8Bytes.forEach(b => binary += String.fromCharCode(b));
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  } catch (e) {
+    console.error('Failed to encode quiz payload:', e);
+    return '';
+  }
+}
+
+function decodeQuizPayloadUnicode(str) {
+  try {
+    let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const jsonStr = new TextDecoder('utf-8').decode(bytes);
+    return JSON.parse(jsonStr);
+  } catch (e) {
+    console.error('Failed to decode quiz payload:', e);
+    return null;
+  }
+}
+
+function generateQuizWebLink(testType = state.activeQuizType || 'pre') {
+  const plan = state.currentPlan || {};
+  const isPre = testType === 'pre';
+  const quizId = getOrGenerateQuizId(plan, testType);
+  const lessonTitle = plan.lessonTitle || 'ចិត្តវិទ្យាអប់រំ';
+  const subject = plan.subject || 'ចិត្តវិទ្យាអប់រំ';
+  const grade = plan.grade || 'គរុនិស្សិត ឆ្នាំទី ១';
+  const teacher = plan.teacher || 'កែម បូរី';
+
+  const rawQ = isPre
+    ? (plan.preTestQCM && plan.preTestQCM.length > 0 ? plan.preTestQCM : generatePreTestQCMOffline(subject, grade, lessonTitle, []))
+    : (plan.postTestMCQ && plan.postTestMCQ.length > 0 ? plan.postTestMCQ : generatePostTestMCQOffline(subject, grade, lessonTitle, []));
+  const qList = randomizeQuizList(JSON.parse(JSON.stringify(rawQ)));
+
+  const payload = {
+    quizId: quizId,
+    title: isPre ? `វិញ្ញាសាបុរេតេស្ត (Pre-Test): ${lessonTitle}` : `វិញ្ញាសាតេស្តបញ្ចប់ (Post-Test): ${lessonTitle}`,
+    subject: subject,
+    grade: grade,
+    teacher: teacher,
+    testType: testType,
+    questions: qList
+  };
+
+  const b64 = encodeQuizPayloadUnicode(payload);
+
+  // Determine base host URL
+  let baseUrl = window.location.origin;
+  if (!baseUrl || baseUrl === 'null' || baseUrl.startsWith('file:') || baseUrl.includes('localhost') || baseUrl.includes('127.0.0.1')) {
+    baseUrl = 'https://lessonplan-kh.vercel.app';
+  }
+
+  return `${baseUrl}/quiz.html?id=${encodeURIComponent(quizId)}#d=${b64}`;
+}
+
+async function generateAndCopyQuizWebLink(testType = state.activeQuizType || 'pre') {
+  const link = generateQuizWebLink(testType);
+  const box = document.getElementById('quizWebLinkBox');
+  const input = document.getElementById('inputQuizWebLink');
+
+  if (box) box.style.display = 'block';
+  if (input) input.value = link;
+
+  try {
+    await navigator.clipboard.writeText(link);
+    showToast('🎉 បានបង្កើត និងចម្លង Web Link សម្រាប់សិស្សជោគជ័យ! អាចផ្ញើតាម Telegram បានភ្លាមៗ', 'success');
+  } catch (err) {
+    showToast('🔗 បានបង្កើត Web Link រួចរាល់! សូមចម្លងពីប្រអប់ខាងលើ។', 'info');
+  }
+}
+
+async function copyQuizWebLinkDirect() {
+  const input = document.getElementById('inputQuizWebLink');
+  if (!input || !input.value) return;
+  try {
+    await navigator.clipboard.writeText(input.value);
+    showToast('📋 បានចម្លង Web Link ចូល Clipboard រួចរាល់!', 'success');
+  } catch (e) {
+    showToast('មិនអាចចម្លងបាន: ' + e.message, 'error');
+  }
+}
+
+function shareQuizWebLinkTelegram() {
+  const input = document.getElementById('inputQuizWebLink');
+  const link = input ? input.value : generateQuizWebLink(state.activeQuizType || 'pre');
+  const plan = state.currentPlan || {};
+  const isPre = (state.activeQuizType || 'pre') === 'pre';
+  const title = plan.lessonTitle || 'មេរៀន';
+  const text = `📖 វិញ្ញាសាតេស្តឌីជីថល (${isPre ? 'បុរេតេស្ត Pre-Test' : 'តេស្តបញ្ចប់ Post-Test'})៖ ${title}\n` +
+               `សូមគរុនិស្សិត/សិស្សានុសិស្សចុចលើតំណភ្ជាប់ខាងក្រោមដើម្បីឆ្លើយសំណួរស្ទង់ការយល់ដឹង៖\n${link}`;
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+  window.open(tgUrl, '_blank');
+}
+
+function testOpenQuizWebLink() {
+  const input = document.getElementById('inputQuizWebLink');
+  const link = input && input.value ? input.value : generateQuizWebLink(state.activeQuizType || 'pre');
+  window.open(link, '_blank');
+}
+
+// ==========================================
+// 📊 IN-APP QUIZ GRADEBOOK LOGIC
+// ==========================================
+
+function getLocalQuizSubmissions(quizId) {
+  try {
+    const raw = localStorage.getItem(`alps_quiz_subs_${quizId}`);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function setLocalQuizSubmissions(quizId, subs) {
+  try {
+    localStorage.setItem(`alps_quiz_subs_${quizId}`, JSON.stringify(subs));
+  } catch (e) {
+    console.error('Failed to save submissions to localStorage:', e);
+  }
+}
+
+function openQuizGradebookModal(testType = state.activeQuizType || 'pre') {
+  state.activeQuizType = testType;
+  const plan = state.currentPlan || {};
+  const isPre = testType === 'pre';
+  const quizId = getOrGenerateQuizId(plan, testType);
+  state.activeQuizId = quizId;
+
+  // Set Modal Headings
+  const titleEl = document.getElementById('gradebookLessonName');
+  const badgeEl = document.getElementById('gradebookTypeBadge');
+  const idEl = document.getElementById('gradebookQuizId');
+  if (titleEl) titleEl.textContent = plan.lessonTitle || 'ចិត្តវិទ្យាអប់រំ';
+  if (badgeEl) {
+    badgeEl.textContent = isPre ? 'បុរេតេស្ត (Pre-Test)' : 'តេស្តបញ្ចប់ (Post-Test)';
+    badgeEl.style.background = isPre ? '#ede9fe' : '#dcfce7';
+    badgeEl.style.color = isPre ? '#6d28d9' : '#15803d';
+  }
+  if (idEl) idEl.textContent = quizId;
+
+  // Load and Render Local Data
+  const subs = getLocalQuizSubmissions(quizId);
+  renderGradebookTable(subs);
+
+  // Show Modal
+  const modal = document.getElementById('quizGradebookModal');
+  if (modal) modal.style.display = 'flex';
+
+  // Background Cloud Sync (Silent)
+  syncQuizSubmissionsFromCloud(false);
+}
+
+function closeQuizGradebookModal() {
+  const modal = document.getElementById('quizGradebookModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function renderGradebookTable(subs = []) {
+  const tbody = document.getElementById('gradebookTableBody');
+  const emptyState = document.getElementById('gradebookEmptyState');
+  const statTotal = document.getElementById('statTotalStudents');
+  const statAvg = document.getElementById('statAvgScore');
+  const statPass = document.getElementById('statPassRate');
+  const statHigh = document.getElementById('statHighGainRate');
+
+  if (!subs || subs.length === 0) {
+    if (tbody) tbody.innerHTML = '';
+    if (emptyState) emptyState.style.display = 'block';
+    if (statTotal) statTotal.textContent = '0 នាក់';
+    if (statAvg) statAvg.textContent = '0 / 10';
+    if (statPass) statPass.textContent = '0%';
+    if (statHigh) statHigh.textContent = '0 នាក់';
+    return;
+  }
+
+  if (emptyState) emptyState.style.display = 'none';
+
+  // Calculate statistics
+  const totalCount = subs.length;
+  let totalScore = 0;
+  let passCount = 0;
+  let highGainCount = 0;
+
+  subs.forEach(s => {
+    const sc = Number(s.score) || 0;
+    const totalQ = Number(s.totalQuestions) || 10;
+    const pct = s.percentage !== undefined ? Number(s.percentage) : Math.round((sc / totalQ) * 100);
+    totalScore += sc;
+    if (pct >= 50) passCount++;
+    if (pct >= 80) highGainCount++;
+  });
+
+  const avgScore = (totalScore / totalCount).toFixed(1);
+  const passRate = Math.round((passCount / totalCount) * 100);
+
+  if (statTotal) statTotal.textContent = `${totalCount} នាក់`;
+  if (statAvg) statAvg.textContent = `${avgScore} / 10`;
+  if (statPass) statPass.textContent = `${passRate}%`;
+  if (statHigh) statHigh.textContent = `${highGainCount} នាក់`;
+
+  // Sort by date descending
+  subs.sort((a, b) => new Date(b.submittedAt || 0) - new Date(a.submittedAt || 0));
+
+  if (tbody) {
+    let html = '';
+    subs.forEach((s, idx) => {
+      const sc = Number(s.score) || 0;
+      const totalQ = Number(s.totalQuestions) || 10;
+      const pct = s.percentage !== undefined ? Number(s.percentage) : Math.round((sc / totalQ) * 100);
+      
+      let gradeBadge = '';
+      if (pct >= 80) {
+        gradeBadge = '<span style="background:#dcfce7; color:#15803d; padding:3px 8px; border-radius:12px; font-weight:700; font-size:0.75rem;">🌟 ល្អប្រសើរ</span>';
+      } else if (pct >= 50) {
+        gradeBadge = '<span style="background:#eff6ff; color:#1d4ed8; padding:3px 8px; border-radius:12px; font-weight:600; font-size:0.75rem;">👍 ល្អ</span>';
+      } else {
+        gradeBadge = '<span style="background:#fee2e2; color:#b91c1c; padding:3px 8px; border-radius:12px; font-weight:600; font-size:0.75rem;">📚 មធ្យម</span>';
+      }
+
+      const dateStr = s.submittedAt ? new Date(s.submittedAt).toLocaleString('km-KH', { dateStyle: 'short', timeStyle: 'short' }) : 'ថ្មីៗ';
+
+      html += `
+        <tr style="border-bottom: 1px solid #e2e8f0; transition: background 0.15s ease;">
+          <td style="padding: 10px 12px; color: #64748b; font-weight: 500;">${idx + 1}</td>
+          <td style="padding: 10px 12px; font-weight: 700; color: #1e293b;">${escapeHtml(s.studentName || '')}</td>
+          <td style="padding: 10px 12px; color: #475569;">${escapeHtml(s.studentGroup || 'ទូទៅ')}</td>
+          <td style="padding: 10px 12px; text-align: center; font-weight: 800; color: #7c3aed;">${sc} / ${totalQ}</td>
+          <td style="padding: 10px 12px; text-align: center; font-weight: 600; color: #334155;">${pct}%</td>
+          <td style="padding: 10px 12px; text-align: center;">${gradeBadge}</td>
+          <td style="padding: 10px 12px; color: #64748b; font-size: 0.82rem;">${dateStr}</td>
+          <td style="padding: 10px 12px; text-align: center;">
+            <button type="button" class="btn-xs btn-ghost" onclick="deleteQuizSubmission(${idx})" title="លុប" style="color:#ef4444; border:none; cursor:pointer;">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+    tbody.innerHTML = html;
+  }
+}
+
+async function syncQuizSubmissionsFromCloud(notify = true) {
+  const quizId = state.activeQuizId || getOrGenerateQuizId();
+  try {
+    const res = await fetch(`/api/quiz/results?quizId=${encodeURIComponent(quizId)}`);
+    if (!res.ok) {
+      if (notify) showToast('⚠️ មិនអាចតភ្ជាប់ទៅ Server បានទេ (ទិន្នន័យក្នុងម៉ាស៊ីននៅមានសុវត្ថិភាព)', 'warning');
+      return;
+    }
+    const data = await res.json();
+    if (data.success && Array.isArray(data.submissions)) {
+      const remoteSubs = data.submissions;
+      const localSubs = getLocalQuizSubmissions(quizId);
+
+      // Merge: keep latest submission per student name
+      const map = new Map();
+      localSubs.forEach(s => map.set(s.studentName.trim().toLowerCase(), s));
+      remoteSubs.forEach(s => map.set(s.studentName.trim().toLowerCase(), s));
+      const merged = Array.from(map.values());
+
+      setLocalQuizSubmissions(quizId, merged);
+      renderGradebookTable(merged);
+
+      if (notify) {
+        showToast(`✅ បានធ្វើបច្ចុប្បន្នភាពទាញយកពិន្ទុជោគជ័យ! (សរុប ${merged.length} នាក់)`, 'success');
+      }
+    }
+  } catch (err) {
+    if (notify) showToast('⚠️ មិនអាចតភ្ជាប់ Sync ទៅ Cloud បានឡើយ: ' + err.message, 'warning');
+  }
+}
+
+function toggleTelegramImportBox() {
+  const box = document.getElementById('boxTelegramImport');
+  if (!box) return;
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  if (box.style.display === 'block') {
+    document.getElementById('txtTelegramPaste')?.focus();
+  }
+}
+
+function processTelegramPasteData() {
+  const txtEl = document.getElementById('txtTelegramPaste');
+  if (!txtEl || !txtEl.value.trim()) {
+    showToast('សូមបិទភ្ជាប់សារអត្ថបទជាមុនសិន!', 'warning');
+    return;
+  }
+
+  const lines = txtEl.value.split('\n');
+  const quizId = state.activeQuizId || getOrGenerateQuizId();
+  const currentSubs = getLocalQuizSubmissions(quizId);
+  let addedCount = 0;
+
+  lines.forEach(line => {
+    line = line.trim();
+    if (!line) return;
+
+    // Pattern matching: e.g. "កែម ចិន្តា: 9/10" or "1. កែម ចិន្តា 9/10" or "សុខ សម្បត្តិ 8"
+    const match = line.match(/^(?:(?:\d+[\.\)]|\-)\s*)?([^:\-–\d]+)(?:[:\-–\s]+)(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+))?/);
+    if (match) {
+      const name = match[1].replace(/^(?:សិស្ស|ឈ្មោះ|Student|Name)[\s:]*/i, '').trim();
+      const score = Math.round(parseFloat(match[2]));
+      const totalQ = match[3] ? parseInt(match[3]) : 10;
+      if (name && !isNaN(score)) {
+        const sub = {
+          id: `sub_tg_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+          studentName: name,
+          studentGroup: 'Telegram Sync',
+          score: Math.min(score, totalQ),
+          totalQuestions: totalQ,
+          percentage: Math.round((Math.min(score, totalQ) / totalQ) * 100),
+          submittedAt: new Date().toISOString()
+        };
+
+        const existingIdx = currentSubs.findIndex(s => s.studentName.trim().toLowerCase() === name.toLowerCase());
+        if (existingIdx >= 0) {
+          currentSubs[existingIdx] = sub;
+        } else {
+          currentSubs.push(sub);
+        }
+        addedCount++;
+      }
+    }
+  });
+
+  if (addedCount > 0) {
+    setLocalQuizSubmissions(quizId, currentSubs);
+    renderGradebookTable(currentSubs);
+    txtEl.value = '';
+    toggleTelegramImportBox();
+    showToast(`🎉 បានវិភាគ និងបញ្ចូលពិន្ទុសិស្ស ${addedCount} នាក់ជោគជ័យ!`, 'success');
+  } else {
+    showToast('⚠️ មិនអាចស្គាល់ទម្រង់ឈ្មោះ និងពិន្ទុឡើយ។ សូមពិនិត្យមើលទម្រង់ (ឧ. កែម ចិន្តា: 9/10)', 'error');
+  }
+}
+
+function promptAddManualStudent() {
+  const name = prompt('សូមបញ្ចូល គោត្តនាម និងនាម របស់សិស្ស៖');
+  if (!name || !name.trim()) return;
+  const scoreStr = prompt('សូមបញ្ចូល ពិន្ទុដែលទទួលបាន (០ ដល់ ១០)៖', '8');
+  if (scoreStr === null) return;
+  const score = Math.max(0, Math.min(10, Math.round(parseFloat(scoreStr) || 0)));
+  const group = prompt('សូមបញ្ចូល ក្រុម / ថ្នាក់ (ជាជម្រើស)៖', 'ថ្នាក់ទូទៅ') || 'ថ្នាក់ទូទៅ';
+
+  const quizId = state.activeQuizId || getOrGenerateQuizId();
+  const currentSubs = getLocalQuizSubmissions(quizId);
+  const sub = {
+    id: `sub_manual_${Date.now()}`,
+    studentName: name.trim(),
+    studentGroup: group.trim(),
+    score: score,
+    totalQuestions: 10,
+    percentage: score * 10,
+    submittedAt: new Date().toISOString()
+  };
+
+  currentSubs.push(sub);
+  setLocalQuizSubmissions(quizId, currentSubs);
+  renderGradebookTable(currentSubs);
+  showToast(`✅ បានបន្ថែមសិស្ស «${name.trim()}» ជោគជ័យ!`, 'success');
+}
+
+function deleteQuizSubmission(idx) {
+  const quizId = state.activeQuizId || getOrGenerateQuizId();
+  const currentSubs = getLocalQuizSubmissions(quizId);
+  if (idx >= 0 && idx < currentSubs.length) {
+    const student = currentSubs[idx].studentName;
+    if (confirm(`តើអ្នកពិតជាចង់លុបពិន្ទុរបស់សិស្ស «${student}» មែនទេ?`)) {
+      currentSubs.splice(idx, 1);
+      setLocalQuizSubmissions(quizId, currentSubs);
+      renderGradebookTable(currentSubs);
+      showToast(`🗑️ បានលុបពិន្ទុរបស់ «${student}» រួចរាល់`, 'info');
+    }
+  }
+}
+
+function clearQuizSubmissionsConfirm() {
+  const quizId = state.activeQuizId || getOrGenerateQuizId();
+  if (confirm('តើអ្នកពិតជាចង់សម្អាតពិន្ទុសិស្សទាំងអស់ក្នុងវិញ្ញាសានេះមែនទេ?')) {
+    setLocalQuizSubmissions(quizId, []);
+    renderGradebookTable([]);
+    // Optionally call clear on server
+    fetch('/api/quiz/clear', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quizId: quizId })
+    }).catch(() => {});
+    showToast('🧹 បានសម្អាតទិន្នន័យពិន្ទុរួចរាល់', 'info');
+  }
+}
+
+function exportQuizGradebookExcel() {
+  const quizId = state.activeQuizId || getOrGenerateQuizId();
+  const subs = getLocalQuizSubmissions(quizId);
+  if (!subs || subs.length === 0) {
+    showToast('⚠️ គ្មានទិន្នន័យសិស្សសម្រាប់ទាញយកឡើយ!', 'warning');
+    return;
+  }
+
+  const plan = state.currentPlan || {};
+  const isPre = (state.activeQuizType || 'pre') === 'pre';
+  const lessonTitle = plan.lessonTitle || 'Quiz';
+  const testName = isPre ? 'PreTest' : 'PostTest';
+
+  // UTF-8 BOM for perfect Khmer display in Microsoft Excel
+  let csvContent = '\uFEFF';
+  csvContent += 'ល.រ,គោត្តនាម និងនាម,ក្រុម/ថ្នាក់,ពិន្ទុ,ពិន្ទុសរុប,ភាគរយ,និទ្ទេស,កាលបរិច្ឆេទធ្វើ\n';
+
+  subs.forEach((s, i) => {
+    const sc = Number(s.score) || 0;
+    const totalQ = Number(s.totalQuestions) || 10;
+    const pct = s.percentage !== undefined ? Number(s.percentage) : Math.round((sc / totalQ) * 100);
+    const grade = pct >= 80 ? 'ល្អប្រសើរ' : (pct >= 50 ? 'ល្អ' : 'មធ្យម');
+    const dateStr = s.submittedAt ? new Date(s.submittedAt).toLocaleString('km-KH') : '';
+    const safeName = `"${(s.studentName || '').replace(/"/g, '""')}"`;
+    const safeGroup = `"${(s.studentGroup || '').replace(/"/g, '""')}"`;
+
+    csvContent += `${i + 1},${safeName},${safeGroup},${sc},${totalQ},${pct}%,${grade},"${dateStr}"\n`;
+  });
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', `Gradebook_${testName}_${lessonTitle.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  showToast('📊 បានទាញយកតារាងពិន្ទុ Excel/CSV រួចរាល់ដោយជោគជ័យ!', 'success');
 }
 
 // ==========================================

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>វិញ្ញាសាឌីជីថល (Digital Assessment Quiz)</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Moul&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #6d28d9;
+      --primary-light: #f5f3ff;
+      --success: #16a34a;
+      --success-light: #dcfce7;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --card-bg: #ffffff;
+      --bg: #f8fafc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 16px 12px 60px 12px;
+    }
+    .quiz-wrap {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .quiz-card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+      padding: 22px 20px;
+      margin-bottom: 18px;
+    }
+    .motto-header {
+      text-align: center;
+      margin-bottom: 14px;
+      border-bottom: 2px dashed #e2e8f0;
+      padding-bottom: 12px;
+    }
+    .motto-title {
+      font-family: 'Moul', cursive;
+      color: #b45309;
+      font-size: 13pt;
+      margin-bottom: 2px;
+    }
+    .motto-sub {
+      font-family: 'Moul', cursive;
+      color: #b45309;
+      font-size: 11pt;
+    }
+    .quiz-main-title {
+      font-size: 16pt;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: center;
+      margin: 8px 0 6px 0;
+      line-height: 1.4;
+    }
+    .quiz-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      font-size: 9.5pt;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .quiz-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 9pt;
+      font-weight: 600;
+      border: 1px solid #ddd6fe;
+      margin-top: 8px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-label {
+      display: block;
+      font-weight: 600;
+      font-size: 10pt;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 11pt;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      background: white;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+    }
+    .question-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      transition: border-color 0.2s ease;
+    }
+    .question-card.active-card {
+      border-color: #a78bfa;
+    }
+    .q-number-pill {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 9pt;
+      margin-bottom: 6px;
+    }
+    .q-text {
+      font-size: 11pt;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 10.5pt;
+      background: #fafafa;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .option-label:hover {
+      background: var(--primary-light);
+      border-color: #c4b5fd;
+    }
+    .option-label.selected {
+      background: #f5f3ff;
+      border-color: var(--primary);
+      font-weight: 600;
+      color: var(--primary-dark);
+    }
+    .option-label.correct-ans {
+      background: var(--success-light) !important;
+      border-color: var(--success) !important;
+      color: #15803d !important;
+      font-weight: 700;
+    }
+    .option-label.wrong-ans {
+      background: var(--danger-light) !important;
+      border-color: var(--danger) !important;
+      color: #991b1b !important;
+    }
+    .option-radio {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .explanation-box {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #eff6ff;
+      border-left: 3px solid #3b82f6;
+      border-radius: 6px;
+      font-size: 9.5pt;
+      color: #1e40af;
+      line-height: 1.5;
+    }
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+      color: white;
+      border: none;
+      padding: 15px 24px;
+      border-radius: 30px;
+      font-size: 12.5pt;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(124, 58, 237, 0.35);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(124, 58, 237, 0.45);
+    }
+    .score-banner {
+      display: none;
+      background: white;
+      border-radius: 14px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      border-top: 6px solid #10b981;
+      margin-bottom: 20px;
+      animation: fadeIn 0.4s ease;
+    }
+    .score-number {
+      font-size: 34pt;
+      font-weight: 800;
+      color: #10b981;
+      margin: 8px 0;
+      letter-spacing: -1px;
+    }
+    .score-feedback {
+      font-size: 11pt;
+      color: #334155;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+    .cloud-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 9pt;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .cloud-status-success {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .cloud-status-local {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+    }
+    .action-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 10pt;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-telegram {
+      background: #0088cc;
+      color: white;
+    }
+    .btn-telegram:hover {
+      background: #0077b5;
+    }
+    .btn-print {
+      background: #0284c7;
+      color: white;
+    }
+    .btn-print:hover {
+      background: #0369a1;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .btn-submit, .action-btn-row { display: none !important; }
+      .quiz-card, .question-card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-wrap">
+    <!-- Header Card -->
+    <div class="quiz-card">
+      <div class="motto-header">
+        <div class="motto-title">ព្រះរាជាណាចក្រកម្ពុជា</div>
+        <div class="motto-sub">ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
+      </div>
+      <div class="quiz-main-title" id="quizTitle">វិញ្ញាសាឌីជីថល (Digital Assessment Quiz)</div>
+      <div class="quiz-meta-row">
+        <span><strong>មុខវិជ្ជា៖</strong> <span id="quizSubject">ចិត្តវិទ្យាអប់រំ</span></span>
+        <span>|</span>
+        <span><strong>កម្រិត/ថ្នាក់៖</strong> <span id="quizGrade">គរុនិស្សិត</span></span>
+        <span>|</span>
+        <span><strong>គ្រូឧទ្ទេស៖</strong> <span id="quizTeacher">កែម បូរី</span></span>
+      </div>
+      <div style="text-align: center;">
+        <div class="quiz-badge" id="quizTypeBadge">
+          <i class="fa-solid fa-clipboard-check"></i> វិញ្ញាសាតេស្ត ១០ សំណួរពហុជ្រើសរើស (១ ពិន្ទុ/សំណួរ)
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Info Card -->
+    <div class="quiz-card" id="studentCard">
+      <div style="font-weight: 700; font-size: 11pt; color: #1e293b; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-user-graduate" style="color: var(--primary);"></i> ព័ត៌មានសិស្ស / គរុនិស្សិត
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inputName">គោត្តនាម និងនាម (Student Full Name) <span style="color: red;">*</span></label>
+        <input type="text" id="inputName" class="form-input" placeholder="ឧ. កែម ចិន្តា" required autocomplete="name">
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label" for="inputGroup">ក្រុម / ជំនាន់ / ថ្នាក់ (Class / Group) <span style="color: red;">*</span></label>
+        <input type="text" id="inputGroup" class="form-input" placeholder="ឧ. ក្រុមទី ១ / បរិញ្ញាបត្រអប់រំ ជំនាន់ ២" required>
+      </div>
+    </div>
+
+    <!-- Score Banner (Displayed after submit) -->
+    <div class="score-banner" id="scoreBanner">
+      <div style="font-size: 13pt; font-weight: 700; color: #1e293b;">🎉 លទ្ធផលប្រឡងរបស់អ្នក (Quiz Result)</div>
+      <div class="score-number" id="scoreDisplay">0 / 10</div>
+      <div class="score-feedback" id="scoreFeedback">កំពុងគណនា...</div>
+      <div>
+        <div class="cloud-status-badge cloud-status-success" id="cloudStatusBadge">
+          <i class="fa-solid fa-cloud-arrow-up"></i> ពិន្ទុរបស់អ្នកត្រូវបានបញ្ជូនចូលតារាងគ្រូរួចរាល់ដោយជោគជ័យ!
+        </div>
+      </div>
+      <div class="action-btn-row">
+        <button type="button" id="btnShareTelegram" class="btn-action btn-telegram" onclick="shareResultTelegram()">
+          <i class="fa-brands fa-telegram"></i> ផ្ញើពិន្ទុបញ្ជាក់ទៅ Telegram គ្រូ
+        </button>
+        <button type="button" class="btn-action btn-print" onclick="window.print()">
+          <i class="fa-solid fa-print"></i> រក្សាទុកជា PDF / បោះពុម្ព
+        </button>
+      </div>
+    </div>
+
+    <!-- Questions Form -->
+    <form id="quizForm" onsubmit="handleStudentSubmit(event)">
+      <div id="questionsContainer"></div>
+      <div style="margin-top: 24px;">
+        <button type="submit" id="btnSubmitQuiz" class="btn-submit">
+          <i class="fa-solid fa-circle-check"></i> ផ្ញើចម្លើយ និងពិនិត្យពិន្ទុ (Submit Quiz)
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // State
+    let quizData = {
+      quizId: 'quiz_' + Date.now(),
+      title: 'វិញ្ញាសាឌីជីថល (Digital Assessment Quiz)',
+      subject: 'ចិត្តវិទ្យាអប់រំ',
+      grade: 'គរុនិស្សិត ឆ្នាំទី ១',
+      teacher: 'កែម បូរី',
+      testType: 'pre',
+      questions: []
+    };
+    const userAnswers = {};
+    let finalScore = 0;
+    let finalPercentage = 0;
+
+    // Unicode Base64URL decoder
+    function decodePayload(str) {
+      try {
+        let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const jsonStr = new TextDecoder('utf-8').decode(bytes);
+        return JSON.parse(jsonStr);
+      } catch (e) {
+        console.error('Payload decode error:', e);
+        return null;
+      }
+    }
+
+    // Default Fallback Questions if URL has no payload
+    function getFallbackQuestions() {
+      return [
+        {
+          number: 1,
+          question: "តើអ្វីជាគោលបំណងចម្បងនៃបុរេតេស្ត (Pre-Test)?",
+          options: {
+            A: "វាស់ស្ទង់ពុទ្ធិ និងការយល់ដឹងជាមុនរបស់សិស្សមុនម៉ោងរៀន",
+            B: "ដាក់ពិន្ទុប្រឡងឆមាសជាផ្លូវការ",
+            C: "ដាក់ពិន័យសិស្សដែលមិនបានអានសៀវភៅ",
+            D: "ជំនួសការបង្រៀនរបស់គ្រូទាំងស្រុង"
+          },
+          correctAnswer: "A",
+          explanation: "បុរេតេស្ត (Pre-Test) ប្រើដើម្បីវាស់ស្ទង់ចំណេះដឹងពីមុន (Prior Knowledge) ដើម្បីគ្រូដឹងពីកម្រិតសិស្ស។"
+        },
+        {
+          number: 2,
+          question: "ក្នុងវិធីសាស្ត្រថ្នាក់រៀនត្រឡប់ (Flipped Classroom) តើសិស្សត្រូវធ្វើអ្វីខ្លះមុនពេលចូលរៀន?",
+          options: {
+            A: "ចាំគ្រូពន្យល់ទ្រឹស្តីក្នុងថ្នាក់រៀនសិន",
+            B: "ស្វ័យសិក្សាពីផ្ទះ តាមរយៈការមើលវីដេអូ ឬអានឯកសារ និងឆ្លើយសំណួរស្ទង់",
+            C: "ធ្វើការងារជាក្រុមនៅសាលារៀន",
+            D: "មិនបាច់ធ្វើអ្វីទាំងអស់"
+          },
+          correctAnswer: "B",
+          explanation: "ថ្នាក់រៀនត្រឡប់ តម្រូវឱ្យសិស្សរៀនទ្រឹស្តីពីផ្ទះមុន ដើម្បីយកម៉ោងក្នុងថ្នាក់មកអនុវត្តដោះស្រាយបញ្ហា។"
+        }
+      ];
+    }
+
+    // Initialize Quiz from URL
+    function initQuiz() {
+      let payload = null;
+      // 1. Try URL hash (#d=...)
+      if (window.location.hash) {
+        const hashMatch = window.location.hash.match(/[#&]d=([^&]+)/);
+        if (hashMatch && hashMatch[1]) {
+          payload = decodePayload(hashMatch[1]);
+        }
+      }
+      // 2. Try URL search params (?d=... or ?data=...)
+      if (!payload && window.location.search) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const dataParam = urlParams.get('d') || urlParams.get('data');
+        if (dataParam) {
+          payload = decodePayload(dataParam);
+        }
+        if (urlParams.get('id')) {
+          quizData.quizId = urlParams.get('id');
+        }
+      }
+
+      if (payload) {
+        quizData = Object.assign(quizData, payload);
+      } else {
+        quizData.questions = getFallbackQuestions();
+      }
+
+      // Render Header
+      document.getElementById('quizTitle').textContent = quizData.title || 'វិញ្ញាសាឌីជីថល (Digital Assessment Quiz)';
+      document.getElementById('quizSubject').textContent = quizData.subject || 'ទូទៅ';
+      document.getElementById('quizGrade').textContent = quizData.grade || 'ទូទៅ';
+      document.getElementById('quizTeacher').textContent = quizData.teacher || 'លោកគ្រូ/អ្នកគ្រូ';
+      
+      const isPre = quizData.testType === 'pre' || (quizData.title && quizData.title.includes('Pre-Test'));
+      document.getElementById('quizTypeBadge').innerHTML = isPre
+        ? '<i class="fa-solid fa-bolt"></i> វិញ្ញាសាបុរេតេស្ត (Pre-Test QCM) ១០ សំណួរ'
+        : '<i class="fa-solid fa-award"></i> វិញ្ញាសាតេស្តបញ្ចប់ (Post-Test MCQ) ១០ សំណួរ';
+
+      renderQuestions();
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questionsContainer');
+      const questions = quizData.questions || [];
+      if (!questions.length) {
+        container.innerHTML = '<div style="text-align:center; padding:30px; color:#64748b;">គ្មានសំណួរក្នុងវិញ្ញាសានេះឡើយ។</div>';
+        return;
+      }
+
+      let html = '';
+      questions.forEach((q, idx) => {
+        const qNum = q.number || (idx + 1);
+        const opts = q.options || {};
+        const optA = opts.A || opts['ក'] || '';
+        const optB = opts.B || opts['ខ'] || '';
+        const optC = opts.C || opts['គ'] || '';
+        const optD = opts.D || opts['ឃ'] || '';
+
+        html += `
+          <div class="question-card" id="card_q_${qNum}">
+            <div class="q-number-pill">សំណួរទី ${qNum}</div>
+            <div class="q-text">${escapeHtml(q.question || '')}</div>
+            <div class="options-grid">
+              <label class="option-label" id="lbl_${qNum}_A">
+                <input type="radio" name="q_${qNum}" value="A" class="option-radio" onchange="selectOption(${qNum}, 'A')">
+                <span><strong>ក.</strong> ${escapeHtml(optA)}</span>
+              </label>
+              <label class="option-label" id="lbl_${qNum}_B">
+                <input type="radio" name="q_${qNum}" value="B" class="option-radio" onchange="selectOption(${qNum}, 'B')">
+                <span><strong>ខ.</strong> ${escapeHtml(optB)}</span>
+              </label>
+              <label class="option-label" id="lbl_${qNum}_C">
+                <input type="radio" name="q_${qNum}" value="C" class="option-radio" onchange="selectOption(${qNum}, 'C')">
+                <span><strong>គ.</strong> ${escapeHtml(optC)}</span>
+              </label>
+              <label class="option-label" id="lbl_${qNum}_D">
+                <input type="radio" name="q_${qNum}" value="D" class="option-radio" onchange="selectOption(${qNum}, 'D')">
+                <span><strong>ឃ.</strong> ${escapeHtml(optD)}</span>
+              </label>
+            </div>
+            ${q.explanation ? `<div class="explanation-box" id="expl_${qNum}">💡 <strong>ពន្យល់៖</strong> ${escapeHtml(q.explanation)}</div>` : ''}
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function selectOption(qNum, optLetter) {
+      userAnswers[qNum] = optLetter;
+      ['A', 'B', 'C', 'D'].forEach(l => {
+        const el = document.getElementById('lbl_' + qNum + '_' + l);
+        if (el) {
+          if (l === optLetter) el.classList.add('selected');
+          else el.classList.remove('selected');
+        }
+      });
+      document.getElementById('card_q_' + qNum)?.classList.add('active-card');
+    }
+
+    async function handleStudentSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('inputName').value.trim();
+      const group = document.getElementById('inputGroup').value.trim();
+
+      if (!name) {
+        alert('សូមបញ្ចូល គោត្តនាម និងនាម របស់អ្នកជាមុនសិន!');
+        document.getElementById('inputName').focus();
+        return;
+      }
+      if (!group) {
+        alert('សូមបញ្ចូល ក្រុម / ជំនាន់ / ថ្នាក់ របស់អ្នកជាមុនសិន!');
+        document.getElementById('inputGroup').focus();
+        return;
+      }
+
+      const questions = quizData.questions || [];
+      let score = 0;
+
+      questions.forEach((q, idx) => {
+        const qNum = q.number || (idx + 1);
+        const userChoice = userAnswers[qNum];
+        const correct = (q.correctAnswer || 'A').toUpperCase().trim();
+        const expl = document.getElementById('expl_' + qNum);
+        if (expl) expl.style.display = 'block';
+
+        const isCorrect = userChoice && (
+          userChoice === correct ||
+          (correct.includes('A') && userChoice === 'A') ||
+          (correct.includes('B') && userChoice === 'B') ||
+          (correct.includes('C') && userChoice === 'C') ||
+          (correct.includes('D') && userChoice === 'D') ||
+          (correct.includes('ក') && userChoice === 'A') ||
+          (correct.includes('ខ') && userChoice === 'B') ||
+          (correct.includes('គ') && userChoice === 'C') ||
+          (correct.includes('ឃ') && userChoice === 'D')
+        );
+
+        if (isCorrect) {
+          score++;
+          document.getElementById('lbl_' + qNum + '_' + userChoice)?.classList.add('correct-ans');
+        } else {
+          if (userChoice) {
+            document.getElementById('lbl_' + qNum + '_' + userChoice)?.classList.add('wrong-ans');
+          }
+          let rightLetter = 'A';
+          if (correct.includes('B') || correct.includes('ខ') || correct === '2') rightLetter = 'B';
+          else if (correct.includes('C') || correct.includes('គ') || correct === '3') rightLetter = 'C';
+          else if (correct.includes('D') || correct.includes('ឃ') || correct === '4') rightLetter = 'D';
+          document.getElementById('lbl_' + qNum + '_' + rightLetter)?.classList.add('correct-ans');
+        }
+      });
+
+      finalScore = score;
+      finalPercentage = Math.round((score / (questions.length || 1)) * 100);
+
+      // Disable inputs
+      document.querySelectorAll('.option-radio').forEach(r => r.disabled = true);
+      document.getElementById('inputName').disabled = true;
+      document.getElementById('inputGroup').disabled = true;
+      document.getElementById('btnSubmitQuiz').style.display = 'none';
+
+      // Display Score
+      const banner = document.getElementById('scoreBanner');
+      document.getElementById('scoreDisplay').textContent = score + ' / ' + questions.length;
+      const feedback = document.getElementById('scoreFeedback');
+      if (finalPercentage >= 80) {
+        feedback.innerHTML = `🌟 <strong>អស្ចារ្យណាស់ (${escapeHtml(name)})!</strong> អ្នកទទួលបាននិទ្ទេសល្អប្រសើរ (High Learning Gain - ${finalPercentage}%)`;
+      } else if (finalPercentage >= 50) {
+        feedback.innerHTML = `👍 <strong>ល្អណាស់ (${escapeHtml(name)})!</strong> អ្នកបានឆ្លងកាត់ការវាយតម្លៃដោយជោគជ័យ (${finalPercentage}%)`;
+      } else {
+        feedback.innerHTML = `📚 <strong>(${escapeHtml(name)})</strong> សូមពិនិត្យមើលការពន្យល់ខាងក្រោម និងព្យាយាមរំលឹកឡើងវិញ (${finalPercentage}%)`;
+      }
+      banner.style.display = 'block';
+
+      // Submit to Backend Server API
+      const statusBadge = document.getElementById('cloudStatusBadge');
+      try {
+        const payload = {
+          quizId: quizData.quizId || 'quiz_default',
+          studentName: name,
+          studentGroup: group,
+          score: score,
+          totalQuestions: questions.length,
+          percentage: finalPercentage,
+          submittedAt: new Date().toISOString(),
+          answers: userAnswers
+        };
+
+        const res = await fetch('/api/quiz/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          statusBadge.className = 'cloud-status-badge cloud-status-success';
+          statusBadge.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> ពិន្ទុរបស់អ្នកត្រូវបានបញ្ជូនចូលតារាងគ្រូរួចរាល់ដោយជោគជ័យ!';
+        } else {
+          statusBadge.className = 'cloud-status-badge cloud-status-local';
+          statusBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> ពិន្ទុបានគណនារួចរាល់! សូមចុចប៊ូតុង Telegram ខាងក្រោមដើម្បីបញ្ជាក់ទៅគ្រូ។';
+        }
+      } catch (err) {
+        statusBadge.className = 'cloud-status-badge cloud-status-local';
+        statusBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> ពិន្ទុបានគណនារួចរាល់! សូមចុចប៊ូតុង Telegram ខាងក្រោមដើម្បីបញ្ជាក់ទៅគ្រូ។';
+      }
+
+      window.scrollTo({ top: banner.offsetTop - 20, behavior: 'smooth' });
+    }
+
+    function shareResultTelegram() {
+      const name = document.getElementById('inputName').value.trim();
+      const group = document.getElementById('inputGroup').value.trim();
+      const totalQ = (quizData.questions || []).length;
+      const text = `📊 លទ្ធផលធ្វើតេស្ត៖ ${quizData.title || 'វិញ្ញាសាឌីជីថល'}\n` +
+                   `👤 សិស្ស៖ ${name}\n` +
+                   `🏫 ក្រុម/ថ្នាក់៖ ${group}\n` +
+                   `🎯 ពិន្ទុ៖ ${finalScore} / ${totalQ} (${finalPercentage}%)\n` +
+                   `⏰ កាលបរិច្ឆេទ៖ ${new Date().toLocaleString('km-KH')}\n` +
+                   `🔑 Quiz ID៖ #${quizData.quizId || 'quiz'}`;
+      const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(text)}`;
+      window.open(tgUrl, '_blank');
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    window.addEventListener('DOMContentLoaded', initQuiz);
+  </script>
+</body>
+</html>

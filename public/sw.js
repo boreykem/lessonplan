@@ -1,7 +1,8 @@
-const CACHE_NAME = 'lessonplan-cache-v182';
+const CACHE_NAME = 'lessonplan-cache-v183';
 const ASSETS_TO_CACHE = [
   './',
   'index.html',
+  'quiz.html',
   'style.css',
   'app.js',
   'manifest.json',

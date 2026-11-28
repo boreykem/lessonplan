@@ -2276,7 +2276,7 @@ def add_no_cache_headers(response):
 
 
 
-APP_VERSION = "2.7.0"
+APP_VERSION = "2.7.1"
 APP_RELEASE_DATE = "2026-11-18"
 
 
@@ -3903,6 +3903,141 @@ def create_desktop_shortcut_api():
         return jsonify({"success": False, "error": str(e)}), 500
 
 
+# ==========================================
+# 📊 DIGITAL QUIZ & STUDENT SUBMISSION API
+# ==========================================
+QUIZ_STORE_FILE = os.path.join(UPLOAD_FOLDER, "quiz_submissions.json")
+_quiz_lock = threading.Lock()
+
+def _load_quiz_data():
+    with _quiz_lock:
+        if os.path.exists(QUIZ_STORE_FILE):
+            try:
+                with open(QUIZ_STORE_FILE, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                return {}
+        return {}
+
+def _save_quiz_data(data):
+    with _quiz_lock:
+        try:
+            os.makedirs(os.path.dirname(QUIZ_STORE_FILE), exist_ok=True)
+            with open(QUIZ_STORE_FILE, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+            return True
+        except Exception:
+            return False
+
+def _cors_json_response(payload, status=200):
+    resp = jsonify(payload)
+    resp.status_code = status
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+    return resp
+
+@app.route("/api/quiz/submit", methods=["POST", "OPTIONS"])
+def api_quiz_submit():
+    if request.method == "OPTIONS":
+        return _cors_json_response({}, 204)
+    try:
+        req_data = request.get_json(force=True, silent=True) or {}
+        quiz_id = str(req_data.get("quizId") or "").strip()
+        student_name = str(req_data.get("studentName") or "").strip()
+        student_group = str(req_data.get("studentGroup") or "").strip()
+        score = req_data.get("score", 0)
+        total_questions = req_data.get("totalQuestions", 10)
+        percentage = req_data.get("percentage", 0)
+        submitted_at = req_data.get("submittedAt") or datetime.now().isoformat()
+        answers = req_data.get("answers", {})
+
+        if not quiz_id:
+            return _cors_json_response({"success": False, "error": "quizId is required"}, 400)
+        if not student_name:
+            return _cors_json_response({"success": False, "error": "studentName is required"}, 400)
+
+        submission = {
+            "id": f"sub_{int(datetime.now().timestamp()*1000)}_{random.randint(100, 999)}",
+            "studentName": student_name,
+            "studentGroup": student_group,
+            "score": score,
+            "totalQuestions": total_questions,
+            "percentage": percentage,
+            "submittedAt": submitted_at,
+            "answers": answers
+        }
+
+        all_quizzes = _load_quiz_data()
+        submissions = all_quizzes.get(quiz_id, [])
+
+        # Check if student with exact name already submitted: update with latest or append
+        existing_idx = next((i for i, s in enumerate(submissions) if s.get("studentName", "").strip().lower() == student_name.lower()), -1)
+        if existing_idx >= 0:
+            submissions[existing_idx] = submission
+        else:
+            submissions.append(submission)
+
+        all_quizzes[quiz_id] = submissions
+        _save_quiz_data(all_quizzes)
+
+        return _cors_json_response({
+            "success": True,
+            "message": "បានរក្សាទុកលទ្ធផលជោគជ័យ!",
+            "quizId": quiz_id,
+            "submission": submission,
+            "totalCount": len(submissions)
+        })
+    except Exception as e:
+        return _cors_json_response({"success": False, "error": str(e)}, 500)
+
+@app.route("/api/quiz/results", methods=["GET", "OPTIONS"])
+def api_quiz_results():
+    if request.method == "OPTIONS":
+        return _cors_json_response({}, 204)
+    try:
+        quiz_id = str(request.args.get("quizId") or "").strip()
+        all_quizzes = _load_quiz_data()
+
+        if quiz_id:
+            submissions = all_quizzes.get(quiz_id, [])
+            return _cors_json_response({
+                "success": True,
+                "quizId": quiz_id,
+                "count": len(submissions),
+                "submissions": submissions
+            })
+        else:
+            return _cors_json_response({
+                "success": True,
+                "quizCount": len(all_quizzes),
+                "quizzes": all_quizzes
+            })
+    except Exception as e:
+        return _cors_json_response({"success": False, "error": str(e)}, 500)
+
+@app.route("/api/quiz/clear", methods=["POST", "OPTIONS"])
+def api_quiz_clear():
+    if request.method == "OPTIONS":
+        return _cors_json_response({}, 204)
+    try:
+        req_data = request.get_json(force=True, silent=True) or {}
+        quiz_id = str(req_data.get("quizId") or "").strip()
+        all_quizzes = _load_quiz_data()
+
+        if quiz_id and quiz_id in all_quizzes:
+            del all_quizzes[quiz_id]
+            _save_quiz_data(all_quizzes)
+            return _cors_json_response({"success": True, "message": f"បានសម្អាតពិន្ទុសម្រាប់ Quiz ID: {quiz_id}"})
+        elif not quiz_id:
+            all_quizzes = {}
+            _save_quiz_data(all_quizzes)
+            return _cors_json_response({"success": True, "message": "បានសម្អាតទិន្នន័យ Quiz ទាំងអស់"})
+        return _cors_json_response({"success": True, "message": "គ្មានទិន្នន័យត្រូវសម្អាត"})
+    except Exception as e:
+        return _cors_json_response({"success": False, "error": str(e)}, 500)
+
+
 # Vercel Serverless Dispatcher
 @app.route("/api/index", methods=["GET", "POST", "OPTIONS"])
 @app.route("/api", methods=["GET", "POST", "OPTIONS"])
@@ -3951,6 +4086,12 @@ def vercel_entry_dispatch():
         return api_save_user_key()
     elif v_clean == "key/clear":
         return api_clear_user_key()
+    elif v_clean == "quiz/submit":
+        return api_quiz_submit()
+    elif v_clean == "quiz/results":
+        return api_quiz_results()
+    elif v_clean == "quiz/clear":
+        return api_quiz_clear()
 
     return jsonify({"error": f"Endpoint /{v_clean} not found"}), 404
 

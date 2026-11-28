@@ -5923,7 +5923,7 @@ tr.step-just-updated td {
   overflow: hidden;
 }
 
-.test-pct-bar > div {
+.test-pct-bar>div {
   height: 100%;
   border-radius: 999px;
 }
@@ -6019,6 +6019,7 @@ tr.step-just-updated td {
 }
 
 @media print {
+
   .test-audit-host,
   .btn-test-audit-trigger,
   .test-hidden-restore-bar {
@@ -7390,9 +7391,11 @@ tr.step-just-updated td {
   .slide-studio-sidebar {
     width: 140px;
   }
+
   .studio-content-grid {
     grid-template-columns: 1fr;
   }
+
   .studio-image-box {
     max-height: 180px;
   }
@@ -7534,12 +7537,35 @@ tr.step-just-updated td {
   border-radius: 99px;
 }
 
-.folder-pill-plan { background: #eff6ff; color: #1d4ed8; }
-.folder-pill-slides { background: #f5f3ff; color: #6d28d9; }
-.folder-pill-test { background: #ecfdf5; color: #047857; }
-.folder-pill-file { background: #fff7ed; color: #c2410c; }
-.folder-pill-link { background: #f0f9ff; color: #0369a1; }
-.folder-pill-empty { background: #f1f5f9; color: #64748b; }
+.folder-pill-plan {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.folder-pill-slides {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.folder-pill-test {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.folder-pill-file {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.folder-pill-link {
+  background: #f0f9ff;
+  color: #0369a1;
+}
+
+.folder-pill-empty {
+  background: #f1f5f9;
+  color: #64748b;
+}
 
 .folder-card-actions {
   display: flex;
