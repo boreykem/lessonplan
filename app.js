@@ -407,6 +407,57 @@ const METHOD_DEFAULT_TECHNIQUES = {
   }
 };
 
+// 💻 Pedagogical Mapping: Optimal Active Learning Techniques for Online (Zoom/Meet) & Hybrid Delivery
+// Replaces in-person physical room requirements (Flipcharts on walls, physical walking, cognitive overload)
+// with collaborative digital equivalents (Chat Waterfall, Breakout Rooms + Google Docs/Jamboard, Virtual Gallery Walk, Digital Exit Ticket).
+const ONLINE_METHOD_DEFAULT_TECHNIQUES = {
+  '5e': {
+    '1h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '2h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Virtual Gallery Walk (Padlet/Slides)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '3h': ['Live Digital Polls (Slido/Polls)', 'Breakout Room Collab (Docs/Jamboard)', 'Virtual Gallery Walk (Padlet/Slides)', 'Two Stars and a Wish', 'Digital Exit Ticket (Forms/Quiz)']
+  },
+  'pbl': {
+    '1h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '2h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Virtual Gallery Walk (Padlet/Slides)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '3h': ['Muddiest Point', 'Breakout Room Collab (Docs/Jamboard)', 'Virtual Gallery Walk (Padlet/Slides)', 'Two Stars and a Wish', 'Digital Exit Ticket (Forms/Quiz)']
+  },
+  'pjbl': {
+    '1h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '2h': ['Brainstorming', 'Breakout Room Collab (Docs/Jamboard)', 'Virtual Gallery Walk (Padlet/Slides)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '3h': ['Brainstorming', 'Breakout Room Collab (Docs/Jamboard)', 'Virtual Gallery Walk (Padlet/Slides)', 'Two Stars and a Wish', 'Digital Exit Ticket (Forms/Quiz)']
+  },
+  'ibl': {
+    '1h': ['Live Digital Polls (Slido/Polls)', 'Breakout Room Collab (Docs/Jamboard)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '2h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Virtual Gallery Walk (Padlet/Slides)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '3h': ['Live Digital Polls (Slido/Polls)', 'Breakout Room Collab (Docs/Jamboard)', 'Fishbowl Discussion', 'Virtual Gallery Walk (Padlet/Slides)', 'Digital Exit Ticket (Forms/Quiz)']
+  },
+  'flipped': {
+    '1h': ['Muddiest Point', 'Breakout Room Collab (Docs/Jamboard)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '2h': ['Muddiest Point', 'Breakout Room Collab (Docs/Jamboard)', 'Virtual Gallery Walk (Padlet/Slides)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '3h': ['Muddiest Point', 'Breakout Room Collab (Docs/Jamboard)', 'Virtual Gallery Walk (Padlet/Slides)', 'Two Stars and a Wish', 'Digital Exit Ticket (Forms/Quiz)']
+  },
+  'socratic': {
+    '1h': ['Live Digital Polls (Slido/Polls)', 'Fishbowl Discussion', 'Digital Exit Ticket (Forms/Quiz)'],
+    '2h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Fishbowl Discussion', 'Digital Exit Ticket (Forms/Quiz)'],
+    '3h': ['Live Digital Polls (Slido/Polls)', 'Breakout Room Collab (Docs/Jamboard)', 'Fishbowl Discussion', 'Two Stars and a Wish', 'Digital Exit Ticket (Forms/Quiz)']
+  },
+  'cooperative': {
+    '1h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '2h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Virtual Gallery Walk (Padlet/Slides)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '3h': ['Live Digital Polls (Slido/Polls)', 'Breakout Room Collab (Docs/Jamboard)', 'Numbered Heads Together', 'Virtual Gallery Walk (Padlet/Slides)', 'Digital Exit Ticket (Forms/Quiz)']
+  },
+  'experimental': {
+    '1h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '2h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Virtual Gallery Walk (Padlet/Slides)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '3h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Mind / Concept Map', 'Virtual Gallery Walk (Padlet/Slides)', 'Digital Exit Ticket (Forms/Quiz)']
+  },
+  'direct': {
+    '1h': ['Interactive Quizzes', 'Breakout Room Collab (Docs/Jamboard)', 'Digital Exit Ticket (Forms/Quiz)'],
+    '2h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Numbered Heads Together', 'Digital Exit Ticket (Forms/Quiz)'],
+    '3h': ['Chat Storm / Waterfall Chat', 'Breakout Room Collab (Docs/Jamboard)', 'Numbered Heads Together', 'Virtual Gallery Walk (Padlet/Slides)', 'Digital Exit Ticket (Forms/Quiz)']
+  }
+};
+
 function getRecommendedTechniqueQuota(durationStr) {
   const dur = durationStr || (typeof getDurationValue === 'function' ? getDurationValue() : '០១ ម៉ោង');
   const totalMin = (typeof parseDurationToMinutes === 'function') ? parseDurationToMinutes(dur) : 60;
@@ -419,10 +470,14 @@ function getRecommendedTechniqueQuota(durationStr) {
   }
 }
 
-function getDefaultTechniquesForMethod(methodVal, durationStr, presetType) {
+function getDefaultTechniquesForMethod(methodVal, durationStr, presetType, deliveryMode) {
+  const mode = deliveryMode || (typeof getSelectedDeliveryMode === 'function' ? getSelectedDeliveryMode() : (state.deliveryMode || 'in_person'));
+  const isOnline = (mode === 'online' || mode === 'hybrid');
   const detected = (typeof detectMethodType === 'function') ? detectMethodType(methodVal) : (methodVal || '5e');
   const quota = getRecommendedTechniqueQuota(durationStr);
-  const methodSet = METHOD_DEFAULT_TECHNIQUES[detected] || METHOD_DEFAULT_TECHNIQUES['5e'];
+  const methodSet = isOnline
+    ? (ONLINE_METHOD_DEFAULT_TECHNIQUES[detected] || ONLINE_METHOD_DEFAULT_TECHNIQUES['5e'])
+    : (METHOD_DEFAULT_TECHNIQUES[detected] || METHOD_DEFAULT_TECHNIQUES['5e']);
   const baseList = (methodSet[quota.tier] || methodSet['1h']).slice();
 
   // If Flipped Classroom template is active, ensure Warm-up (Step 2) prioritizes Muddiest Point
@@ -442,6 +497,8 @@ const BUILTIN_TEACHING_TECHNIQUES = [
   // 🌅 ក្រុមទី ១៖ ដើមម៉ោង (Warm-up & Retrieval)
   { id: 'muddiest_point', name: 'Muddiest Point', category: 'warmup', icon: 'fa-question', kmLabel: 'Muddiest Point', descKm: 'សិស្សកត់ត្រាចំណុចដែលនៅស្រពិចស្រពិលបំផុត ដើម្បីស្រាយបំភ្លឺរួមគ្នា (Muddiest Point)', descEn: 'Quickly identify the most confusing or unclear concept from the lesson' },
   { id: 'fist_to_five', name: 'Fist to Five', category: 'warmup', icon: 'fa-hand', kmLabel: 'Fist to Five', descKm: 'ស្ទង់កម្រិតយល់ដឹងពីលេខ ១ ដល់ ៥ ដោយប្រើម្រាមដៃ', descEn: 'Check understanding instantly by raising 1 to 5 fingers' },
+  { id: 'chat_storm', name: 'Chat Storm / Waterfall Chat', category: 'warmup', icon: 'fa-bolt-lightning', isOnline: true, kmLabel: 'Chat Storm / Waterfall Chat', descKm: 'សិស្សវាយចម្លើយក្នុង Chatbox ព្រមគ្នាពេលគ្រូរាប់ដល់ ៣ បង្កើតជាសន្ទុះទឹកធ្លាក់ចម្លើយ (Chat Waterfall)', descEn: 'Students type answers in chatbox and send simultaneously on count of 3 to maximize active participation' },
+  { id: 'digital_polling', name: 'Live Digital Polls (Slido/Polls)', category: 'warmup', icon: 'fa-square-poll-vertical', isOnline: true, kmLabel: 'Live Digital Polls (Slido/Polls)', descKm: 'ស្ទង់មតិ ឬឆែកការយល់ដឹងភ្លាមៗតាម Live Polls (Google Meet Polls, Slido, Mentimeter)', descEn: 'Instant real-time polling to gauge understanding and activate prior knowledge' },
   { id: 'interactive_quizzes', name: 'Interactive Quizzes', category: 'warmup', icon: 'fa-circle-question', kmLabel: 'Interactive Quizzes', descKm: 'កម្រងសំណួរអន្តរកម្មរហ័ស QCM / ក្តារឆ្នួន', descEn: 'Quick formative quizzes, diagnostic polls, or mini-whiteboards' },
   { id: 'spaced_retrieval', name: 'Spaced Retrieval Practice / Interleaving', category: 'warmup', icon: 'fa-brain', kmLabel: 'Spaced Retrieval / Interleaving', descKm: 'ចោទសួររំលឹកក្បួនពីមេរៀនមុនៗឆ្លាស់គ្នា ដើម្បីពង្រឹងការចងចាំយូរអង្វែង (Spaced Retrieval / Interleaving)', descEn: 'Deliberate spaced and mixed recall practice to reinforce long-term memory' },
   { id: 'brainstorming', name: 'Brainstorming', category: 'warmup', icon: 'fa-bolt', kmLabel: 'Brainstorming', descKm: 'បំផុសគំនិត និងស្រង់យោបល់សេរីពីសិស្សយ៉ាងលឿន', descEn: 'Generate rapid creative ideas without immediate judgment' },
@@ -449,6 +506,8 @@ const BUILTIN_TEACHING_TECHNIQUES = [
 
   // ⚡ ក្រុមទី ២៖ កណ្តាលម៉ោង / អនុវត្តសកម្ម (Core Active Practice)
   { id: 'direct_i_we_you', name: 'Direct Instruction (I Do - We Do - You Do)', category: 'practice', icon: 'fa-person-chalkboard', kmLabel: 'ពន្យល់បង្ហាញ និងអនុវត្ត (I Do - We Do - You Do)', descKm: 'គ្រូពន្យល់បង្ហាញគំរូ (I Do) ➔ ធ្វើរួមគ្នាជាមួយសិស្ស (We Do) ➔ សិស្សអនុវត្តដោយឯករាជ្យ/ក្រុម (You Do)', descEn: 'Gradual Release: Teacher models (I Do), Guided practice (We Do), Independent practice (You Do)' },
+  { id: 'breakout_collab', name: 'Breakout Room Collab (Docs/Jamboard)', category: 'practice', icon: 'fa-users-rectangle', isOnline: true, kmLabel: 'Breakout Room Collab (Docs/Jamboard)', descKm: 'សហការតាមបន្ទប់តូចៗ Breakout Rooms រួមគ្នាដោះស្រាយលើ Google Docs ឬ Jamboard តែមួយ', descEn: 'Small-group collaboration in Breakout Rooms working simultaneously on a shared Google Doc or digital whiteboard' },
+  { id: 'virtual_gallery_walk', name: 'Virtual Gallery Walk (Padlet/Slides)', category: 'practice', icon: 'fa-laptop-file', isOnline: true, kmLabel: 'Virtual Gallery Walk (Padlet/Slides)', descKm: 'ទស្សនាពិព័រណ៍ស្នាដៃឌីជីថលតាម Padlet ឬ Google Slides Carousel និងផ្ដល់ Digital Feedback', descEn: 'Explore group digital artifacts asynchronously on Padlet or Google Slides with live peer commenting' },
   { id: 'think_pair_share', name: 'Think-Pair-Share', category: 'practice', icon: 'fa-user-group', kmLabel: 'Think-Pair-Share', descKm: 'គិតម្នាក់ឯង ពិភាក្សាជាដៃគូ និងចែករំលែករួមថ្នាក់ (Think-Pair-Share)', descEn: 'Think independently, discuss in pairs, share with class' },
   { id: 'jigsaw', name: 'Jigsaw', category: 'practice', icon: 'fa-puzzle-piece', kmLabel: 'ជីកសរ (Jigsaw)', descKm: 'បែងចែកក្រុមអ្នកជំនាញស្រាវជ្រាវ និងត្រឡប់ទៅបង្រៀនក្រុមដើម (Jigsaw Sharing)', descEn: 'Expert groups investigate sub-topics and return to teach Home Groups' },
   { id: 'learning_stations', name: 'Learning Stations', category: 'practice', icon: 'fa-signs-post', kmLabel: 'Learning Stations', descKm: 'បែងចែកស្ថានីយសិក្សា សិស្សវិលជុំអនុវត្តកិច្ចការតាមស្ថានីយ (Learning Stations)', descEn: 'Rotational student stations with differentiated learning activities' },
@@ -465,6 +524,7 @@ const BUILTIN_TEACHING_TECHNIQUES = [
   { id: 'gamification', name: 'Gamification', category: 'practice', icon: 'fa-gamepad', kmLabel: 'Gamification', descKm: 'រៀបចំសកម្មភាពរៀនជាល្បែងប្រកួតប្រជែងដណ្តើមពិន្ទុ/ផ្លាកសញ្ញា (Gamification)', descEn: 'Game elements, points, challenges, and leaderboards to drive engagement' },
 
   // 🎯 ក្រុមទី ៣៖ ចុងម៉ោង / ឆ្លុះបញ្ចាំង (Closure & Reflection)
+  { id: 'digital_exit_ticket', name: 'Digital Exit Ticket (Forms/Quiz)', category: 'reflection', icon: 'fa-clipboard-check', isOnline: true, kmLabel: 'Digital Exit Ticket (Forms/Quiz)', descKm: 'សំបុត្រចេញពីថ្នាក់ឌីជីថលតាម Google Forms ឬ Instant Quiz Link មុនបិទបន្ទប់ Online', descEn: 'End-of-class digital exit reflection or quick formative check submitted via link before leaving' },
   { id: 'exit_ticket', name: 'Exit Ticket 3-2-1', category: 'reflection', icon: 'fa-ticket', kmLabel: 'Exit Ticket 3-2-1', descKm: 'សំបុត្រឆ្លុះបញ្ចាំង Exit Ticket 3-2-1 មុនបញ្ចប់ម៉ោង', descEn: 'End-of-class reflective ticket (3 things learned, 2 interesting, 1 question)' },
   { id: 'reflection_321', name: '3-2-1 Reflection', category: 'reflection', icon: 'fa-list-check', kmLabel: '3-2-1 Reflection', descKm: 'ឆ្លុះបញ្ចាំង ៣ ចំណុចរៀនបាន ២ ចំណុចចាប់អារម្មណ៍ ១ ចំណុចនៅឆ្ងល់ (3-2-1 Reflection)', descEn: 'Structured reflection: 3 insights gained, 2 interesting facts, 1 remaining question' },
   { id: 'two_stars_wish', name: 'Two Stars and a Wish', category: 'reflection', icon: 'fa-star', kmLabel: 'Two Stars and a Wish', descKm: 'វាយតម្លៃមិត្តភក្តិ៖ សរសើរចំណុចល្អ ២ និងផ្តល់អនុសាសន៍កែលម្អ ១ (Two Stars & a Wish)', descEn: 'Peer feedback protocol: highlight 2 strengths and 1 area for growth' }
@@ -1090,7 +1150,10 @@ function populateTechniquesOptionsList() {
           <div class="technique-option-content">
             <div class="technique-option-name" style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
               <span>${escapeHtml(nameStr)}</span>
-              <span class="tech-phase-pill ${catDef.badgeClass}">${isEn ? catDef.badgeEn : catDef.badgeKm}</span>
+              <span style="display: flex; align-items: center; gap: 4px;">
+                <span class="tech-phase-pill ${catDef.badgeClass}">${isEn ? catDef.badgeEn : catDef.badgeKm}</span>
+                ${t.isOnline ? `<span class="tech-phase-pill" style="background:#e0e7ff; color:#4338ca; border:1px solid #c7d2fe; font-size:0.68rem; padding:1px 5px; border-radius:8px;"><i class="fa-solid fa-laptop" style="margin-right:2px; font-size:0.65rem;"></i>Online</span>` : ''}
+              </span>
             </div>
             <div class="technique-option-desc">${escapeHtml(descStr)}</div>
           </div>
@@ -3764,11 +3827,15 @@ window.applySuggestedMethod = applySuggestedMethod;
 const TECHNIQUE_MATCH_ALIASES = {
   'Muddiest Point': ['muddiest', 'ស្រពិចស្រពិល', 'ចំណុចមិនច្បាស់', 'ចម្ងល់'],
   'Fist to Five': ['fist to five', 'ម្រាមដៃ', '១ ដល់ ៥', '1 ដល់ 5'],
+  'Chat Storm / Waterfall Chat': ['chat storm', 'waterfall chat', 'chatbox', 'ទឹកធ្លាក់ចម្លើយ', 'សន្ទុះជជែក', 'chat waterfall', 'waterfall'],
+  'Live Digital Polls (Slido/Polls)': ['digital poll', 'live poll', 'slido', 'mentimeter', 'ស្ទង់មតិឌីជីថល', 'ស្ទង់មតិអនឡាញ', 'poll', 'polls'],
   'Interactive Quizzes': ['quiz', 'qcm', 'កម្រងសំណួរ', 'ក្ដារឆ្នួន', 'ក្តារឆ្នួន', 'ស្ទង់មតិ'],
   'Spaced Retrieval Practice / Interleaving': ['spaced retrieval', 'interleaving', 'រំលឹក', 'ចងចាំ'],
   'Brainstorming': ['brainstorm', 'បំផុសគំនិត', 'ស្រង់យោបល់'],
   'Concept Cartoons': ['concept cartoon', 'គំនូរតុក្កតា', 'គំនូរ'],
   'Think-Pair-Share': ['think-pair-share', 'think pair share', 'គិត-ដៃគូ-ចែករំលែក', 'ពិភាក្សាជាដៃគូ', 'គិតម្នាក់ឯង'],
+  'Breakout Room Collab (Docs/Jamboard)': ['breakout room', 'breakout', 'google docs', 'jamboard', 'បន្ទប់តូច', 'បន្ទប់ breakout', 'shared doc', 'shared docs'],
+  'Virtual Gallery Walk (Padlet/Slides)': ['virtual gallery walk', 'padlet', 'slides carousel', 'ពិព័រណ៍ឌីជីថល', 'ពិព័រណ៍អនឡាញ', 'gallery walk អនឡាញ', 'carousel'],
   'Jigsaw': ['jigsaw', 'ជីកសរ', 'ក្រុមអ្នកជំនាញ', 'ក្រុមដើម'],
   'Learning Stations': ['learning station', 'station', 'ស្ថានីយ'],
   'Gallery Walk': ['gallery walk', 'ដើរទស្សនា', 'តាំងបង្ហាញ', 'flipchart'],
@@ -3781,6 +3848,7 @@ const TECHNIQUE_MATCH_ALIASES = {
   'Four Corners': ['four corners', 'ជ្រុងទាំង៤', 'ជ្រុងទាំង ៤'],
   'Case Study Analysis': ['case study', 'ករណីសិក្សា'],
   'Socratic Seminar': ['socratic', 'សូក្រាត', 'សួរដេញដោល'],
+  'Digital Exit Ticket (Forms/Quiz)': ['digital exit ticket', 'google forms', 'instant quiz', 'សំបុត្រចេញឌីជីថល', 'exit ticket អនឡាញ', 'quiz link', 'form link', 'forms'],
   'Exit Ticket 3-2-1': ['exit ticket', '3-2-1', '៣-២-១', 'កាតចេញ', 'ប័ណ្ណចេញ'],
   'One-Minute Paper': ['one-minute', '១ នាទី', '1 នាទី'],
   'Two Stars and a Wish': ['two stars', 'ផ្កាយពីរ', 'ផ្កាយ ២', 'វាយតម្លៃមិត្តភក្តិ'],
@@ -7754,7 +7822,7 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
 
     if (builtin && builtin.category === 'reflection' || tl.includes('exit ticket') || tl.includes('reflection') || tl.includes('two stars')) {
       step5Techs.push(t);
-    } else if (builtin && builtin.category === 'warmup' || tl.includes('muddiest') || tl.includes('fist to five') || tl.includes('interactive quiz') || tl.includes('spaced retrieval') || tl.includes('retrieval') || tl.includes('brainstorming')) {
+    } else if (builtin && builtin.category === 'warmup' || tl.includes('muddiest') || tl.includes('fist to five') || tl.includes('interactive quiz') || tl.includes('spaced retrieval') || tl.includes('retrieval') || tl.includes('brainstorming') || tl.includes('chat storm') || tl.includes('digital poll')) {
       step2Techs.push(t);
     } else if (tl.includes('concept attainment') || tl.includes('socratic') || (!isFlipped && tl.includes('concept cartoons'))) {
       step3Techs.push(t);
@@ -7768,6 +7836,19 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
   if (!isFlipped && step3Techs.length === 0 && step4Techs.length >= 2) {
     step3Techs.push(step4Techs.shift());
   }
+
+  const currentMode = (typeof getSelectedDeliveryMode === 'function') ? getSelectedDeliveryMode() : (state.deliveryMode || 'in_person');
+  const isOnline = (currentMode === 'online');
+  const isHybrid = (currentMode === 'hybrid');
+  const collabToolDesc = isOnline
+    ? 'Google Docs / Jamboard / Shared Slides ក្នុង Breakout Rooms'
+    : (isHybrid ? 'ទាំង Flipchart A0 ក្នុងថ្នាក់ និង Google Docs / Padlet សម្រាប់អនឡាញ' : 'Flipchart A0 / ក្ដារឆ្នួន');
+  const boardDesc = isOnline
+    ? 'Google Docs / Padlet / Shared Slides ក្នុង Breakout Rooms'
+    : (isHybrid ? 'ទាំង Flipchart A0 ក្នុងថ្នាក់ និង Padlet / Google Docs សម្រាប់អនឡាញ' : 'ផ្ទាំង Flipchart A0');
+  const galleryDesc = isOnline
+    ? 'Virtual Gallery Walk (ពិនិត្យស្នាដៃលើ Slides Carousel / Padlet និងផ្តល់ Feedback ឌីជីថល)'
+    : (isHybrid ? 'Gallery Walk ក្នុងថ្នាក់ និង Virtual Gallery Walk លើ Padlet' : 'ដើរទស្សនាស្នាដៃ (Gallery Walk)');
 
   let techPrompt = '';
   if (selectedTechs.length > 0) {
@@ -7783,9 +7864,9 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
       mappingRules.push(`• ជំហានទី ៣ (${isFlipped ? '១០% បំភ្លឺ & ប្រគល់បេសកកម្ម' : '៦០% ដំណើរការបង្រៀនថ្មី - CORE'}): ត្រូវបញ្ជ្រាប [អនុវត្តយុទ្ធវិធី ${step3Techs.join(' ➔ ')}] ក្នុងការដាស់សំណួរគន្លឹះ ស្វែងយល់ខ្លឹមសារ និងទាញរកនិយមន័យ/ក្បួនខ្នាត។`);
     }
     if (step4Techs.length > 0) {
-      mappingRules.push(`• ជំហានទី ៤ (${isFlipped ? '៧៥% CORE ACTIVE LEARNING' : '១៥% ពង្រឹងពុទ្ធិ - ៧០% STT'}): ត្រូវបញ្ជ្រាប និងតភ្ជាប់យុទ្ធវិធីជាខ្សែសង្វាក់ [${step4Techs.join(' ➔ ')}] ដោយឱ្យសិស្សធ្វើការជាក្រុម សរសេរលើ Flipchart A0/ក្ដារឆ្នួន និងឡើងការពារដំណោះស្រាយ [ជំនាញ 4Cs]។`);
+      mappingRules.push(`• ជំហានទី ៤ (${isFlipped ? '៧៥% CORE ACTIVE LEARNING' : '១៥% ពង្រឹងពុទ្ធិ - ៧០% STT'}): ត្រូវបញ្ជ្រាប និងតភ្ជាប់យុទ្ធវិធីជាខ្សែសង្វាក់ [${step4Techs.join(' ➔ ')}] ដោយឱ្យសិស្សធ្វើការជាក្រុម សរសេរលើ ${collabToolDesc} និងឡើងការពារដំណោះស្រាយ [ជំនាញ 4Cs]។`);
     } else {
-      mappingRules.push(`• ជំហានទី ៤ (${isFlipped ? '៧៥% CORE ACTIVE LEARNING' : '១៥% ពង្រឹងពុទ្ធិ - ៧០% STT'}): ត្រូវមានសកម្មភាពសកម្មជាក្រុម (ដូចជា Think-Pair-Share, Jigsaw ឬ Gallery Walk) លើ Flipchart/ក្ដារឆ្នួន។`);
+      mappingRules.push(`• ជំហានទី ៤ (${isFlipped ? '៧៥% CORE ACTIVE LEARNING' : '១៥% ពង្រឹងពុទ្ធិ - ៧០% STT'}): ត្រូវមានសកម្មភាពសកម្មជាក្រុមលើ ${collabToolDesc}។`);
     }
     if (step5Techs.length > 0) {
       mappingRules.push(`• ជំហានទី ៥ (៥% វាយតម្លៃ & កិច្ចការផ្ទះ): ត្រូវបញ្ជ្រាប [អនុវត្តយុទ្ធវិធី ${step5Techs.join(' + ')}] សម្រាប់ឆ្លុះបញ្ចាំងវាយតម្លៃការយល់ដឹងចុងម៉ោងមុនចេញពីថ្នាក់។`);
@@ -7795,7 +7876,7 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
 
     techPrompt = `\n   - វិធានតម្រឹមយុទ្ធវិធីបង្រៀនគន្លឹះតាមជំហានគរុកោសល្យត្រឹមត្រូវ (Pedagogical Techniques Alignment & Cohesion):\n     ${mappingRules.join('\n     ')}\n${subjectFraming}`;
   } else {
-    techPrompt = `\n   - វិធានគរុកោសល្យនៃយុទ្ធវិធី៖\n     • ជំហានទី ២: ប្រើសំណួររំលឹកចំណេះចាស់ ឬ Muddiest Point រហ័ស។ (⚠️ ហាមដាច់ខាតដាក់ Exit Ticket នៅជំហានទី ២!)\n     • ជំហានទី ៤: អនុវត្តយុទ្ធវិធីរៀនសកម្មជាក្រុម (Think-Pair-Share, Jigsaw, Gallery Walk) ៧០% STT។\n     • ជំហានទី ៥: ដាក់ Exit Ticket 3-2-1 សម្រាប់ឆ្លុះបញ្ចាំងវាយតម្លៃចុងម៉ោង។\n${subjectFraming}`;
+    techPrompt = `\n   - វិធានគរុកោសល្យនៃយុទ្ធវិធី៖\n     • ជំហានទី ២: ប្រើសំណួររំលឹកចំណេះចាស់ ឬ Muddiest Point រហ័ស។ (⚠️ ហាមដាច់ខាតដាក់ Exit Ticket នៅជំហានទី ២!)\n     • ជំហានទី ៤: អនុវត្តយុទ្ធវិធីរៀនសកម្មជាក្រុមលើ ${collabToolDesc} (៧០% STT)។\n     • ជំហានទី ៥: ដាក់ Exit Ticket 3-2-1 / Digital Exit Ticket សម្រាប់ឆ្លុះបញ្ចាំងវាយតម្លៃចុងម៉ោង។\n${subjectFraming}`;
   }
 
   if (isFlipped) {
@@ -7810,7 +7891,7 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
      • ជំហានទី ៣ (១០%): គ្រូចោទសំណួរតម្រង់ទិស ៤ សំណួរ និងប្រគល់ «សន្លឹកបេសកកម្មដោះស្រាយបញ្ហា (Problem Challenge Scenario)» ជាក់ស្តែងមួយដែលមានឧបសគ្គស្មុគស្មាញ${titleStr}។
      • ជំហានទី ៤ (៧៥% - CORE ACTIVE LEARNING): ត្រូវរៀបចំជា ៤ ដំណាក់កាល PBL យ៉ាងច្បាស់លាស់៖
        + ដំណាក់កាល ១ (វិភាគបញ្ហា & ស្វែងរកឫសគល់): ក្រុមនីមួយៗវិភាគសេណារីយ៉ូបញ្ហា កំណត់ឫសគល់ និងទិន្នន័យចាំបាច់ [ការគិតស៊ីជម្រៅ]
-       + ដំណាក់កាល ២ (បង្កើតសម្មតិកម្ម & ដំណោះស្រាយច្នៃប្រឌិត): សហការរៀបចំយុទ្ធសាស្ត្រដោះស្រាយ និងសរសេរផែនការសកម្មភាពលើផ្ទាំង Flipchart A0 [ការសហការ & ភាពច្នៃប្រឌិត]
+       + ដំណាក់កាល ២ (បង្កើតសម្មតិកម្ម & ដំណោះស្រាយច្នៃប្រឌិត): សហការរៀបចំយុទ្ធសាស្ត្រដោះស្រាយ និងសរសេរផែនការសកម្មភាពលើ ${boardDesc} [ការសហការ & ភាពច្នៃប្រឌិត]
        + ដំណាក់កាល ៣ (ការពារដំណោះស្រាយ & ដេញដោល): តំណាងក្រុមឡើងការពារដំណោះស្រាយ ឆ្លើយតបសំណួរជំទាស់ពីក្រុមដទៃ [ការប្រាស្រ័យទាក់ទង]
        + ដំណាក់កាល ៤ (វាយតម្លៃ & សំយោគក្បួន): វាយតម្លៃដំណោះស្រាយតាម Rubric ៤ កម្រិត និងគ្រូជួយសំយោគក្បួនដោះស្រាយរួមថ្នាក់
      • ជំហានទី ៥ (៥%): Exit Ticket 3-2-1 ឆ្លុះបញ្ចាំងពីដំណោះស្រាយបញ្ហា និងកិច្ចការស្រាវជ្រាវបន្ត។${techPrompt}`;
@@ -7883,8 +7964,8 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
      • ជំហានទី ៤ (៧៥% - CORE ACTIVE LEARNING): ត្រូវរៀបចំជា ៤ ដំណាក់កាលសហការស៊ីជម្រៅ៖
        + ដំណាក់កាល ១ (ក្រុមអ្នកជំនាញស្រាវជ្រាវស៊ីជម្រៅ): Expert Groups ប្រជុំវិភាគឯកសារ ស្វែងយល់ផ្នែកជំនាញរបស់ខ្លួន និងរៀបចំយុទ្ធសាស្ត្របង្រៀនបន្ត [ការគិតស៊ីជម្រៅ]
        + ដំណាក់កាល ២ (ត្រឡប់ទៅក្រុមដើមដើម្បីបង្រៀនគ្នា - Jigsaw Sharing): សមាជិកត្រឡប់ទៅ Home Groups វិញ បង្រៀនគ្នាទៅវិញទៅមកលើគ្រប់ផ្នែកនៃមេរៀន [ការប្រាស្រ័យទាក់ទង & សហការ]
-       + ដំណាក់កាល ៣ (សំយោគគំនិតរួមលើ Concept Map / Flipchart): ក្រុមដើមរួមគ្នាចងក្រងជា «ផែនទីគំនិតរួម (Comprehensive Concept Map)» ឬសេណារីយ៉ូ Role-Play [ភាពច្នៃប្រឌិត]
-       + ដំណាក់កាល ៤ (Gallery Walk & វាយតម្លៃគ្នាទៅវិញទៅមក): ដើរទស្សនាស្នាដៃក្រុមដទៃ ផ្តល់ Feedback និងវាយតម្លៃតាម Rubric
+       + ដំណាក់កាល ៣ (សំយោគគំនិតរួមលើ Concept Map): ក្រុមដើមរួមគ្នាចងក្រងជា «ផែនទីគំនិតរួម (Comprehensive Concept Map)» លើ  [ភាពច្នៃប្រឌិត]
+       + ដំណាក់កាល ៤ (Gallery Walk & វាយតម្លៃគ្នាទៅវិញទៅមក):  ផ្តល់ Feedback និងវាយតម្លៃតាម Rubric
      • ជំហានទី ៥ (៥%): Exit Ticket 3-2-1 សង្ខេបចំណេះដឹងពីក្រុមអ្នកជំនាញ និងកិច្ចការផ្ទះ។${techPrompt}`;
 
       case '5e':
@@ -7897,7 +7978,7 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
      • ជំហានទី ៣ (១០%): ផ្សារភ្ជាប់ដំណាក់កាល Explore (រុករក & ពិសោធន៍ តាមសន្លឹកបេសកកម្ម Challenge Scenario / ឧបករណ៍ពិសោធន៍ STEM${titleStr})
      • ជំហានទី ៤ (៧៥% - CORE ACTIVE LEARNING): ផ្សារភ្ជាប់ដំណាក់កាល Explain & Elaborate៖
        + Explain: ក្រុមនីមួយៗពន្យល់ និងការពារទិន្នន័យ/របកគំហើញដែលបានរកឃើញ គ្រូបូកសរុបគោលការណ៍គន្លឹះ
-       + Elaborate: សិស្សយកចំណេះដឹងទៅពង្រីកអនុវត្តដោះស្រាយបញ្ហាប្រឈមថ្មី (Transfer of Learning) លើផ្ទាំង Flipchart A0
+       + Elaborate: សិស្សយកចំណេះដឹងទៅពង្រីកអនុវត្តដោះស្រាយបញ្ហាប្រឈមថ្មី (Transfer of Learning) លើ 
      • ជំហានទី ៥ (៥%): ផ្សារភ្ជាប់ដំណាក់កាល Evaluate (វាយតម្លៃសមត្ថភាព តាមរយៈ Exit Ticket 3-2-1, Rubric និង Post-Test)។${techPrompt}`;
 
       case 'direct':
@@ -7910,7 +7991,7 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
      • ជំហានទី ៣ (១០%): ដំណាក់កាល Guided Practice (We Do) គ្រូនាំសិស្សអនុវត្តគំរូលំហាត់គន្លឹះរួមគ្នា ៤ សំណួរ ដើម្បីពង្រឹងក្បួនខ្នាត${titleStr}។
      • ជំហានទី ៤ (៧៥% - CORE ACTIVE LEARNING): ដំណាក់កាល Intensive Independent & Collaborative Practice (You Do)៖
        + ដំណាក់កាល ១ (អនុវត្តជាគូ): សិស្សដោះស្រាយលំហាត់កម្រិតមធ្យមជាដៃគូ និងត្រួតពិនិត្យចម្លើយគ្នាទៅវិញទៅមក
-       + ដំណាក់កាល ២ (អនុវត្តកម្រិតខ្ពស់ជាក្រុម): ដោះស្រាយលំហាត់ស្មុគស្មាញ ឬស្ថានភាពអនុវត្តជាក់ស្តែងលើ Flipchart A0 [ការដោះស្រាយបញ្ហា]
+       + ដំណាក់កាល ២ (អនុវត្តកម្រិតខ្ពស់ជាក្រុម): ដោះស្រាយលំហាត់ស្មុគស្មាញ ឬស្ថានភាពអនុវត្តជាក់ស្តែងលើ  [ការដោះស្រាយបញ្ហា]
        + ដំណាក់កាល ៣ (បង្ហាញលទ្ធផល & ពិនិត្យកែកំហុស): ឡើងបង្ហាញដំណោះស្រាយលើក្តារខៀន គ្រូនិងសិស្សពិនិត្យកំហុសទូទៅ (Error Analysis)
        + ដំណាក់កាល ៤ (ស្វ័យវាយតម្លៃ): សិស្សផ្ទៀងផ្ទាត់ចម្លើយផ្ទាល់ខ្លួន និងកែសម្រួលឱ្យបាន ១០០% ត្រឹមត្រូវ
      • ជំហានទី ៥ (៥%): Exit Ticket 3-2-1 វាស់ស្ទង់ភាពស្ទាត់ជំនាញ និងលំហាត់ពង្រឹងសមត្ថភាពនៅផ្ទះ។${techPrompt}`;
@@ -7925,7 +8006,7 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
      • ជំហានទី ៣ (១០%): គ្រូចោទសួរ ៤ សំណួរដាស់ការត្រិះរិះ និងប្រគល់កិច្ចការស្វ័យសិក្សាជាក្រុម${titleStr}។
      • ជំហានទី ៤ (៧៥% - CORE ACTIVE LEARNING): សិស្សគ្រប់គ្រងការរៀនដោយខ្លួនឯង (Learner Autonomy)៖
        + ដំណាក់កាល ១ (រិះរកដោយស្វ័យភាព): ក្រុមសិស្សពិភាក្សា វិភាគទិន្នន័យ និងស្រង់ខ្លឹមសារដោយសេរីតាមទស្សនៈផ្ទាល់ខ្លួន [ការគិតស៊ីជម្រៅ]
-       + ដំណាក់កាល ២ (សហការផលិតស្នាដៃ): ផលិតលទ្ធផលរួមលើ Flipchart A0 ដោយបែងចែកតួនាទីច្បាស់លាស់ [ការសហការ]
+       + ដំណាក់កាល ២ (សហការផលិតស្នាដៃ): ផលិតលទ្ធផលរួមលើ  ដោយបែងចែកតួនាទីច្បាស់លាស់ [ការសហការ]
        + ដំណាក់កាល ៣ (បទបង្ហាញដឹកនាំដោយសិស្ស): សិស្សដឹកនាំការធ្វើបទបង្ហាញ និងសួរសំណួរដេញដោលគ្នា [ការប្រាស្រ័យទាក់ទង]
        + ដំណាក់កាល ៤ (ការឆ្លុះបញ្ចាំងរួម): ឆ្លុះបញ្ចាំងលើដំណើរការរៀន (Metacognition) និងវាយតម្លៃតាម Rubric
      • ជំហានទី ៥ (៥%): Exit Ticket 3-2-1 ស្ទង់មតិសិស្សលើការយល់ដឹង និងកិច្ចការស្វ័យសិក្សាបន្ត។${techPrompt}`;
@@ -8096,8 +8177,59 @@ function refreshOnlineFlippedTipBar() {
   tipBar.style.display = (mode === 'online' && presetVal !== 'flipped_learning_5step') ? 'flex' : 'none';
 }
 
+function adaptTechniquesForDeliveryMode(newMode, oldMode) {
+  const currentTechs = (typeof getSelectedTechniques === 'function') ? getSelectedTechniques() : [];
+  if (!currentTechs || currentTechs.length === 0) {
+    if (typeof autoSyncTechniquesToMethod === 'function') autoSyncTechniquesToMethod(false);
+    return;
+  }
+
+  let modified = false;
+  let updated = currentTechs.map(t => {
+    if (newMode === 'online' || newMode === 'hybrid') {
+      if (t === 'Gallery Walk') { modified = true; return 'Virtual Gallery Walk (Padlet/Slides)'; }
+      if (t === 'Learning Stations') { modified = true; return 'Breakout Room Collab (Docs/Jamboard)'; }
+      if (t === 'Four Corners') { modified = true; return 'Live Digital Polls (Slido/Polls)'; }
+      if (t === 'Exit Ticket 3-2-1' || t === '3-2-1 Reflection') { modified = true; return 'Digital Exit Ticket (Forms/Quiz)'; }
+      if (t === 'Six Thinking Hats' && !currentTechs.includes('Breakout Room Collab (Docs/Jamboard)')) {
+        modified = true;
+        return 'Breakout Room Collab (Docs/Jamboard)';
+      }
+    } else if (newMode === 'in_person') {
+      if (t === 'Virtual Gallery Walk (Padlet/Slides)') { modified = true; return 'Gallery Walk'; }
+      if (t === 'Breakout Room Collab (Docs/Jamboard)') { modified = true; return 'Think-Pair-Share'; }
+      if (t === 'Digital Exit Ticket (Forms/Quiz)') { modified = true; return 'Exit Ticket 3-2-1'; }
+      if (t === 'Live Digital Polls (Slido/Polls)') { modified = true; return 'Interactive Quizzes'; }
+      if (t === 'Chat Storm / Waterfall Chat') { modified = true; return 'Brainstorming'; }
+    }
+    return t;
+  });
+
+  const uniqueUpdated = [];
+  updated.forEach(item => {
+    if (!uniqueUpdated.includes(item)) {
+      uniqueUpdated.push(item);
+    }
+  });
+
+  if (modified) {
+    saveSelectedTechniques(uniqueUpdated);
+    if (typeof renderTechniquesChips === 'function') renderTechniquesChips();
+    const isEn = (state.language === 'en');
+    showToast(
+      isEn
+        ? `🔄 Adapted active techniques for ${newMode === 'online' ? 'Online' : (newMode === 'hybrid' ? 'Hybrid' : 'In-Person')} delivery!`
+        : `🔄 បានតម្រឹមយុទ្ធវិធីបង្រៀនឱ្យស្របតាមការបង្រៀន «${newMode === 'online' ? 'អនឡាញ (Online)' : (newMode === 'hybrid' ? 'ចម្រុះ (Hybrid)' : 'ផ្ទាល់ក្នុងថ្នាក់')}» ដោយស្វ័យប្រវត្តិ!`,
+      'info',
+      3500
+    );
+  }
+}
+window.adaptTechniquesForDeliveryMode = adaptTechniquesForDeliveryMode;
+
 window.selectDeliveryMode = function (mode = 'in_person', platform = null) {
   const valid = ['in_person', 'online', 'hybrid'].includes(mode) ? mode : 'in_person';
+  const prevMode = state.deliveryMode || 'in_person';
   state.deliveryMode = valid;
   const hiddenInp = document.getElementById('inputDeliveryMode');
   if (hiddenInp) hiddenInp.value = valid;
@@ -8118,6 +8250,10 @@ window.selectDeliveryMode = function (mode = 'in_person', platform = null) {
   }
 
   refreshOnlineFlippedTipBar();
+
+  if (prevMode !== valid) {
+    adaptTechniquesForDeliveryMode(valid, prevMode);
+  }
 };
 
 window.applyRecommendedOnlineSetup = function () {
@@ -8144,13 +8280,17 @@ function getDeliveryModePedagogicalPrompt(deliveryMode, onlinePlatform, isFlippe
 ═══════════════════════════════════════════════════
 - THIS LESSON IS TAUGHT 100% ONLINE via **${platform}** (NOT a physical classroom!).
 - ⛔ STRICT PROHIBITION: NEVER mention physical-only classroom tools or actions such as ក្ដារខៀន/ដីស/ហ្វឺត (chalkboard/chalk), ក្រដាសផ្ទាំងធំ A0 (physical paper Flipchart), ដើរជុំវិញថ្នាក់ (physical Gallery Walk), បិតក្រដាសលើជញ្ជាំង, ឬបោះបាល់ក្នុងថ្នាក់!
-- ✅ REQUIRED ONLINE TOOLS & ACTIVITIES ACROSS ALL 5 STEPS:
+- ✅ REQUIRED ONLINE TOOLS & PEDAGOGICAL TECHNIQUES ACROSS ALL 5 STEPS:
   • សម្ភារឧបទេស (Materials): ត្រូវដាក់សម្ភារៈអនឡាញជាក់ស្ដែង — គ្រូ៖ កុំព្យូទ័រ, អ៊ីនធឺណិត, កម្មវិធី ${platform}, ស្លាយបង្រៀន Slide Studio, ក្ដារឌីជីថល (Digital Whiteboard/Padlet/Google Docs), តំណភ្ជាប់ Poll/Pre-Post Test, ក្រុម Telegram។ សិស្ស៖ ទូរស័ព្ទ/កុំព្យូទ័រ, កាស/Mic, សៀវភៅកត់ត្រា, តំណភ្ជាប់ Google Docs/Padlet។
   • ជំហានទី ១ (រដ្ឋបាលអនឡាញ): ពិនិត្យវត្តមានតាម Chatbox/Google Form, ត្រួតពិនិត្យ Mic/Camera និងរំលឹកវិន័យរៀន Online (បិទ Mic ពេលស្ដាប់, លើកដៃ Reaction ពេលចង់ឆ្លើយ)។
-  • ជំហានទី ២ (រំលឹក/ពិនិត្យចំណេះចាស់): ប្រើសំណួរ Live Poll, Chatbox Waterfall (ឱ្យសិស្សវាយចម្លើយផ្ញើចូល Chat ព្រមគ្នា), ឬហ្គេមសំណួរខ្លីៗ។
+  • ជំហានទី ២ (រំលឹក/ពិនិត្យចំណេះចាស់ - Warm-up): 
+    - អនុវត្ត **Chat Storm / Waterfall Chat** (គ្រូចោទសំណួរគន្លឹះ ឱ្យសិស្សវាយចម្លើយក្នុង Chatbox រួចរាប់ 3-2-1 ឱ្យចុច Send ព្រមគ្នាដើម្បីបង្កើត Chat Waterfall ក្តាប់ការចូលរួម ១០០%)។
+    - ឬប្រើ **Live Digital Polls (Slido/Polls)** / **Muddiest Point** (ស្ទង់ចំណុចស្រពិចស្រពិលតាម Padlet/Forms មុនចាប់ផ្តើម)។
   • ជំហានទី ៣ (${isFlipped ? 'បំភ្លឺចំណុចងងឹត & ប្រគល់បេសកកម្មអនឡាញ' : 'ដំណើរការបង្រៀនថ្មីតាម Screen Share'}): គ្រូ **Share Screen** បង្ហាញស្លាយ/រូបភាព ដោយបំបែកការពន្យល់ជាកំណាត់ខ្លីៗ (Micro-lecture ៨–១០ នាទី) ឆ្លាស់ជាមួយសំណួរអន្តរកម្មតាម Chatbox ឬបើក Mic ដើម្បីកុំឱ្យសិស្សអផ្សុក។
-  • ជំហានទី ៤ (${isFlipped ? 'អនុវត្តសកម្ម ៧៥% ក្នុង Breakout Rooms' : 'ពង្រឹងពុទ្ធិអនឡាញ ៧០% STT'}): បែងចែកសិស្សចូល **Breakout Rooms** ពិភាក្សាក្រុម និងសរសេរលទ្ធផលរួមគ្នាលើ **Google Docs / Padlet / Shared Slides** (គ្រូចូលតាមដានតាម Breakout Room នីមួយៗ) → ត្រឡប់មកបន្ទប់ធំវិញ តំណាងក្រុម **Share Screen** បង្ហាញស្នាដៃ និងមិត្តរួមថ្នាក់ផ្ដល់យោបល់តាម Mic/Chatbox [ជំនាញ 4Cs]។
-  • ជំហានទី ៥ (បណ្ដាំផ្ញើ): ធ្វើ **Digital Exit Ticket 3-2-1** តាម Chatbox ឬ Google Form + ផ្ញើឯកសារ/វីដេអូ និងកិច្ចការផ្ទះចូល **Telegram Group / Google Classroom**។`;
+  • ជំហានទី ៤ (${isFlipped ? 'អនុវត្តសកម្ម ៧៥% ក្នុង Breakout Rooms' : 'ពង្រឹងពុទ្ធិអនឡាញ ៧០% STT'}): 
+    - បែងចែកសិស្សចូល **Breakout Rooms** (៤-៥ នាក់ក្នុងមួយបន្ទប់) ពិភាក្សាក្រុម និងសរសេរលទ្ធផលរួមគ្នាលើ **Google Docs / Padlet / Shared Slides** (គ្រូចុះត្រួតពិនិត្យតាម Breakout Room នីមួយៗ) [Breakout Room Collab]។
+    - អនុវត្ត **Virtual Gallery Walk** (សិស្សចុច Link Padlet/Slides Carousel ដើម្បីចូលទស្សនាស្នាដៃក្រុមដទៃ និងសរសេរ Digital Sticky Notes / Comments ផ្ដល់ Feedback) ឬតំណាងក្រុម **Share Screen** បង្ហាញស្នាដៃ និងមិត្តរួមថ្នាក់ផ្ដល់យោបល់តាម Two Stars and a Wish [ជំនាញ 4Cs]។
+  • ជំហានទី ៥ (បណ្ដាំផ្ញើ & ឆ្លុះបញ្ចាំង): ធ្វើ **Digital Exit Ticket (Google Forms / Live Quiz)** តាម Link មុនបិទបន្ទប់ Online + ផ្ញើឯកសារ/វីដេអូ និងកិច្ចការផ្ទះចូល **Telegram Group / Google Classroom**។`;
   }
   if (mode === 'hybrid') {
     return `
@@ -9227,7 +9367,7 @@ STEP DURATION ALLOCATION (${totalMin} MINUTES TOTAL - MoEYS STANDARD PERCENTAGES
 DURATION & SESSION DEPTH SCALING (${totalMin} MINUTES):
 ${totalMin >= 150 ? `• EXTENDED 3-HOUR / WORKSHOP SESSION (${totalMin} minutes):
   - ជំហានទី ៣ (${stepTimeHints.step3}): ត្រូវបង្រៀនខ្លឹមសារថ្មីយ៉ាងស៊ីជម្រៅ ដោយរួមបញ្ចូលការពន្យល់ទ្រឹស្តីគន្លឹះ ឧទាហរណ៍គំរូច្រើនកម្រិត និងការពិភាក្សាដេញដោល
-  - ជំហានទី ៤ (${stepTimeHints.step4}): ត្រូវរៀបចំជាសកម្មភាពអនុវត្តស្មុគស្មាញជាក្រុមលើ Flipchart A0 ឡើងការពារ និងមានការផ្ដល់យោបល់ស្ថាបនា
+  - ជំហានទី ៤ (${stepTimeHints.step4}): ត្រូវរៀបចំជាសកម្មភាពអនុវត្តស្មុគស្មាញជាក្រុមលើ  ឡើងការពារ និងមានការផ្ដល់យោបល់ស្ថាបនា
   - រួមបញ្ចូល Brain Break ២ នាទី ចំនួន ២ លើក` : (totalMin >= 90 ? `• EXTENDED 2-HOUR BLOCK (${totalMin} minutes):
   - ជំហានទី ៣ (${stepTimeHints.step3}): ពន្យល់ទ្រឹស្តី និងដឹកនាំសិស្សអនុវត្តលំហាត់គំរូជាបន្តបន្ទាប់
   - ជំហានទី ៤ (${stepTimeHints.step4}): សកម្មភាពពង្រឹងពុទ្ធិជាក្រុម ៧០% STT លើក្ដារឆ្នួន/Flipchart រួមទាំង Brain Break ២ នាទី` : `• STANDARD 1-HOUR CLASS (${totalMin} minutes): សកម្មភាពរហ័ស ខ្លី ខ្លឹម និងផ្ដោតលើចំណុចស្នូល`)}
@@ -10302,29 +10442,29 @@ function synthesizeLessonPlanOffline(params) {
   if (isFlipped) {
     const methodType = detectMethodType(method);
     let flippedStep3Teacher = `• គ្រូពន្យល់សង្ខេបតែលើគំនិតស្នូល និងក្របខណ្ឌទ្រឹស្តីសំខាន់ៗនៃ «${lessonTitle}»\n• គ្រូចោទសួរ និងដោះស្រាយចម្ងល់គន្លឹះរបស់សិស្ស`;
-    let flippedStep4Teacher = `• គ្រូបែងចែកក្រុមការងារ និងប្រគល់សន្លឹកកិច្ចការករណីសិក្សាជាក់ស្តែង (Challenge Scenario) លើ Flipchart A0/A1\n• គ្រូដើរសម្របសម្រួល ផ្តល់ Feedback និងដឹកនាំ Gallery Walk ការពារលទ្ធផលក្រុម`;
+    let flippedStep4Teacher = `• គ្រូបែងចែកក្រុមការងារ និងប្រគល់សន្លឹកកិច្ចការករណីសិក្សាជាក់ស្តែង (Challenge Scenario) លើ /A1\n• គ្រូដើរសម្របសម្រួល ផ្តល់ Feedback និងដឹកនាំ Gallery Walk ការពារលទ្ធផលក្រុម`;
     let flippedStep4Student = `• ធ្វើការរួមគ្នាក្នុងក្រុម វិភាគបញ្ហាដោយប្រើទ្រឹស្តីដែលបានរៀន\n• សរសេរដំណោះស្រាយលើ Flipchart តំណាងក្រុមឡើងការពារ និងឆ្លើយសំណួរដេញដោល [ជំនាញសហការ និងការគិតស៊ីជម្រៅ]`;
 
     if (methodType === 'pbl') {
       flippedStep3Teacher = `• គ្រូចោទសួរ ៤ សំណួរតម្រង់ទិស និងប្រគល់ «សន្លឹកបេសកកម្មដោះស្រាយបញ្ហា (Challenge Scenario)» ជាក់ស្តែងនៃ «${lessonTitle}»\n• គ្រូពន្យល់លក្ខណៈវិនិច្ឆ័យវាយតម្លៃ និងតម្រង់ទិសក្រុម`;
-      flippedStep4Teacher = `• ដំណើរការ Problem-Based Learning (PBL) ៤ ដំណាក់កាល៖\n  (១) វិភាគឫសគល់បញ្ហា: ក្រុមនីមួយៗវិភាគសេណារីយ៉ូបញ្ហា និងកំណត់ទិន្នន័យចាំបាច់\n  (២) សហការរៀបចំយុទ្ធសាស្ត្រ: បង្កើតសម្មតិកម្ម និងគូសវាសដំណោះស្រាយលើ Flipchart A0\n  (៣) ការពារដំណោះស្រាយ & ដេញដោល: តំណាងក្រុមឡើងការពារដំណោះស្រាយ និងឆ្លើយសំណួរជំទាស់ពីក្រុមដទៃ\n  (៤) វាយតម្លៃ & សំយោគក្បួន: វាយតម្លៃតាម Rubric ៤ កម្រិត និងគ្រូជួយសំយោគក្បួនដោះស្រាយរួមថ្នាក់`;
-      flippedStep4Student = `• ដំណើរការដោះស្រាយបញ្ហាជាក្រុម (PBL) ៤ ដំណាក់កាល៖\n  (១) វិភាគឫសគល់នៃបញ្ហា និងកំណត់ទិន្នន័យចាំបាច់ [ការគិតស៊ីជម្រៅ]\n  (២) សហការបង្កើតសម្មតិកម្ម និងគូសវាសផែនការដោះស្រាយលើ Flipchart A0 [ការសហការ & ភាពច្នៃប្រឌិត]\n  (៣) តំណាងក្រុមឡើងការពារដំណោះស្រាយ និងឆ្លើយតបសំណួរជំទាស់ពីក្រុមដទៃ [ការប្រាស្រ័យទាក់ទង]\n  (៤) វាយតម្លៃដំណោះស្រាយតាម Rubric ៤ កម្រិត និងកត់ត្រាក្បួនដោះស្រាយរួមថ្នាក់`;
+      flippedStep4Teacher = `• ដំណើរការ Problem-Based Learning (PBL) ៤ ដំណាក់កាល៖\n  (១) វិភាគឫសគល់បញ្ហា: ក្រុមនីមួយៗវិភាគសេណារីយ៉ូបញ្ហា និងកំណត់ទិន្នន័យចាំបាច់\n  (២) សហការរៀបចំយុទ្ធសាស្ត្រ: បង្កើតសម្មតិកម្ម និងគូសវាសដំណោះស្រាយលើ \n  (៣) ការពារដំណោះស្រាយ & ដេញដោល: តំណាងក្រុមឡើងការពារដំណោះស្រាយ និងឆ្លើយសំណួរជំទាស់ពីក្រុមដទៃ\n  (៤) វាយតម្លៃ & សំយោគក្បួន: វាយតម្លៃតាម Rubric ៤ កម្រិត និងគ្រូជួយសំយោគក្បួនដោះស្រាយរួមថ្នាក់`;
+      flippedStep4Student = `• ដំណើរការដោះស្រាយបញ្ហាជាក្រុម (PBL) ៤ ដំណាក់កាល៖\n  (១) វិភាគឫសគល់នៃបញ្ហា និងកំណត់ទិន្នន័យចាំបាច់ [ការគិតស៊ីជម្រៅ]\n  (២) សហការបង្កើតសម្មតិកម្ម និងគូសវាសផែនការដោះស្រាយលើ  [ការសហការ & ភាពច្នៃប្រឌិត]\n  (៣) តំណាងក្រុមឡើងការពារដំណោះស្រាយ និងឆ្លើយតបសំណួរជំទាស់ពីក្រុមដទៃ [ការប្រាស្រ័យទាក់ទង]\n  (៤) វាយតម្លៃដំណោះស្រាយតាម Rubric ៤ កម្រិត និងកត់ត្រាក្បួនដោះស្រាយរួមថ្នាក់`;
     } else if (methodType === 'jigsaw') {
       flippedStep3Teacher = `• គ្រូបែងចែកសិស្សជា «ក្រុមដើម (Home Groups)» និងចាត់តាំង «ក្រុមអ្នកជំនាញ (Expert Groups)» តាមប្រធានបទរងនៃ «${lessonTitle}»\n• គ្រូចោទសួរសំណួរគន្លឹះ ៤ សំណួរតម្រង់ទិសក្រុមអ្នកជំនាញ`;
-      flippedStep4Teacher = `• ដំណើរការ Jigsaw ៤ ដំណាក់កាល៖\n  (១) ក្រុមអ្នកជំនាញស្រាវជ្រាវស៊ីជម្រៅលើផ្នែកជំនាញ\n  (២) ត្រឡប់ទៅក្រុមដើមបង្រៀនគ្នាទៅវិញទៅមក (Jigsaw Sharing)\n  (៣) ចងក្រង «ផែនទីគំនិត (Concept Map)» / Role-Play លើ Flipchart A0\n  (៤) ដឹកនាំ Gallery Walk និងវាយតម្លៃគ្នាទៅវិញទៅមកតាម Rubric`;
-      flippedStep4Student = `• ដំណើរការ Jigsaw ៤ ដំណាក់កាល៖\n  (១) ក្រុមអ្នកជំនាញវិភាគស៊ីជម្រៅលើឯកសារ [ការគិតស៊ីជម្រៅ]\n  (២) ត្រឡប់ទៅក្រុមដើមបង្រៀនគ្នាទៅវិញទៅមក (Jigsaw Sharing) [ការប្រាស្រ័យទាក់ទង]\n  (៣) សហការចងក្រង Concept Map លើ Flipchart A0 [ការសហការ & ភាពច្នៃប្រឌិត]\n  (៤) ចូលរួម Gallery Walk វាយតម្លៃគ្នាទៅវិញទៅមកតាម Rubric`;
+      flippedStep4Teacher = `• ដំណើរការ Jigsaw ៤ ដំណាក់កាល៖\n  (១) ក្រុមអ្នកជំនាញស្រាវជ្រាវស៊ីជម្រៅលើផ្នែកជំនាញ\n  (២) ត្រឡប់ទៅក្រុមដើមបង្រៀនគ្នាទៅវិញទៅមក (Jigsaw Sharing)\n  (៣) ចងក្រង «ផែនទីគំនិត (Concept Map)» / Role-Play លើ \n  (៤) ដឹកនាំ Gallery Walk និងវាយតម្លៃគ្នាទៅវិញទៅមកតាម Rubric`;
+      flippedStep4Student = `• ដំណើរការ Jigsaw ៤ ដំណាក់កាល៖\n  (១) ក្រុមអ្នកជំនាញវិភាគស៊ីជម្រៅលើឯកសារ [ការគិតស៊ីជម្រៅ]\n  (២) ត្រឡប់ទៅក្រុមដើមបង្រៀនគ្នាទៅវិញទៅមក (Jigsaw Sharing) [ការប្រាស្រ័យទាក់ទង]\n  (៣) សហការចងក្រង Concept Map លើ  [ការសហការ & ភាពច្នៃប្រឌិត]\n  (៤) ចូលរួម Gallery Walk វាយតម្លៃគ្នាទៅវិញទៅមកតាម Rubric`;
     } else if (methodType === '5e') {
       flippedStep3Teacher = `• ដំណាក់កាល Explore (រុករក/ពិសោធន៍): គ្រូប្រគល់សន្លឹកបេសកកម្ម Challenge Scenario / សម្ភារពិសោធន៍ STEM ទាក់ទងនឹង «${lessonTitle}» ឱ្យក្រុមសិស្សរុករក\n• គ្រូដើរសម្របសម្រួល និងចោទសួរបំផុស`;
-      flippedStep4Teacher = `• ដំណើរការ 5E ដំណាក់កាល Explain & Elaborate (៧៥% សកម្មភាពសិស្ស)៖\n  (១) Explain (ពន្យល់): គ្រូឱ្យតំណាងក្រុមឡើងពន្យល់របកគំហើញ រួចគ្រូបូកសរុបគោលការណ៍គន្លឹះ\n  (២) Elaborate (ពង្រីកចំណេះដឹង): គ្រូដាក់ស្ថានភាពបញ្ហាប្រឈមថ្មី ឱ្យសិស្សយកចំណេះដឹងទៅពង្រីកអនុវត្តលើ Flipchart A0\n  (៣) Evaluate (វាយតម្លៃ): គ្រូដឹកនាំការវាយតម្លៃលទ្ធផលតាម Rubric ៤ កម្រិត`;
-      flippedStep4Student = `• ដំណើរការ 5E (Explain & Elaborate)៖\n  (១) Explain: ក្រុមសិស្សឡើងពន្យល់ទិន្នន័យ និងការពាររបកគំហើញដែលបានរកឃើញ [ការប្រាស្រ័យទាក់ទង]\n  (២) Elaborate: សហការយកចំណេះដឹងទៅពង្រីកអនុវត្តដោះស្រាយបញ្ហាប្រឈមថ្មីលើ Flipchart A0 [ការគិតស៊ីជម្រៅ]\n  (៣) Evaluate: ចូលរួមវាយតម្លៃស្នាដៃតាម Rubric ៤ កម្រិត និងឆ្លុះបញ្ចាំងការយល់ដឹង`;
+      flippedStep4Teacher = `• ដំណើរការ 5E ដំណាក់កាល Explain & Elaborate (៧៥% សកម្មភាពសិស្ស)៖\n  (១) Explain (ពន្យល់): គ្រូឱ្យតំណាងក្រុមឡើងពន្យល់របកគំហើញ រួចគ្រូបូកសរុបគោលការណ៍គន្លឹះ\n  (២) Elaborate (ពង្រីកចំណេះដឹង): គ្រូដាក់ស្ថានភាពបញ្ហាប្រឈមថ្មី ឱ្យសិស្សយកចំណេះដឹងទៅពង្រីកអនុវត្តលើ \n  (៣) Evaluate (វាយតម្លៃ): គ្រូដឹកនាំការវាយតម្លៃលទ្ធផលតាម Rubric ៤ កម្រិត`;
+      flippedStep4Student = `• ដំណើរការ 5E (Explain & Elaborate)៖\n  (១) Explain: ក្រុមសិស្សឡើងពន្យល់ទិន្នន័យ និងការពាររបកគំហើញដែលបានរកឃើញ [ការប្រាស្រ័យទាក់ទង]\n  (២) Elaborate: សហការយកចំណេះដឹងទៅពង្រីកអនុវត្តដោះស្រាយបញ្ហាប្រឈមថ្មីលើ  [ការគិតស៊ីជម្រៅ]\n  (៣) Evaluate: ចូលរួមវាយតម្លៃស្នាដៃតាម Rubric ៤ កម្រិត និងឆ្លុះបញ្ចាំងការយល់ដឹង`;
     } else if (methodType === 'direct') {
       flippedStep3Teacher = `• ដំណាក់កាល Guided Practice (We Do): ដោយសារទ្រឹស្តី "I Do" បានរៀនតាមវីដេអូរួចហើយ គ្រូនាំសិស្សអនុវត្តលំហាត់គំរូគន្លឹះ ៤ សំណួររួមគ្នាលើក្តារខៀនដើម្បីពង្រឹងក្បួនខ្នាតនៃ «${lessonTitle}»\n• គ្រូផ្ទៀងផ្ទាត់ការយល់ដឹងមុនឱ្យសិស្សអនុវត្តផ្ទាល់`;
-      flippedStep4Teacher = `• ដំណាក់កាល Intensive Practice (You Do ៧៥%) ៤ ជំហាន៖\n  (១) អនុវត្តជាដៃគូ: គ្រូដាក់លំហាត់កម្រិតមធ្យមឱ្យសិស្សដោះស្រាយជាគូ\n  (២) អនុវត្តជាក្រុម: គ្រូដាក់លំហាត់ស្មុគស្មាញលើ Flipchart A0 ឱ្យក្រុមសហការដោះស្រាយ\n  (៣) បង្ហាញ & វិភាគកែកំហុស (Error Analysis): គ្រូហៅឡើងកែលើក្តារខៀន និងវិភាគចំណុចខុសទូទៅ\n  (៤) ស្វ័យវាយតម្លៃ: គ្រូឱ្យសិស្សផ្ទៀងផ្ទាត់ចម្លើយ និងកែតម្រូវឱ្យបាន ១០០%`;
-      flippedStep4Student = `• ដំណាក់កាល "Intensive You Do" (សិស្សអនុវត្តផ្ទាល់ ៧៥%)៖\n  (១) អនុវត្តជាដៃគូ: ដោះស្រាយលំហាត់កម្រិតមធ្យមជាគូ និងផ្ទៀងផ្ទាត់ចម្លើយគ្នា [ការសហការ]\n  (២) អនុវត្តជាក្រុម: សហការដោះស្រាយលំហាត់ស្មុគស្មាញលើ Flipchart A0 [ការគិតស៊ីជម្រៅ]\n  (៣) បង្ហាញ & វិភាគកែកំហុស: ឡើងកែលើក្តារខៀន ចូលរួមវិភាគកំហុសទូទៅ (Error Analysis)\n  (៤) ស្វ័យវាយតម្លៃ: ផ្ទៀងផ្ទាត់ចម្លើយ និងកែតម្រូវឱ្យបាន ១០០% ត្រឹមត្រូវ [ភាពស្ទាត់ជំនាញ]`;
+      flippedStep4Teacher = `• ដំណាក់កាល Intensive Practice (You Do ៧៥%) ៤ ជំហាន៖\n  (១) អនុវត្តជាដៃគូ: គ្រូដាក់លំហាត់កម្រិតមធ្យមឱ្យសិស្សដោះស្រាយជាគូ\n  (២) អនុវត្តជាក្រុម: គ្រូដាក់លំហាត់ស្មុគស្មាញលើ  ឱ្យក្រុមសហការដោះស្រាយ\n  (៣) បង្ហាញ & វិភាគកែកំហុស (Error Analysis): គ្រូហៅឡើងកែលើក្តារខៀន និងវិភាគចំណុចខុសទូទៅ\n  (៤) ស្វ័យវាយតម្លៃ: គ្រូឱ្យសិស្សផ្ទៀងផ្ទាត់ចម្លើយ និងកែតម្រូវឱ្យបាន ១០០%`;
+      flippedStep4Student = `• ដំណាក់កាល "Intensive You Do" (សិស្សអនុវត្តផ្ទាល់ ៧៥%)៖\n  (១) អនុវត្តជាដៃគូ: ដោះស្រាយលំហាត់កម្រិតមធ្យមជាគូ និងផ្ទៀងផ្ទាត់ចម្លើយគ្នា [ការសហការ]\n  (២) អនុវត្តជាក្រុម: សហការដោះស្រាយលំហាត់ស្មុគស្មាញលើ  [ការគិតស៊ីជម្រៅ]\n  (៣) បង្ហាញ & វិភាគកែកំហុស: ឡើងកែលើក្តារខៀន ចូលរួមវិភាគកំហុសទូទៅ (Error Analysis)\n  (៤) ស្វ័យវាយតម្លៃ: ផ្ទៀងផ្ទាត់ចម្លើយ និងកែតម្រូវឱ្យបាន ១០០% ត្រឹមត្រូវ [ភាពស្ទាត់ជំនាញ]`;
     } else {
       flippedStep3Teacher = `• គ្រូសង្ខេបក្របខណ្ឌទ្រឹស្តីគន្លឹះ និងគំនិតស្នូលនៃ «${lessonTitle}» រយៈពេលខ្លី\n• គ្រូចោទសួរ ៤ សំណួរដាស់ការត្រិះរិះ និងប្រគល់កិច្ចការស្វ័យសិក្សាជាក្រុម`;
-      flippedStep4Teacher = `• ដំណើរការរៀនសកម្មដោយស្វ័យភាព (Learner Autonomy ៧៥%) ៤ ដំណាក់កាល៖\n  (១) រិះរកដោយស្វ័យភាព: ក្រុមសិស្សពិភាក្សា វិភាគទិន្នន័យ និងស្រង់ខ្លឹមសារដោយសេរី [ការគិតស៊ីជម្រៅ]\n  (២) សហការផលិតស្នាដៃ: ផលិតលទ្ធផលរួមលើ Flipchart A0 ដោយបែងចែកតួនាទីច្បាស់លាស់ [ការសហការ]\n  (៣) បទបង្ហាញដឹកនាំដោយសិស្ស: សិស្សដឹកនាំការធ្វើបទបង្ហាញ និងសួរសំណួរដេញដោលគ្នា [ការប្រាស្រ័យទាក់ទង]\n  (៤) ការឆ្លុះបញ្ចាំងរួម: ឆ្លុះបញ្ចាំងលើដំណើរការរៀន (Metacognition) និងវាយតម្លៃតាម Rubric`;
-      flippedStep4Student = `• ដំណើរការរៀនសកម្មដោយស្វ័យភាព (Learner Autonomy ៧៥%)៖\n  (១) រិះរកដោយស្វ័យភាព: ក្រុមពិភាក្សា វិភាគទិន្នន័យ និងស្រង់ខ្លឹមសារដោយសេរី [ការគិតស៊ីជម្រៅ]\n  (២) សហការផលិតស្នាដៃ: ផលិតលទ្ធផលរួមលើ Flipchart A0 ដោយបែងចែកតួនាទី [ការសហការ]\n  (៣) បទបង្ហាញដឹកនាំដោយសិស្ស: សិស្សដឹកនាំការធ្វើបទបង្ហាញ និងដេញដោល [ការប្រាស្រ័យទាក់ទង]\n  (៤) ឆ្លុះបញ្ចាំងរួម: ឆ្លុះបញ្ចាំង Metacognition និងវាយតម្លៃតាម Rubric`;
+      flippedStep4Teacher = `• ដំណើរការរៀនសកម្មដោយស្វ័យភាព (Learner Autonomy ៧៥%) ៤ ដំណាក់កាល៖\n  (១) រិះរកដោយស្វ័យភាព: ក្រុមសិស្សពិភាក្សា វិភាគទិន្នន័យ និងស្រង់ខ្លឹមសារដោយសេរី [ការគិតស៊ីជម្រៅ]\n  (២) សហការផលិតស្នាដៃ: ផលិតលទ្ធផលរួមលើ  ដោយបែងចែកតួនាទីច្បាស់លាស់ [ការសហការ]\n  (៣) បទបង្ហាញដឹកនាំដោយសិស្ស: សិស្សដឹកនាំការធ្វើបទបង្ហាញ និងសួរសំណួរដេញដោលគ្នា [ការប្រាស្រ័យទាក់ទង]\n  (៤) ការឆ្លុះបញ្ចាំងរួម: ឆ្លុះបញ្ចាំងលើដំណើរការរៀន (Metacognition) និងវាយតម្លៃតាម Rubric`;
+      flippedStep4Student = `• ដំណើរការរៀនសកម្មដោយស្វ័យភាព (Learner Autonomy ៧៥%)៖\n  (១) រិះរកដោយស្វ័យភាព: ក្រុមពិភាក្សា វិភាគទិន្នន័យ និងស្រង់ខ្លឹមសារដោយសេរី [ការគិតស៊ីជម្រៅ]\n  (២) សហការផលិតស្នាដៃ: ផលិតលទ្ធផលរួមលើ  ដោយបែងចែកតួនាទី [ការសហការ]\n  (៣) បទបង្ហាញដឹកនាំដោយសិស្ស: សិស្សដឹកនាំការធ្វើបទបង្ហាញ និងដេញដោល [ការប្រាស្រ័យទាក់ទង]\n  (៤) ឆ្លុះបញ្ចាំងរួម: ឆ្លុះបញ្ចាំង Metacognition និងវាយតម្លៃតាម Rubric`;
     }
 
     const flippedSteps = [
@@ -12130,6 +12270,9 @@ function normalizeLessonPlanData(data, params = {}) {
 
     const defaultTitles = isFlipped ? stepTitlesFlipped : stepTitlesStandard;
     const normalizedSteps = [];
+    const deliveryModeVal = (params.deliveryMode || state.deliveryMode || 'in_person');
+    const isOnlineMode = (deliveryModeVal === 'online');
+    const fallbackBoard = isOnlineMode ? 'Google Docs / Padlet ក្នុង Breakout Rooms' : 'Flipchart A0';
 
     for (let i = 0; i < 5; i++) {
       const stepIdx = i + 1;
@@ -12185,22 +12328,22 @@ function normalizeLessonPlanData(data, params = {}) {
           if (methodType === 'jigsaw') {
             safeTeacher = isFlipped
               ? `• ដំណើរការ Jigsaw ៤ ដំណាក់កាល៖\n  (១) ក្រុមអ្នកជំនាញ (Expert Groups): គ្រូចាត់តាំងសិស្សតាមប្រធានបទរងនៃ «${lessonTitle}» និងសម្របសម្រួលការវិភាគឯកសារ\n  (២) ត្រឡប់ទៅក្រុមដើម (Home Groups / Jigsaw Sharing): គ្រូណែនាំសមាជិកបង្រៀនគ្នាទៅវិញទៅមកលើគ្រប់ផ្នែក\n  (៣) ចងក្រងផែនទីគំនិត (Concept Map) / Role-Play: គ្រូប្រគល់ Flipchart A0 ឱ្យក្រុមដើមសហការចងក្រងស្នាដៃរួម\n  (៤) Gallery Walk & វាយតម្លៃ: គ្រូដឹកនាំដើរទស្សនាស្នាដៃ និងសម្របសម្រួលការវាយតម្លៃគ្នាទៅវិញទៅមកតាម Rubric`
-              : `• គ្រូឱ្យសិស្សត្រឡប់ទៅ «ក្រុមដើម (Home Groups)» បង្រៀនគ្នាទៅវិញទៅមក (Jigsaw Sharing ៧០% STT)\n• គ្រូឱ្យក្រុមនីមួយៗសហការចងក្រង «ផែនទីគំនិត (Concept Map)» លើ Flipchart A0 និងធ្វើ Gallery Walk`;
+              : `• គ្រូឱ្យសិស្សត្រឡប់ទៅ «ក្រុមដើម (Home Groups)» បង្រៀនគ្នាទៅវិញទៅមក (Jigsaw Sharing ៧០% STT)\n• គ្រូឱ្យក្រុមនីមួយៗសហការចងក្រង «ផែនទីគំនិត (Concept Map)» លើ  និងធ្វើ Gallery Walk`;
           } else if (methodType === 'pbl') {
             safeTeacher = isFlipped
               ? `• ដំណើរការ Problem-Based Learning (PBL) ៤ ដំណាក់កាល៖\n  (១) វិភាគឫសគល់បញ្ហា: គ្រូណែនាំក្រុមវិភាគសេណារីយ៉ូបញ្ហា និងកំណត់ទិន្នន័យចាំបាច់\n  (២) សហការរៀបចំយុទ្ធសាស្ត្រ: គ្រូប្រគល់ Flipchart A0 ឱ្យក្រុមរៀបចំយុទ្ធសាស្ត្រ និងគូសវាសដំណោះស្រាយ\n  (៣) ការពារដំណោះស្រាយ & ដេញដោល: គ្រូសម្របសម្រួលឱ្យតំណាងក្រុមឡើងការពារដំណោះស្រាយ និងឆ្លើយសំណួរជំទាស់ពីក្រុមដទៃ\n  (៤) វាយតម្លៃ & សំយោគក្បួន: គ្រូដឹកនាំវាយតម្លៃតាម Rubric ៤ កម្រិត និងសំយោគក្បួនដោះស្រាយរួមថ្នាក់`
               : `• ដំណើរការដោះស្រាយបញ្ហាជាក្រុម (PBL ៧០% STT)៖\n• គ្រូបែងចែកក្រុមការងារ ដាក់សេណារីយ៉ូបញ្ហាជាក់ស្តែងនៃ «${lessonTitle}» ឱ្យក្រុមសិស្សដោះស្រាយលើ Flipchart ឬក្ដារឆ្នួន\n• គ្រូសម្របសម្រួលការឡើងការពារដំណោះស្រាយ និងវាយតម្លៃតាម Rubric ៤ កម្រិត`;
           } else if (methodType === '5e') {
             safeTeacher = isFlipped
-              ? `• ដំណើរការ 5E ដំណាក់កាល Explain & Elaborate (៧៥% សកម្មភាពសិស្ស)៖\n  (១) Explain (ពន្យល់): គ្រូឱ្យតំណាងក្រុមឡើងពន្យល់របកគំហើញ រួចគ្រូបូកសរុបគោលការណ៍គន្លឹះ\n  (២) Elaborate (ពង្រីកចំណេះដឹង): គ្រូដាក់ស្ថានភាពបញ្ហាប្រឈមថ្មី ឱ្យសិស្សយកចំណេះដឹងទៅពង្រីកអនុវត្តលើ Flipchart A0\n  (៣) Evaluate (វាយតម្លៃ): គ្រូដឹកនាំការវាយតម្លៃលទ្ធផលតាម Rubric ៤ កម្រិត`
+              ? `• ដំណើរការ 5E ដំណាក់កាល Explain & Elaborate (៧៥% សកម្មភាពសិស្ស)៖\n  (១) Explain (ពន្យល់): គ្រូឱ្យតំណាងក្រុមឡើងពន្យល់របកគំហើញ រួចគ្រូបូកសរុបគោលការណ៍គន្លឹះ\n  (២) Elaborate (ពង្រីកចំណេះដឹង): គ្រូដាក់ស្ថានភាពបញ្ហាប្រឈមថ្មី ឱ្យសិស្សយកចំណេះដឹងទៅពង្រីកអនុវត្តលើ \n  (៣) Evaluate (វាយតម្លៃ): គ្រូដឹកនាំការវាយតម្លៃលទ្ធផលតាម Rubric ៤ កម្រិត`
               : `• ដំណាក់កាល Elaborate (ពង្រីកចំណេះដឹង ៧០% STT)៖\n• គ្រូដាក់លំហាត់/ស្ថានភាពស្មុគស្មាញថ្មីនៃ «${lessonTitle}» ឱ្យសិស្សយកចំណេះដឹងទៅពង្រីកអនុវត្តជាក្រុមលើ Flipchart ឬក្ដារឆ្នួន\n• គ្រូដើរសម្របសម្រួល ផ្តល់ការគាំទ្រ និងវាយតម្លៃការយល់ដឹង`;
           } else if (methodType === 'direct') {
             safeTeacher = isFlipped
-              ? `• ដំណាក់កាល Intensive Practice (You Do ៧៥%) ៤ ជំហាន៖\n  (១) អនុវត្តជាដៃគូ: គ្រូដាក់លំហាត់កម្រិតមធ្យមឱ្យសិស្សដោះស្រាយជាគូ\n  (២) អនុវត្តជាក្រុម: គ្រូដាក់លំហាត់ស្មុគស្មាញលើ Flipchart A0 ឱ្យក្រុមសហការដោះស្រាយ\n  (៣) បង្ហាញ & វិភាគកែកំហុស (Error Analysis): គ្រូហៅឡើងកែលើក្តារខៀន និងវិភាគចំណុចខុសទូទៅ\n  (៤) ស្វ័យវាយតម្លៃ: គ្រូឱ្យសិស្សផ្ទៀងផ្ទាត់ចម្លើយ និងកែតម្រូវឱ្យបាន ១០០%`
+              ? `• ដំណាក់កាល Intensive Practice (You Do ៧៥%) ៤ ជំហាន៖\n  (១) អនុវត្តជាដៃគូ: គ្រូដាក់លំហាត់កម្រិតមធ្យមឱ្យសិស្សដោះស្រាយជាគូ\n  (២) អនុវត្តជាក្រុម: គ្រូដាក់លំហាត់ស្មុគស្មាញលើ  ឱ្យក្រុមសហការដោះស្រាយ\n  (៣) បង្ហាញ & វិភាគកែកំហុស (Error Analysis): គ្រូហៅឡើងកែលើក្តារខៀន និងវិភាគចំណុចខុសទូទៅ\n  (៤) ស្វ័យវាយតម្លៃ: គ្រូឱ្យសិស្សផ្ទៀងផ្ទាត់ចម្លើយ និងកែតម្រូវឱ្យបាន ១០០%`
               : `• ដំណាក់កាល "You Do" (៧០% STT)៖\n• គ្រូដាក់កម្រងលំហាត់អនុវត្តពីងាយទៅពិបាកនៃ «${lessonTitle}» ឱ្យសិស្សដោះស្រាយដោយឯករាជ្យ ឬជាដៃគូ\n• គ្រូដើរត្រួតពិនិត្យ ផ្តល់ Feedback ភ្លាមៗ (Immediate Scaffolding) និងហៅសិស្សឡើងកែលើក្តារខៀន`;
           } else {
             safeTeacher = isFlipped
-              ? `• ដំណើរការរៀនសកម្មដោយស្វ័យភាព (Learner Autonomy ៧៥%) ៤ ដំណាក់កាល៖\n  (១) រិះរកដោយស្វ័យភាព: ក្រុមសិស្សពិភាក្សា វិភាគទិន្នន័យ និងស្រង់ខ្លឹមសារដោយសេរី [ការគិតស៊ីជម្រៅ]\n  (២) សហការផលិតស្នាដៃ: ផលិតលទ្ធផលរួមលើ Flipchart A0 ដោយបែងចែកតួនាទីច្បាស់លាស់ [ការសហការ]\n  (៣) បទបង្ហាញដឹកនាំដោយសិស្ស: សិស្សដឹកនាំការធ្វើបទបង្ហាញ និងសួរសំណួរដេញដោលគ្នា [ការប្រាស្រ័យទាក់ទង]\n  (៤) ការឆ្លុះបញ្ចាំងរួម: ឆ្លុះបញ្ចាំងលើដំណើរការរៀន (Metacognition) និងវាយតម្លៃតាម Rubric`
+              ? `• ដំណើរការរៀនសកម្មដោយស្វ័យភាព (Learner Autonomy ៧៥%) ៤ ដំណាក់កាល៖\n  (១) រិះរកដោយស្វ័យភាព: ក្រុមសិស្សពិភាក្សា វិភាគទិន្នន័យ និងស្រង់ខ្លឹមសារដោយសេរី [ការគិតស៊ីជម្រៅ]\n  (២) សហការផលិតស្នាដៃ: ផលិតលទ្ធផលរួមលើ  ដោយបែងចែកតួនាទីច្បាស់លាស់ [ការសហការ]\n  (៣) បទបង្ហាញដឹកនាំដោយសិស្ស: សិស្សដឹកនាំការធ្វើបទបង្ហាញ និងសួរសំណួរដេញដោលគ្នា [ការប្រាស្រ័យទាក់ទង]\n  (៤) ការឆ្លុះបញ្ចាំងរួម: ឆ្លុះបញ្ចាំងលើដំណើរការរៀន (Metacognition) និងវាយតម្លៃតាម Rubric`
               : `• ការអនុវត្តសកម្មជាក្រុម (TTT 30% / STT 70%)៖\n• គ្រូប្រគល់កិច្ចការអនុវត្តជាក់ស្តែងនៃ «${lessonTitle}» ឱ្យក្រុមសិស្សធ្វើការរួមគ្នាលើ Flipchart ឬក្ដារឆ្នួន\n• គ្រូដើរសម្របសម្រួល មិនជ្រៀតជ្រែកការគិត និងដឹកនាំការធ្វើបទបង្ហាញការពារ`;
           }
         } else {
@@ -12225,19 +12368,19 @@ function normalizeLessonPlanData(data, params = {}) {
         } else if (stepIdx === 4) {
           if (methodType === 'jigsaw') {
             safeContent = isFlipped
-              ? `• ខ្លឹមសារលម្អិតតាមផ្នែកជំនាញនៃ «${lessonTitle}» ដែលក្រុមអ្នកជំនាញបានស្រាវជ្រាវ\n• ផលិតផលសម្រេច៖ ផែនទីគំនិតរួម (Concept Map) ឬ Role-Play លើ Flipchart A0`
+              ? `• ខ្លឹមសារលម្អិតតាមផ្នែកជំនាញនៃ «${lessonTitle}» ដែលក្រុមអ្នកជំនាញបានស្រាវជ្រាវ\n• ផលិតផលសម្រេច៖ ផែនទីគំនិតរួម (Concept Map) ឬ Role-Play លើ `
               : `• ចំណេះដឹងគ្រប់ផ្នែកនៃ «${lessonTitle}» ពីក្រុមអ្នកជំនាញ\n• ផែនទីគំនិត (Concept Map) បូកសរុបមេរៀន`;
           } else if (methodType === 'pbl') {
             safeContent = isFlipped
-              ? `• ដំណោះស្រាយសេណារីយ៉ូបញ្ហាប្រឈមជាក់ស្តែងនៃ «${lessonTitle}»\n• យុទ្ធសាស្ត្រ និងផែនការសកម្មភាពដោះស្រាយច្នៃប្រឌិតលើ Flipchart A0\n• ក្បួនខ្នាត និងការសំយោគវិធីសាស្ត្ររួមថ្នាក់`
+              ? `• ដំណោះស្រាយសេណារីយ៉ូបញ្ហាប្រឈមជាក់ស្តែងនៃ «${lessonTitle}»\n• យុទ្ធសាស្ត្រ និងផែនការសកម្មភាពដោះស្រាយច្នៃប្រឌិតលើ \n• ក្បួនខ្នាត និងការសំយោគវិធីសាស្ត្ររួមថ្នាក់`
               : `• ដំណោះស្រាយស្ថានភាពបញ្ហាជាក់ស្តែងនៃ «${lessonTitle}»\n• លទ្ធផលការងារជាក្រុម និងក្បួនដោះស្រាយបញ្ហាគន្លឹះ`;
           } else if (methodType === '5e') {
             safeContent = isFlipped
-              ? `• របកគំហើញពីការពិសោធន៍/រុករក និងការពន្យល់បែបវិទ្យាសាស្ត្រ (Explain)\n• ដំណោះស្រាយលើស្ថានភាពបញ្ហាប្រឈមថ្មីលើ Flipchart A0 (Elaborate)`
+              ? `• របកគំហើញពីការពិសោធន៍/រុករក និងការពន្យល់បែបវិទ្យាសាស្ត្រ (Explain)\n• ដំណោះស្រាយលើស្ថានភាពបញ្ហាប្រឈមថ្មីលើ  (Elaborate)`
               : `• ទិន្នន័យរបកគំហើញពីការរុករក/ពិសោធន៍នៃ «${lessonTitle}»\n• ចំណេះដឹងដែលបានពង្រីកអនុវត្តក្នុងស្ថានភាពថ្មី (Elaborate)`;
           } else if (methodType === 'direct') {
             safeContent = isFlipped
-              ? `• កម្រងលំហាត់អនុវត្តកម្រិតមធ្យម និងកម្រិតខ្ពស់នៃ «${lessonTitle}»\n• ដំណោះស្រាយត្រឹមត្រូវ និងការវិភាគកែកំហុស (Error Analysis) លើ Flipchart A0`
+              ? `• កម្រងលំហាត់អនុវត្តកម្រិតមធ្យម និងកម្រិតខ្ពស់នៃ «${lessonTitle}»\n• ដំណោះស្រាយត្រឹមត្រូវ និងការវិភាគកែកំហុស (Error Analysis) លើ `
               : `• កម្រងលំហាត់អនុវត្តពីងាយទៅពិបាកនៃ «${lessonTitle}»\n• កំណែចម្លើយគំរូត្រឹមត្រូវ និងវិធានគន្លឹះក្នុងការដោះស្រាយ`;
           } else {
             safeContent = isFlipped
@@ -12287,23 +12430,23 @@ function normalizeLessonPlanData(data, params = {}) {
         } else if (stepIdx === 4) {
           if (methodType === 'jigsaw') {
             safeStudent = isFlipped
-              ? `• ដំណើរការ Jigsaw ៤ ដំណាក់កាល៖\n  (១) ក្រុមអ្នកជំនាញ: វិភាគឯកសារស៊ីជម្រៅលើផ្នែកជំនាញ និងត្រៀមក្បួនបង្រៀន [ការគិតស៊ីជម្រៅ]\n  (២) ត្រឡប់ទៅក្រុមដើម: បង្រៀនគ្នាទៅវិញទៅមកឱ្យយល់គ្រប់ផ្នែកនៃមេរៀន (Jigsaw Sharing) [ការប្រាស្រ័យទាក់ទង]\n  (៣) ចងក្រង Concept Map / Role-Play: សហការចងក្រងស្នាដៃរួមលើ Flipchart A0 [ការសហការ & ភាពច្នៃប្រឌិត]\n  (៤) Gallery Walk & វាយតម្លៃ: ដើរទស្សនាស្នាដៃ ផ្តល់ Feedback និងវាយតម្លៃគ្នាទៅវិញទៅមកតាម Rubric`
-              : `• សិស្សត្រឡប់ទៅក្រុមដើម បង្រៀនមិត្តរួមក្រុមលើផ្នែកជំនាញរបស់ខ្លួន\n• សហការគូរផែនទីគំនិតលើ Flipchart A0 និងចូលរួម Gallery Walk វាយតម្លៃគ្នា`;
+              ? `• ដំណើរការ Jigsaw ៤ ដំណាក់កាល៖\n  (១) ក្រុមអ្នកជំនាញ: វិភាគឯកសារស៊ីជម្រៅលើផ្នែកជំនាញ និងត្រៀមក្បួនបង្រៀន [ការគិតស៊ីជម្រៅ]\n  (២) ត្រឡប់ទៅក្រុមដើម: បង្រៀនគ្នាទៅវិញទៅមកឱ្យយល់គ្រប់ផ្នែកនៃមេរៀន (Jigsaw Sharing) [ការប្រាស្រ័យទាក់ទង]\n  (៣) ចងក្រង Concept Map / Role-Play: សហការចងក្រងស្នាដៃរួមលើ  [ការសហការ & ភាពច្នៃប្រឌិត]\n  (៤) Gallery Walk & វាយតម្លៃ: ដើរទស្សនាស្នាដៃ ផ្តល់ Feedback និងវាយតម្លៃគ្នាទៅវិញទៅមកតាម Rubric`
+              : `• សិស្សត្រឡប់ទៅក្រុមដើម បង្រៀនមិត្តរួមក្រុមលើផ្នែកជំនាញរបស់ខ្លួន\n• សហការគូរផែនទីគំនិតលើ  និងចូលរួម Gallery Walk វាយតម្លៃគ្នា`;
           } else if (methodType === 'pbl') {
             safeStudent = isFlipped
-              ? `• ដំណើរការដោះស្រាយបញ្ហាជាក្រុម (PBL) ៤ ដំណាក់កាល៖\n  (១) វិភាគឫសគល់នៃបញ្ហា: កំណត់ទិន្នន័យចាំបាច់ និងឫសគល់បញ្ហា [ការគិតស៊ីជម្រៅ]\n  (២) សហការរៀបចំយុទ្ធសាស្ត្រ: បង្កើតសម្មតិកម្ម និងគូសវាសផែនការដោះស្រាយលើ Flipchart A0 [ការសហការ & ភាពច្នៃប្រឌិត]\n  (៣) ការពារដំណោះស្រាយ: តំណាងក្រុមឡើងការពារដំណោះស្រាយ និងឆ្លើយសំណួរដេញដោល [ការប្រាស្រ័យទាក់ទង]\n  (៤) វាយតម្លៃ & សំយោគក្បួន: វាយតម្លៃតាម Rubric ៤ កម្រិត និងកត់ត្រាក្បួនដោះស្រាយរួមថ្នាក់`
+              ? `• ដំណើរការដោះស្រាយបញ្ហាជាក្រុម (PBL) ៤ ដំណាក់កាល៖\n  (១) វិភាគឫសគល់នៃបញ្ហា: កំណត់ទិន្នន័យចាំបាច់ និងឫសគល់បញ្ហា [ការគិតស៊ីជម្រៅ]\n  (២) សហការរៀបចំយុទ្ធសាស្ត្រ: បង្កើតសម្មតិកម្ម និងគូសវាសផែនការដោះស្រាយលើ  [ការសហការ & ភាពច្នៃប្រឌិត]\n  (៣) ការពារដំណោះស្រាយ: តំណាងក្រុមឡើងការពារដំណោះស្រាយ និងឆ្លើយសំណួរដេញដោល [ការប្រាស្រ័យទាក់ទង]\n  (៤) វាយតម្លៃ & សំយោគក្បួន: វាយតម្លៃតាម Rubric ៤ កម្រិត និងកត់ត្រាក្បួនដោះស្រាយរួមថ្នាក់`
               : `• ក្រុមសិស្សសហការវិភាគបញ្ហា សាកល្បងសម្មតិកម្ម និងសរសេរដំណោះស្រាយលើ Flipchart ឬក្ដារឆ្នួន [ការដោះស្រាយបញ្ហា]\n• តំណាងក្រុមឡើងការពារដំណោះស្រាយ ឆ្លើយសំណួរដេញដោល និងវាយតម្លៃតាម Rubric`;
           } else if (methodType === '5e') {
             safeStudent = isFlipped
-              ? `• ដំណើរការ 5E (Explain & Elaborate)៖\n  (១) Explain: ក្រុមសិស្សឡើងពន្យល់ទិន្នន័យ និងការពាររបកគំហើញដែលបានរកឃើញ [ការប្រាស្រ័យទាក់ទង]\n  (២) Elaborate: សហការយកចំណេះដឹងទៅពង្រីកអនុវត្តដោះស្រាយបញ្ហាប្រឈមថ្មីលើ Flipchart A0 [ការគិតស៊ីជម្រៅ]\n  (៣) Evaluate: ចូលរួមវាយតម្លៃស្នាដៃតាម Rubric ៤ កម្រិត និងឆ្លុះបញ្ចាំងការយល់ដឹង`
+              ? `• ដំណើរការ 5E (Explain & Elaborate)៖\n  (១) Explain: ក្រុមសិស្សឡើងពន្យល់ទិន្នន័យ និងការពាររបកគំហើញដែលបានរកឃើញ [ការប្រាស្រ័យទាក់ទង]\n  (២) Elaborate: សហការយកចំណេះដឹងទៅពង្រីកអនុវត្តដោះស្រាយបញ្ហាប្រឈមថ្មីលើ  [ការគិតស៊ីជម្រៅ]\n  (៣) Evaluate: ចូលរួមវាយតម្លៃស្នាដៃតាម Rubric ៤ កម្រិត និងឆ្លុះបញ្ចាំងការយល់ដឹង`
               : `• សិស្សពន្យល់ពីអ្វីដែលបានរកឃើញតាមភាសារបស់ខ្លួន (Explain)\n• សហការយកចំណេះដឹងទៅពង្រីកដោះស្រាយលំហាត់/ស្ថានភាពស្មុគស្មាញថ្មីលើ Flipchart ឬក្ដារឆ្នួន (Elaborate) [ជំនាញ 4Cs]`;
           } else if (methodType === 'direct') {
             safeStudent = isFlipped
-              ? `• ដំណាក់កាល "Intensive You Do" (សិស្សអនុវត្តផ្ទាល់ ៧០%)៖\n  (១) អនុវត្តជាដៃគូ: ដោះស្រាយលំហាត់កម្រិតមធ្យមជាគូ និងផ្ទៀងផ្ទាត់ចម្លើយគ្នា [ការសហការ]\n  (២) អនុវត្តជាក្រុម: សហការដោះស្រាយលំហាត់ស្មុគស្មាញលើ Flipchart A0 [ការគិតស៊ីជម្រៅ]\n  (៣) បង្ហាញ & វិភាគកែកំហុស: ឡើងកែលើក្តារខៀន ចូលរួមវិភាគកំហុសទូទៅ (Error Analysis)\n  (៤) ស្វ័យវាយតម្លៃ: ផ្ទៀងផ្ទាត់ចម្លើយ និងកែតម្រូវឱ្យបាន ១០០% ត្រឹមត្រូវ [ភាពស្ទាត់ជំនាញ]`
+              ? `• ដំណាក់កាល "Intensive You Do" (សិស្សអនុវត្តផ្ទាល់ ៧០%)៖\n  (១) អនុវត្តជាដៃគូ: ដោះស្រាយលំហាត់កម្រិតមធ្យមជាគូ និងផ្ទៀងផ្ទាត់ចម្លើយគ្នា [ការសហការ]\n  (២) អនុវត្តជាក្រុម: សហការដោះស្រាយលំហាត់ស្មុគស្មាញលើ  [ការគិតស៊ីជម្រៅ]\n  (៣) បង្ហាញ & វិភាគកែកំហុស: ឡើងកែលើក្តារខៀន ចូលរួមវិភាគកំហុសទូទៅ (Error Analysis)\n  (៤) ស្វ័យវាយតម្លៃ: ផ្ទៀងផ្ទាត់ចម្លើយ និងកែតម្រូវឱ្យបាន ១០០% ត្រឹមត្រូវ [ភាពស្ទាត់ជំនាញ]`
               : `• សិស្សអនុវត្តដោះស្រាយលំហាត់ពីងាយទៅពិបាកដោយឯករាជ្យ ឬជាដៃគូ (You Do)\n• ឡើងកែលើក្តារខៀន ទទួល Feedback ពីគ្រូ និងស្វ័យវាយតម្លៃភាពត្រឹមត្រូវ [ភាពស្ទាត់ជំនាញ]`;
           } else {
             safeStudent = isFlipped
-              ? `• ដំណើរការរៀនសកម្មដោយស្វ័យភាព (Learner Autonomy ៧០%)៖\n  (១) រិះរកដោយស្វ័យភាព: ក្រុមពិភាក្សា វិភាគទិន្នន័យ និងស្រង់ខ្លឹមសារដោយសេរី [ការគិតស៊ីជម្រៅ]\n  (២) សហការផលិតស្នាដៃ: ផលិតលទ្ធផលរួមលើ Flipchart A0 ដោយបែងចែកតួនាទី [ការសហការ]\n  (៣) បទបង្ហាញដឹកនាំដោយសិស្ស: សិស្សដឹកនាំការធ្វើបទបង្ហាញ និងដេញដោល [ការប្រាស្រ័យទាក់ទង]\n  (៤) ឆ្លុះបញ្ចាំងរួម: ឆ្លុះបញ្ចាំង Metacognition និងវាយតម្លៃតាម Rubric`
+              ? `• ដំណើរការរៀនសកម្មដោយស្វ័យភាព (Learner Autonomy ៧០%)៖\n  (១) រិះរកដោយស្វ័យភាព: ក្រុមពិភាក្សា វិភាគទិន្នន័យ និងស្រង់ខ្លឹមសារដោយសេរី [ការគិតស៊ីជម្រៅ]\n  (២) សហការផលិតស្នាដៃ: ផលិតលទ្ធផលរួមលើ  ដោយបែងចែកតួនាទី [ការសហការ]\n  (៣) បទបង្ហាញដឹកនាំដោយសិស្ស: សិស្សដឹកនាំការធ្វើបទបង្ហាញ និងដេញដោល [ការប្រាស្រ័យទាក់ទង]\n  (៤) ឆ្លុះបញ្ចាំងរួម: ឆ្លុះបញ្ចាំង Metacognition និងវាយតម្លៃតាម Rubric`
               : `• សិស្សពិភាក្សាជាក្រុមយ៉ាងសកម្ម អនុវត្តជាក់ស្តែង និងសរសេរលើ Flipchart ឬក្ដារឆ្នួន [ការសហការ]\n• សិស្សឡើងការពារលទ្ធផលការងារក្រុម ឆ្លើយសំណួរដេញដោល និងឆ្លុះបញ្ចាំងការយល់ដឹង [ជំនាញ 4Cs]`;
           }
         } else {

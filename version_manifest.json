@@ -1,7 +1,9 @@
 {
-  "version": "2.7.1",
+  "version": "2.7.2",
   "releaseDate": "2026-11-28",
   "releaseNotes": [
+    "💻 តម្រឹមយុទ្ធវិធីបង្រៀនគន្លឹះអនឡាញ (Online Active Pedagogical Techniques) — ជំនួសយុទ្ធវិធីក្នុងថ្នាក់ផ្ទាល់ (Gallery Walk / Flipchart A0 / Six Thinking Hats) ទៅជាយុទ្ធវិធីឌីជីថលអន្តរកម្មពេញលេញ (Chat Storm / Waterfall Chat, Breakout Room Collab លើ Google Docs/Jamboard, Virtual Gallery Walk លើ Padlet/Slides, Live Digital Polls, Digital Exit Ticket)",
+    "🔄 ប្តូររបៀបបង្រៀនស្វ័យប្រវត្តិ (Smart Delivery Mode Switch) — ពេលចុចជ្រើសរើស Online ឬ Hybrid ប្រព័ន្ធនឹងតម្រឹមយុទ្ធវិធីបង្រៀនគន្លឹះទៅជាទម្រង់ឌីជីថល និងពេលប្តូរមកក្នុងថ្នាក់វិញនឹងស្ដារយុទ្ធវិធីធម្មតាឡើងវិញដោយស្វ័យប្រវត្តិ",
     "🔗 វិញ្ញាសាតេស្តឌីជីថលតាម Web Link & តារាងពិន្ទុផ្ទាល់ក្នុង App (In-App Gradebook Studio) — សិស្សអាចធ្វើតេស្តពេលណាក៏បាន (យប់នេះ, ស្អែក ឬ ៣ថ្ងៃក្រោយ) តាមទូរស័ព្ទដៃ ហើយពិន្ទុរត់ចូលក្នុង App របស់គ្រូដោយស្វ័យប្រវត្តិ",
     "📊 ផ្ទាំងគ្រប់គ្រងពិន្ទុសិស្សក្នុង App (Gradebook Modal) — ស្ថិតិចំនួនសិស្ស, ពិន្ទុមធ្យមភាគ, អត្រាជាប់, និងនិទ្ទេសល្អប្រសើរ (High Learning Gain)",
     "📥 ទាញយកតារាងពិន្ទុសិស្សជា Excel (.csv / .xlsx) ជាមួយភាសាខ្មែរត្រឹមត្រូវ ១០០% (UTF-8 BOM)",
