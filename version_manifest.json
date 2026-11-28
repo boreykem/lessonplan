@@ -1,7 +1,8 @@
 {
-  "version": "2.7.3",
+  "version": "2.7.4",
   "releaseDate": "2026-11-28",
   "releaseNotes": [
+    "🏷️ កែសម្រួលស្លាកព័ត៌មានសិស្ស (Form Label Refinement) — ប្ដូរពី 'ក្រុម / ជំនាន់ / ថ្នាក់ (Class / Group)' មកជា 'ថ្នាក់ (Class / Group)' លើទំព័រតេស្តសិស្ស និងឯកសារពាក់ព័ន្ធ",
     "🔗 តំណភ្ជាប់ Web Link ខ្លី & ស្អាត (Clean Short Quiz Web Link) — លុបបំបាត់លេខកូដវែងអន្លាយ %E1%9E% ដោយជំនួសដោយ Short Link ខ្លីស្អាត (~59 តួអក្សរ) ព្រមទាំងបង្រួញដោយស្វ័យប្រវត្តិតាម TinyURL (បើមានអ៊ីនធឺណិត)",
     "✈️ កែសម្រួលការផ្ញើតំណភ្ជាប់តាម Telegram (Clean Telegram Share) — បង្ហាញតំណភ្ជាប់ខ្លីតែមួយដងគត់យ៉ាងសមរម្យ មិនស្ទួន និងមិនច្របូកច្របល់",
     "💻 តម្រឹមយុទ្ធវិធីបង្រៀនគន្លឹះអនឡាញ (Online Active Pedagogical Techniques) — ជំនួសយុទ្ធវិធីក្នុងថ្នាក់ផ្ទាល់ (Gallery Walk / Flipchart A0 / Six Thinking Hats) ទៅជាយុទ្ធវិធីឌីជីថលអន្តរកម្មពេញលេញ (Chat Storm / Waterfall Chat, Breakout Room Collab លើ Google Docs/Jamboard, Virtual Gallery Walk លើ Padlet/Slides, Live Digital Polls, Digital Exit Ticket)",

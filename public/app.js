@@ -19332,7 +19332,7 @@ function buildInteractiveQuizHtmlPage(testType = 'pre') {
         <input type="text" id="inputStudentName" class="form-control" placeholder="ឧ. កែម ចិន្តា">
       </div>
       <div class="form-group" style="margin-top: 10px;">
-        <label><i class="fa-solid fa-users"></i> ក្រុម / ជំនាន់ / ថ្នាក់ (Class / Group) <span style="color:red;">*</span></label>
+        <label><i class="fa-solid fa-users"></i> ថ្នាក់ (Class / Group) <span style="color:red;">*</span></label>
         <input type="text" id="inputStudentGroup" class="form-control" placeholder="ឧ. ក្រុមទី ១ / បរិញ្ញាបត្រអប់រំ ជំនាន់ ២">
       </div>
     </div>
@@ -20065,7 +20065,7 @@ function createGoogleForm() {
   nameItem.setTitle("គោត្តនាម និងនាម (Student Full Name)").setRequired(true);
 
   var groupItem = form.addTextItem();
-  groupItem.setTitle("ក្រុម / ជំនាន់ / ថ្នាក់ (Class / Group)").setRequired(true);
+  groupItem.setTitle("ថ្នាក់ (Class / Group)").setRequired(true);
 
   // ៣. បញ្ចូលសំណួរពហុជ្រើសរើសទាំង ១០
 `;
