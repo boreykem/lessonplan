@@ -19517,9 +19517,32 @@ function downloadInteractiveHtmlQuiz(testType = state.activeQuizType || 'pre') {
 // ==========================================
 
 function getOrGenerateQuizId(plan = state.currentPlan || {}, testType = state.activeQuizType || 'pre') {
-  const title = (plan.lessonTitle || 'Lesson').trim().replace(/[^a-zA-Z0-9\u1780-\u17FF]/g, '_').substring(0, 30);
-  const subject = (plan.subject || 'Subject').trim().replace(/[^a-zA-Z0-9\u1780-\u17FF]/g, '_').substring(0, 20);
-  return `qz_${subject}_${title}_${testType}`.toLowerCase();
+  const isPre = (testType === 'pre');
+  const cacheKey = isPre ? '_shortQuizIdPre' : '_shortQuizIdPost';
+  if (plan[cacheKey]) return plan[cacheKey];
+
+  // If plan has a saved clean ID without percent encoding or special chars
+  if (plan.quizId && typeof plan.quizId === 'string' && /^[a-zA-Z0-9_-]{5,32}$/.test(plan.quizId) && !plan.quizId.includes('%')) {
+    plan[cacheKey] = plan.quizId;
+    return plan.quizId;
+  }
+
+  // Create clean, short, deterministic 6-character ASCII alphanumeric hash
+  const seed = `${plan.teacher || ''}|${plan.subject || ''}|${plan.lessonTitle || ''}|${testType}`;
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < seed.length; i++) {
+    const ch = seed.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  const hashPart = (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36).slice(-6);
+  const prefix = isPre ? 'pre' : 'post';
+  const shortId = `qz_${prefix}_${hashPart}`.toLowerCase();
+  
+  plan[cacheKey] = shortId;
+  return shortId;
 }
 
 function encodeQuizPayloadUnicode(obj) {
@@ -19604,11 +19627,34 @@ async function generateAndCopyQuizWebLink(testType = state.activeQuizType || 'pr
   if (box) box.style.display = 'block';
   if (input) input.value = link;
 
+  // 1. Immediately copy clean domain short link (58-59 chars)
   try {
     await navigator.clipboard.writeText(link);
     showToast('🎉 បានបង្កើត និងចម្លង Web Link ខ្លី & ស្អាតសម្រាប់សិស្សជោគជ័យ!', 'success');
   } catch (err) {
     showToast('🔗 បានបង្កើត Web Link រួចរាល់! សូមចម្លងពីប្រអប់ខាងលើ។', 'info');
+  }
+
+  // 2. Try to shorten further with TinyURL if network allows
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2200);
+    const res = await fetch(`https://tinyurl.com/api-create.php?url=${encodeURIComponent(link)}`, {
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const tinyUrl = (await res.text()).trim();
+      if (tinyUrl.startsWith('http')) {
+        if (input) input.value = tinyUrl;
+        try {
+          await navigator.clipboard.writeText(tinyUrl);
+          showToast('⚡ បានបង្រួញជា Short Link កាន់តែខ្លី (TinyURL) និងចម្លងរួចរាល់!', 'success', 3500);
+        } catch (e) {}
+      }
+    }
+  } catch (e) {
+    // Offline or timeout: clean domain short link is already active
   }
 }
 
@@ -19634,7 +19680,7 @@ function shareQuizWebLinkTelegram() {
 
   const text = `📖 វិញ្ញាសាតេស្តឌីជីថល៖ ${title} (${isPre ? 'បុរេតេស្ត Pre-Test' : 'តេស្តបញ្ចប់ Post-Test'})\n` +
                `👤 គ្រូឧទ្ទេស៖ ${teacher} | មុខវិជ្ជា៖ ${subject}\n\n` +
-               `👉 សូមចុចលើតំណភ្ជាប់ខាងក្រោមដើម្បីឆ្លើយសំណួរ៖\n${link}`;
+               `👉 សូមចុចលើតំណភ្ជាប់ខាងលើដើម្បីឆ្លើយសំណួរ៖`;
   const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
   window.open(tgUrl, '_blank');
 }
