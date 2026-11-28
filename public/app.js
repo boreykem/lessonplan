@@ -18057,17 +18057,19 @@ function importPlansFromJson(file) {
   reader.readAsText(file);
 }
 
-// Google NotebookLM & Gemini Notebook Studio Actions - Flipped Classroom Video Micro-Lecture (Option 2 Synchronized)
+// Google NotebookLM & Gemini Video Studio Actions - Flipped Classroom Video Micro-Lecture (Balanced 5-Slide Cadence)
 let currentNotebookLmFlippedPrompt = '';
 let currentNotebookLmCustomizePrompt = '';
 
 function prepareNotebookLmCustomizeInstruction() {
-  return `សូមដើរតួជាសាស្ត្រាចារ្យគរុកោសល្យ និងជាអ្នកជំនាញផលិតវីដេអូបកស្រាយមេរៀន (Educational Explainer Video) ជាភាសាខ្មែរ ១០០% ស្របតាមរចនាសម្ព័ន្ធ [SCENE] និងពេលវេលា [TIMESTAMP] ក្នុងឯកសារប្រភព។
+  return `Role: Executive Educational Video Producer (100% Khmer Language, Font Kantumruy Pro).
+Format: Explainer Video (5 Balanced Structured Slides).
 
-⚠️ លក្ខខណ្ឌតម្រូវការពារការរត់ជាន់ស្លាយ (ANTI-DESYNC REQUIREMENTS)៖
-១. សូមប្តូរស្លាយរូបភាព និងបង្ហាញអត្ថបទឱ្យស៊ីគ្នានឹងសំឡេងអានបកស្រាយតាម [SCENE] និងពេលវេលា [TIMESTAMP] នីមួយៗជាដាច់ខាត។
-២. ហាមដាច់ខាតមិនឱ្យសំឡេងនិយាយរត់ទៅមុខមុន ហើយទុករូបភាពស្លាយរត់កកកុញជាន់គ្នានៅចុងក្រោយឡើយ!
-៣. ទាំងសំឡេងគ្រូអត្ថាធិប្បាយ និងអក្សរលើស្លាយ ត្រូវតែជា «ភាសាខ្មែរ ១០០%» (Font 'Kantumruy Pro') គ្មានការលើកឡើងពីរដ្ឋបាលថ្នាក់ ឬសម្រង់វត្តមានឡើយ។`;
+CRITICAL SLIDE PACING & SYNCHRONIZATION DIRECTIVES (ANTI-DESYNC):
+១. កំណត់ស្លាយស្មើគ្នា (Equal Slide Cadence): Strictly create exactly 5 visual slides. Each slide must receive equal screen time of 30 to 35 seconds (~2.5 minutes total). DO NOT hold Slide 1 for more than 35 seconds!
+២. ប្តូរស្លាយស៊ីចង្វាក់គ្នា (Synchronized Transitions): Transition to the next slide immediately as the narration moves from Slide 1 to 2, 2 to 3, 3 to 4, and 4 to 5. The on-screen slide must advance in lockstep with the spoken topic. DO NOT let audio rush ahead while holding one visual!
+៣. អត្ថបទលើស្លាយ (On-Screen Text): Display 3 concise bullet points in Khmer on each slide matching the spoken narration.
+៤. គ្មានអារម្ភកថាវែងអន្លាយ (No Filler Preamble): Start Slide 1 directly with the core problem and lesson title without long introductory rambling or background delay.`;
 }
 
 function prepareNotebookLmFlippedVideoPrompt() {
@@ -18077,166 +18079,90 @@ function prepareNotebookLmFlippedVideoPrompt() {
   const grade = data?.grade || document.getElementById('txtGrade')?.value?.trim() || 'គរុនិស្សិត';
   const title = data?.lessonTitle || document.getElementById('txtLessonTitle')?.value?.trim() || 'មេរៀន';
 
-  // 1. Prioritize Attached Lesson Content (ឯកសារមេរៀនដែលបានភ្ជាប់)
-  let lessonBody = '';
-  const attachedContent = data?.lessonContent || document.getElementById('txtLessonContent')?.value || '';
-  if (attachedContent && attachedContent.trim().length > 15) {
-    lessonBody = attachedContent.trim();
-  } else {
-    // Fallback: extract academic theories and concepts from Step 3 & 4 contentSummary only
-    const concepts = [];
-    if (data?.steps && Array.isArray(data.steps)) {
-      data.steps.forEach(st => {
-        if (st.contentSummary && st.contentSummary.trim().length > 15) {
-          const titleClean = st.stepTitle || 'ខ្លឹមសារស្នូល';
-          if (!titleClean.includes('រដ្ឋបាល') && !titleClean.includes('កិច្ចការផ្ទះ')) {
-            concepts.push(`• ${titleClean}៖\n${st.contentSummary.trim()}`);
-          }
+  // Extract core concepts from Lesson Steps
+  let extractedConcepts = [];
+  if (data?.steps && Array.isArray(data.steps)) {
+    data.steps.forEach(st => {
+      const titleClean = (st.stepTitle || '').replace(/^\d+[\.\s\-]+/, '').trim();
+      if (!titleClean.includes('រដ្ឋបាល') && !titleClean.includes('កិច្ចការផ្ទះ') && !titleClean.includes('ពង្រឹង') && !titleClean.includes('វត្តមាន')) {
+        if (st.contentSummary && st.contentSummary.trim().length > 10) {
+          extractedConcepts.push({
+            title: titleClean || 'ខ្លឹមសារស្នូល',
+            summary: st.contentSummary.trim()
+          });
         }
-      });
-    }
-    lessonBody = concepts.join('\n\n');
-  }
-
-  // 2. Learning Objectives (Knowledge & Skills only)
-  let objText = '';
-  if (data?.objectives) {
-    const list = [];
-    if (data.objectives.knowledge?.length) list.push(...data.objectives.knowledge);
-    if (data.objectives.skills?.length) list.push(...data.objectives.skills);
-    if (list.length) objText = list.map(o => `• ${o}`).join('\n');
-  }
-  if (!objText) {
-    objText = `• យល់ដឹងច្បាស់ពីគោលការណ៍គ្រឹះ និងនិយមន័យនៃ «${title}»\n• ចេះអនុវត្តទ្រឹស្តី និងដោះស្រាយបញ្ហាក្នុងជីវភាពជាក់ស្តែង`;
-  }
-
-  // 3. Extract or Synthesize 100% Timed Scenes matching Option 2 (Scene Header & Timestamp)
-  let scenesText = '';
-
-  // Case A: App already generated video scenes (from Video Studio)
-  if (data?.videoScenes && Array.isArray(data.videoScenes) && data.videoScenes.length > 0) {
-    data.videoScenes.forEach((sc, idx) => {
-      const scName = sc.name || sc.title || `ឈុតទី ${idx + 1}`;
-      const scTime = sc.timeRange || `0${idx}:00 - 0${idx + 1}:00`;
-      let bulletsStr = '';
-      if (Array.isArray(sc.bullets) && sc.bullets.length) {
-        bulletsStr = sc.bullets.map(b => `  • ${b}`).join('\n');
-      } else {
-        bulletsStr = `  • ${sc.subtitle || sc.title || title}`;
       }
-      const visual = sc.visualCue || sc.imagePrompt || `រូបភាព ឬដ្យាក្រាមពន្យល់អំពី ${sc.title || scName}`;
-      const narration = sc.narration || sc.dialogue || `សូមស្វាគមន៍មកកាន់ ${scName} នៃមេរៀន «${title}»។`;
-
-      scenesText += `[SCENE ${idx + 1}: ${scName}] (ពេលវេលា: ${scTime})\n`;
-      scenesText += `- អត្ថបទលើស្លាយ:\n${bulletsStr}\n`;
-      scenesText += `- រូបភាព: ${visual}\n`;
-      scenesText += `- សំឡេងអានបកស្រាយ: ${narration}\n\n---\n\n`;
     });
   }
-  // Case B: App has notebooklmGuide scriptSegments
-  else if (data?.notebooklmGuide?.scriptSegments && Array.isArray(data.notebooklmGuide.scriptSegments) && data.notebooklmGuide.scriptSegments.length > 0) {
-    data.notebooklmGuide.scriptSegments.forEach((seg, idx) => {
-      const scName = seg.sceneDescription || `ឈុតទី ${idx + 1}`;
-      const scTime = seg.timestamp || `0${idx}:00 - 0${idx + 1}:00`;
-      const onScreen = seg.onScreenText || `មេរៀន៖ ${title} (${subject} ${grade})`;
-      const visual = seg.visualCue || `រូបភាពបង្ហាញពន្យល់ពី ${scName}`;
-      const narration = seg.narration || seg.dialogue || `ខ្លឹមសារបកស្រាយឈុតទី ${idx + 1}`;
 
-      scenesText += `[SCENE ${idx + 1}: ${scName}] (ពេលវេលា: ${scTime})\n`;
-      scenesText += `- អត្ថបទលើស្លាយ:\n  • ${onScreen}\n`;
-      scenesText += `- រូបភាព: ${visual}\n`;
-      scenesText += `- សំឡេងអានបកស្រាយ: ${narration}\n\n---\n\n`;
-    });
-  }
-  // Case C: Synthesize 5 rich standard pedagogical scenes (Option 2 format)
-  else {
-    const p1 = (data?.notebooklmGuide?.keyTakeaways && data.notebooklmGuide.keyTakeaways[0]) || `គោលការណ៍គ្រឹះ និងនិយមន័យនៃ ${title}`;
-    const p2 = (data?.notebooklmGuide?.keyTakeaways && data.notebooklmGuide.keyTakeaways[1]) || `យន្តការដំណើរការ និងរូបមន្តគន្លឹះ`;
-    const p3 = (data?.notebooklmGuide?.keyTakeaways && data.notebooklmGuide.keyTakeaways[2]) || `ការផ្សារភ្ជាប់ទ្រឹស្តីទៅនឹងការអនុវត្តជាក់ស្តែងក្នុងជីវភាព`;
+  const p1 = extractedConcepts[0]?.title || (data?.notebooklmGuide?.keyTakeaways && data.notebooklmGuide.keyTakeaways[0]) || `គោលការណ៍គ្រឹះ និងនិយមន័យនៃ ${title}`;
+  const p2 = extractedConcepts[1]?.title || (data?.notebooklmGuide?.keyTakeaways && data.notebooklmGuide.keyTakeaways[1]) || `យន្តការដំណើរការ និងរូបមន្តគន្លឹះ`;
+  const p3 = extractedConcepts[2]?.title || (data?.notebooklmGuide?.keyTakeaways && data.notebooklmGuide.keyTakeaways[2]) || `ការផ្សារភ្ជាប់ទ្រឹស្តីទៅនឹងការអនុវត្តជាក់ស្តែងក្នុងជីវភាព`;
 
-    scenesText += `[SCENE 1: សេចក្តីផ្តើម & បញ្ហាគន្លឹះ] (ពេលវេលា: 00:00 - 00:45)\n`;
-    scenesText += `- អត្ថបទលើស្លាយ:\n`;
-    scenesText += `  • មេរៀន «${title}» (${subject} ${grade})\n`;
-    scenesText += `  • ស្វែងយល់ពីគោលបំណងស្នូល និងសារៈសំខាន់នៃមេរៀន\n`;
-    scenesText += `  • សំណួរគន្លឹះជំរុញការត្រិះរិះត្រៀមមុនចូលថ្នាក់\n`;
-    scenesText += `- រូបភាព: បរិយាកាសថ្នាក់រៀនសកម្ម និងរូបភាពផ្សារភ្ជាប់ជីវភាពជាក់ស្តែង\n`;
-    scenesText += `- សំឡេងអានបកស្រាយ: សូមស្វាគមន៍គរុនិស្សិត និងប្អូនៗទាំងអស់គ្នា មកកាន់វីដេអូស្វ័យសិក្សាត្រៀមមុនម៉ោងនៃមេរៀន «${title}» ក្នុងមុខវិជ្ជា ${subject} ${grade}។ ថ្ងៃនេះយើងនឹងស្វែងយល់ពីគោលគំនិតចម្បង និងបញ្ហាគន្លឹះ ដើម្បីជាទុនក្នុងការចូលរួមសកម្មភាពរៀនសកម្មក្នុងថ្នាក់រៀន!\n\n---\n\n`;
+  // Build 5 strictly balanced slides (equal duration ~30s each = 2.5 mins total)
+  let prompt = `================================================================================
+🎬 ឯកសារប្រភពស្លាយវីដេអូអប់រំ (5-SLIDE BALANCED VIDEO OVERVIEW)
+📌 ប្រធានបទ៖ «${title}» (${subject} ${grade})
+⏱️ រចនាសម្ព័ន្ធ៖ ៥ ស្លាយស្មើគ្នា (៣០ វិនាទីក្នុងមួយស្លាយ | សរុប ២.៥ នាទី)
+🌐 ភាសា៖ ភាសាខ្មែរ ១០០% (Font Kantumruy Pro) | ទម្រង់៖ Explainer Video
+🎯 គោលការណ៍៖ រូបភាពស្លាយ និងសំឡេងអានប្តូរស្របគ្នា ៣០ វិនាទីក្នុងមួយស្លាយ
+================================================================================\n\n`;
 
-    scenesText += `[SCENE 2: ទ្រឹស្តីស្នូល & និយមន័យគ្រឹះ] (ពេលវេលា: 00:46 - 01:45)\n`;
-    scenesText += `- អត្ថបទលើស្លាយ:\n`;
-    scenesText += `  • ${p1}\n`;
-    scenesText += `  • បញ្ញត្តិសំខាន់ៗដែលជាគ្រឹះនៃការយល់ដឹង\n`;
-    scenesText += `  • ទំនាក់ទំនងរវាងទ្រឹស្តី និងការអភិវឌ្ឍចំណេះដឹង\n`;
-    scenesText += `- រូបភាព: គំនូរបំព្រួញ ឬដ្យាក្រាមលំហូរនៃទ្រឹស្តី\n`;
-    scenesText += `- សំឡេងអានបកស្រាយ: ចំណុចស្នូលដំបូងដែលយើងត្រូវយល់ឱ្យបានស៊ីជម្រៅ គឺ${p1}។ ទ្រឹស្តីនេះបង្ហាញយ៉ាងច្បាស់ពីយន្តការគ្រឹះ ដែលជាគន្លឹះមិនអាចខ្វះបានក្នុងការរៀបចំផែនការ និងការដោះស្រាយបញ្ហា!\n\n---\n\n`;
+  // SLIDE 1: Opening & Core Problem
+  prompt += `=== SLIDE 1 OF 5: សេចក្តីផ្តើម & បញ្ហាគន្លឹះ (00:00 - 00:30) ===\n`;
+  prompt += `[ចំណងជើងស្លាយ]: មេរៀន «${title}» (${subject} ${grade})\n`;
+  prompt += `[ចំណុចសំខាន់លើស្លាយ (On-Screen Bullets)]:\n`;
+  prompt += `• ស្វែងយល់ពីគោលបំណងស្នូល និងសារៈសំខាន់នៃមេរៀន\n`;
+  prompt += `• បញ្ហាគន្លឹះដែលត្រូវដោះស្រាយក្នុងជីវភាពជាក់ស្តែង\n`;
+  prompt += `• សំណួររិះគិតត្រៀមមុនចូលរៀនក្នុងថ្នាក់\n`;
+  prompt += `[រូបភាពដែលត្រូវបង្ហាញ (Visual)]: បរិយាកាសថ្នាក់រៀនសកម្ម និងរូបភាពផ្សារភ្ជាប់ជីវភាពពិត\n`;
+  prompt += `[សំឡេងអានបកស្រាយ (Spoken Narration - ៣០ វិនាទី)]:\n`;
+  prompt += `"សូមស្វាគមន៍មកកាន់វីដេអូស្វ័យសិក្សាខ្លីនៃមេរៀន «${title}» ក្នុងមុខវិជ្ជា ${subject} ${grade}។ ថ្ងៃនេះយើងនឹងរួមគ្នាស្វែងយល់ពីគោលគំនិតចម្បង និងបញ្ហាគន្លឹះ ដើម្បីជាទុនក្នុងការចូលរួមសកម្មភាពរៀនសកម្មក្នុងថ្នាក់រៀន។ សូមត្រៀមសៀវភៅដើម្បីកត់ត្រាចំណុចសំខាន់ៗ!"\n\n`;
 
-    scenesText += `[SCENE 3: ការពន្យល់ស៊ីជម្រៅ & យន្តការដំណើរការ] (ពេលវេលា: 01:46 - 03:00)\n`;
-    scenesText += `- អត្ថបទលើស្លាយ:\n`;
-    scenesText += `  • ${p2}\n`;
-    scenesText += `  • ការវិភាគបាតុភូត និងមូលហេតុបង្ក\n`;
-    scenesText += `  • កត្តាជះឥទ្ធិពលលើដំណើរការរៀនសូត្រ\n`;
-    scenesText += `- រូបភាព: ដ្យាក្រាមយន្តការ និងគំនូសបំព្រួញដំណាក់កាលអនុវត្ត\n`;
-    scenesText += `- សំឡេងអានបកស្រាយ: នៅពេលយើងពិនិត្យមើលកាន់តែស៊ីជម្រៅ យន្តការនេះដំណើរការទៅតាមដំណាក់កាលជាក់លាក់ គឺ${p2} ដែលតម្រូវឱ្យយើងចេះវិភាគ ពិចារណាដេញដោល និងផ្សារភ្ជាប់កត្តាជុំវិញខ្លួនឱ្យបានគ្រប់ជ្រុងជ្រោយ!\n\n---\n\n`;
+  // SLIDE 2: Core Definition & Foundation
+  prompt += `=== SLIDE 2 OF 5: និយមន័យ និងគោលការណ៍គ្រឹះ (00:30 - 01:00) ===\n`;
+  prompt += `[ចំណងជើងស្លាយ]: និយមន័យ និងទ្រឹស្តីគ្រឹះ\n`;
+  prompt += `[ចំណុចសំខាន់លើស្លាយ (On-Screen Bullets)]:\n`;
+  prompt += `• និយមន័យចម្បងនៃ «${p1}»\n`;
+  prompt += `• បញ្ញត្តិសំខាន់ៗដែលជាគ្រឹះនៃការយល់ដឹង\n`;
+  prompt += `• លក្ខណៈសម្គាល់ និងសារៈសំខាន់ក្នុងមុខវិជ្ជា ${subject}\n`;
+  prompt += `[រូបភាពដែលត្រូវបង្ហាញ (Visual)]: គំនូរបំព្រួញ ឬដ្យាក្រាមលំហូរនៃទ្រឹស្តីគ្រឹះ\n`;
+  prompt += `[សំឡេងអានបកស្រាយ (Spoken Narration - ៣០ វិនាទី)]:\n`;
+  prompt += `"ចំណុចស្នូលដំបូងដែលយើងត្រូវយល់ឱ្យបានច្បាស់ គឺនិយមន័យ និងគោលការណ៍គ្រឹះនៃ ${p1}។ គោលការណ៍នេះដើរតួជាគ្រឹះមិនអាចខ្វះបាន ដើម្បីជួយឱ្យយើងយល់ដឹងពីប្រភព និងទំនាក់ទំនងនៃបាតុភូតផ្សេងៗក្នុងមេរៀនយ៉ាងស៊ីជម្រៅ!"\n\n`;
 
-    scenesText += `[SCENE 4: ករណីសិក្សា & ការអនុវត្តជាក់ស្តែង] (ពេលវេលា: 03:01 - 04:15)\n`;
-    scenesText += `- អត្ថបទលើស្លាយ:\n`;
-    scenesText += `  • ${p3}\n`;
-    scenesText += `  • ករណីសិក្សាជាក់ស្តែងក្នុងបរិបទសង្គម និងការអប់រំនៅកម្ពុជា\n`;
-    scenesText += `  • វិធីសាស្ត្រដោះស្រាយបញ្ហាតាមក្បួនគរុកោសល្យ\n`;
-    scenesText += `- រូបភាព: រូបភាពសកម្មភាពអនុវត្តជាក់ស្តែង និងការដោះស្រាយបញ្ហាជាក្រុម\n`;
-    scenesText += `- សំឡេងអានបកស្រាយ: ឥឡូវនេះសូមក្រឡេកមកមើលករណីសិក្សាជាក់ស្តែងក្នុងបរិបទសង្គមពិត គឺ${p3}។ ការយល់ដឹងពីចំណុចនេះ នឹងជួយឱ្យយើងអាចយកចំណេះដឹងពីមេរៀនទៅដោះស្រាយស្ថានភាពជីវិតជាក់ស្តែងបានយ៉ាងមានប្រសិទ្ធភាព!\n\n---\n\n`;
+  // SLIDE 3: Mechanism & Deep Explanation
+  prompt += `=== SLIDE 3 OF 5: យន្តការដំណើរការ និងវិធីសាស្ត្រគន្លឹះ (01:00 - 01:30) ===\n`;
+  prompt += `[ចំណងជើងស្លាយ]: យន្តការដំណើរការ និងដំណាក់កាលអនុវត្ត\n`;
+  prompt += `[ចំណុចសំខាន់លើស្លាយ (On-Screen Bullets)]:\n`;
+  prompt += `• ដំណាក់កាលអនុវត្ត និងដំណើរការសំខាន់ៗ\n`;
+  prompt += `• ទំនាក់ទំនងរវាងកត្តាបង្ក និងលទ្ធផល\n`;
+  prompt += `• វិធីសាស្ត្រវិភាគ និងដោះស្រាយបញ្ហាតាមក្បួនខ្នាត\n`;
+  prompt += `[រូបភាពដែលត្រូវបង្ហាញ (Visual)]: ដ្យាក្រាមយន្តការ និងគំនូសបំព្រួញដំណាក់កាលអនុវត្ត\n`;
+  prompt += `[សំឡេងអានបកស្រាយ (Spoken Narration - ៣០ វិនាទី)]:\n`;
+  prompt += `"នៅពេលយើងពិនិត្យមើលកាន់តែស៊ីជម្រៅ យន្តការនេះដំណើរការទៅតាមដំណាក់កាលជាក់លាក់ គឺ${p2}។ ការយល់ដឹងពីដំណាក់កាលនីមួយៗ នឹងជួយឱ្យយើងចេះវិភាគ វាយតម្លៃ និងអនុវត្តទ្រឹស្តីបានយ៉ាងត្រឹមត្រូវតាមក្បួនខ្នាតគរុកោសល្យ!"\n\n`;
 
-    scenesText += `[SCENE 5: សង្ខេបមេរៀន & ការត្រៀម Pre-Test] (ពេលវេលា: 04:16 - 05:30)\n`;
-    scenesText += `- អត្ថបទលើស្លាយ:\n`;
-    scenesText += `  • សង្ខេបចំណុចគន្លឹះសំខាន់ៗទាំង ៣ នៃមេរៀន\n`;
-    scenesText += `  • កត់ត្រាចំណុចស្រពិចស្រពិល (Muddiest Point)\n`;
-    scenesText += `  • ឆ្លើយវិញ្ញាសាបុរេតេស្ត (Pre-Test QCM) មុនចូលរៀន\n`;
-    scenesText += `- រូបភាព: រូបតំណាងកម្រងសំណួរឌីជីថល (Digital Quiz / Google Form)\n`;
-    scenesText += `- សំឡេងអានបកស្រាយ: ជាចុងក្រោយ សូមប្អូនៗទាំងអស់គ្នាកត់ត្រាចំណុចដែលខ្លួននៅស្រពិចស្រពិល (Muddiest Point) យ៉ាងតិចមួយសំណួរ ព្រមទាំងចូលទៅឆ្លើយវិញ្ញាសាបុរេតេស្ត Pre-Test QCM ខាងក្រោម ដើម្បីត្រៀមខ្លួនសម្រាប់សកម្មភាពអនុវត្ត និងពិភាក្សាជាក្រុមក្នុងថ្នាក់រៀន!\n\n---\n\n`;
-  }
+  // SLIDE 4: Real-World Case Study / Practical Application
+  prompt += `=== SLIDE 4 OF 5: ការអនុវត្តជាក់ស្តែង និងករណីសិក្សា (01:30 - 02:00) ===\n`;
+  prompt += `[ចំណងជើងស្លាយ]: ករណីសិក្សា និងការអនុវត្តជាក់ស្តែង\n`;
+  prompt += `[ចំណុចសំខាន់លើស្លាយ (On-Screen Bullets)]:\n`;
+  prompt += `• ការផ្សារភ្ជាប់ទ្រឹស្តីទៅនឹងជីវភាពរស់នៅជាក់ស្តែង\n`;
+  prompt += `• ឧទាហរណ៍ករណីសិក្សាក្នុងសង្គម និងការអប់រំនៅកម្ពុជា\n`;
+  prompt += `• គន្លឹះដោះស្រាយបញ្ហាក្នុងស្ថានភាពជាក់ស្តែង\n`;
+  prompt += `[រូបភាពដែលត្រូវបង្ហាញ (Visual)]: រូបភាពសកម្មភាពអនុវត្តជាក់ស្តែង និងការដោះស្រាយបញ្ហាជាក្រុម\n`;
+  prompt += `[សំឡេងអានបកស្រាយ (Spoken Narration - ៣០ វិនាទី)]:\n`;
+  prompt += `"ឥឡូវនេះសូមក្រឡេកមកមើលករណីសិក្សាជាក់ស្តែងក្នុងបរិបទសង្គមពិត គឺ${p3}។ ការផ្សារភ្ជាប់ទ្រឹស្តីទៅនឹងការអនុវត្តក្នុងជីវភាពរស់នៅ នឹងជួយពង្រឹងការចងចាំ និងបណ្តុះសមត្ថភាពដោះស្រាយបញ្ហាជាក់ស្តែងបានយ៉ាងមានប្រសិទ្ធភាព!"\n\n`;
 
-  // 4. Assemble the Full Option 2 Synchronized Source & Prompt
-  let prompt = `=======================================================\n`;
-  prompt += `🎬 ឯកសារប្រភព & PROMPT វីដេអូស្វ័យសិក្សា (FLIPPED CLASSROOM MICRO-LECTURE)\n`;
-  prompt += `⏱️ រយៈពេលសរុប៖ ៥ ទៅ ៧ នាទី | ភាសា៖ ភាសាខ្មែរ ១០០% (FONT: KANTUMRUY PRO)\n`;
-  prompt += `🎯 គោលការណ៍ស៊ីចង្វាក់ (OPTION 2): រូបភាពស្លាយ និងសំឡេងអានត្រូវប្តូរស្របគ្នាតាម [SCENE] និងពេលវេលា [TIMESTAMP]\n`;
-  prompt += `=======================================================\n\n`;
-
-  prompt += `📌 ប្រធានបទ៖ «${title}»\n`;
-  prompt += `📚 មុខវិជ្ជា៖ ${subject} | កម្រិតថ្នាក់៖ ${grade}\n\n`;
-
-  prompt += `🎯 គោលបំណងនៃការរៀនសូត្រ៖\n`;
-  prompt += `${objText}\n\n`;
-
-  prompt += `=======================================================\n`;
-  prompt += `⚠️ លក្ខខណ្ឌតម្រូវការពារការរត់ជាន់ស្លាយ (ANTI-DESYNC REQUIREMENTS)៖\n`;
-  prompt += `១. ភាសានិយាយ និងអក្សរលើស្លាយ (Language):\n`;
-  prompt += `   • ទាំងសំឡេងគ្រូអត្ថាធិប្បាយ (Narration Voiceover) និងអក្សរសង្ខេបបង្ហាញលើស្លាយ (On-Screen Text) ត្រូវតែជា «ភាសាខ្មែរ ១០០%» (Font 'Kantumruy Pro')។\n`;
-  prompt += `   • ហាមដាច់ខាតមិនឱ្យប្រើប្រាស់ភាសាអង់គ្លេសលើស្លាយ ឬក្នុងសំឡេងនិយាយ!\n`;
-  prompt += `២. ការកំណត់ស៊ីចង្វាក់ស្លាយ និងសំឡេង (Strict Audio-Visual Synchronization):\n`;
-  prompt += `   • សូមប្តូរស្លាយរូបភាព និងបង្ហាញអត្ថបទឱ្យស៊ីគ្នានឹងសំឡេងអានតាម [SCENE] និង [TIMESTAMP] នីមួយៗជាដាច់ខាត។\n`;
-  prompt += `   • ហាមដាច់ខាតមិនឱ្យសំឡេងនិយាយរត់ទៅមុខមុន ហើយទុករូបភាពស្លាយរត់កកកុញជាន់គ្នានៅចុងក្រោយឡើយ!\n`;
-  prompt += `៣. ខ្លឹមសារផ្តោតលើចំណេះដឹងមេរៀន (Academic Content Only):\n`;
-  prompt += `   • វីដេអូនេះសម្រាប់សិស្សរៀន ដូច្នេះហាមដាច់ខាតមិនឱ្យនិយាយពីរឿងរដ្ឋបាលថ្នាក់ ការសម្រង់វត្តមាន ឬកិច្ចការមិនពាក់ព័ន្ធឡើយ។\n`;
-  prompt += `=======================================================\n\n`;
-
-  prompt += `=======================================================\n`;
-  prompt += `[រចនាសម្ព័ន្ធឈុតឆាក និងពេលវេលាជាក់លាក់ (TIMED SCENES - OPTION 2)]\n`;
-  prompt += `=======================================================\n\n`;
-  prompt += scenesText;
-
-  if (lessonBody) {
-    prompt += `=======================================================\n`;
-    prompt += `[ខ្លឹមសារឯកសារមេរៀនពិស្តារសម្រាប់ផ្ទៀងផ្ទាត់ (REFERENCE MATERIAL)]\n`;
-    prompt += `=======================================================\n`;
-    prompt += `${lessonBody}\n\n`;
-  }
-
-  if (data?.notebooklmGuide?.keyTakeaways?.length) {
-    prompt += `[ចំណុចគន្លឹះបន្ថែម]\n`;
-    data.notebooklmGuide.keyTakeaways.forEach(k => prompt += `• ${k}\n`);
-    prompt += `\n`;
-  }
+  // SLIDE 5: Summary & Pre-Test Action Call
+  prompt += `=== SLIDE 5 OF 5: សង្ខេបមេរៀន និងកិច្ចការត្រៀមមុនរៀន (02:00 - 02:30) ===\n`;
+  prompt += `[ចំណងជើងស្លាយ]: សង្ខេបចំណុចគន្លឹះ និងកិច្ចការត្រៀម\n`;
+  prompt += `[ចំណុចសំខាន់លើស្លាយ (On-Screen Bullets)]:\n`;
+  prompt += `• ចងចាំចំណុចគន្លឹះសំខាន់ៗទាំង ៣ នៃមេរៀន\n`;
+  prompt += `• កត់ត្រាសំណួរស្រពិចស្រពិល (Muddiest Point)\n`;
+  prompt += `• ឆ្លើយកម្រងសំណួរបុរេតេស្ត (Pre-Test QCM)\n`;
+  prompt += `[រូបភាពដែលត្រូវបង្ហាញ (Visual)]: រូបតំណាងកម្រងសំណួរឌីជីថល (Digital Quiz / Google Form)\n`;
+  prompt += `[សំឡេងអានបកស្រាយ (Spoken Narration - ៣០ វិនាទី)]:\n`;
+  prompt += `"ជាចុងក្រោយ សូមកត់ត្រាចំណុចដែលនៅស្រពិចស្រពិល (Muddiest Point) យ៉ាងតិចមួយសំណួរ ព្រមទាំងចូលរួមឆ្លើយកម្រងសំណួរបុរេតេស្ត Pre-Test ក្នុងតំណភ្ជាប់ខាងក្រោម ដើម្បីត្រៀមខ្លួនសម្រាប់សកម្មភាពរៀនសកម្មក្នុងថ្នាក់រៀន!"\n\n`;
+  prompt += `================================================================================\n`;
 
   return prompt;
 }
@@ -18253,10 +18179,11 @@ function prepareNotebookLmShortPrompt() {
 
 async function copyNotebookLMFlippedPrompt(e) {
   if (e) e.stopPropagation();
-  const text = currentNotebookLmFlippedPrompt || prepareNotebookLmFlippedVideoPrompt();
+  const text = prepareNotebookLmFlippedVideoPrompt();
+  currentNotebookLmFlippedPrompt = text;
   try {
     await navigator.clipboard.writeText(text);
-    showToast('✨ បានចម្លងឯកសារប្រភព Scene & Timestamp (Option 2) រួចរាល់!', 'success');
+    showToast('✨ បានចម្លងប្រភព 5-Slide Balanced Source រួចរាល់!', 'success');
   } catch (err) {
     showToast('មិនអាចចម្លងបានទេ: ' + err.message, 'error');
   }
@@ -18272,7 +18199,7 @@ async function copyNotebookLMCustomizeInstruction(e) {
   const text = prepareNotebookLmCustomizeInstruction();
   try {
     await navigator.clipboard.writeText(text);
-    showToast('🎯 បានចម្លងបញ្ជា Customize (Anti-Desync) សម្រាប់ NotebookLM Studio រួចរាល់!', 'success');
+    showToast('🎯 បានចម្លងបញ្ជា Customize (Anti-Desync Pacing Prompt) រួចរាល់!', 'success');
   } catch (err) {
     showToast('មិនអាចចម្លងបានទេ: ' + err.message, 'error');
   }
@@ -18321,7 +18248,7 @@ async function openNotebookLM() {
     const modal = document.getElementById('notebookLmModal');
     if (modal) {
       modal.style.display = 'flex';
-      showToast('✨ បានចម្លងឯកសារប្រភព Scene & Timestamp (Option 2) ចូល Clipboard រួចរាល់!', 'success');
+      showToast('✨ បានចម្លងប្រភព 5-Slide Balanced Source ចូល Clipboard រួចរាល់!', 'success');
     } else {
       window.open('https://notebooklm.google.com/', '_blank');
     }
@@ -18373,12 +18300,12 @@ function downloadNotebookLMSourceFile() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `NotebookLM_Source_Option2_${safeTitle}.txt`;
+    a.download = `NotebookLM_Source_5Slides_${safeTitle}.txt`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showToast('💾 បានទាញយក File ប្រភព Option 2 (.txt) សម្រាប់ NotebookLM រួចរាល់!', 'success');
+    showToast('💾 បានទាញយក File ប្រភព 5 ស្លាយ (.txt) សម្រាប់ NotebookLM រួចរាល់!', 'success');
   } catch (err) {
     console.warn('File download failed, copying to clipboard:', err);
     copyNotebookLMFlippedPrompt();
