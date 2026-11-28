@@ -19431,7 +19431,17 @@ function generateQuizWebLink(testType = state.activeQuizType || 'pre') {
     questions: qList
   };
 
-  const b64 = encodeQuizPayloadUnicode(payload);
+  // Publish quiz to Server & MongoDB Atlas
+  fetch('/api/quiz/publish', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).catch(err => console.warn('Cloud quiz publish warning:', err));
+
+  // Save to local cache
+  try {
+    localStorage.setItem(`alps_published_quiz_${quizId}`, JSON.stringify(payload));
+  } catch (e) {}
 
   // Determine base host URL
   let baseUrl = window.location.origin;
@@ -19439,7 +19449,8 @@ function generateQuizWebLink(testType = state.activeQuizType || 'pre') {
     baseUrl = 'https://lessonplan-kh.vercel.app';
   }
 
-  return `${baseUrl}/quiz.html?id=${encodeURIComponent(quizId)}#d=${b64}`;
+  // Clean, short, beautiful URL without any messy hash!
+  return `${baseUrl}/quiz.html?id=${encodeURIComponent(quizId)}`;
 }
 
 async function generateAndCopyQuizWebLink(testType = state.activeQuizType || 'pre') {
@@ -19452,7 +19463,7 @@ async function generateAndCopyQuizWebLink(testType = state.activeQuizType || 'pr
 
   try {
     await navigator.clipboard.writeText(link);
-    showToast('🎉 បានបង្កើត និងចម្លង Web Link សម្រាប់សិស្សជោគជ័យ! អាចផ្ញើតាម Telegram បានភ្លាមៗ', 'success');
+    showToast('🎉 បានបង្កើត និងចម្លង Web Link ខ្លី & ស្អាតសម្រាប់សិស្សជោគជ័យ!', 'success');
   } catch (err) {
     showToast('🔗 បានបង្កើត Web Link រួចរាល់! សូមចម្លងពីប្រអប់ខាងលើ។', 'info');
   }
@@ -19471,12 +19482,16 @@ async function copyQuizWebLinkDirect() {
 
 function shareQuizWebLinkTelegram() {
   const input = document.getElementById('inputQuizWebLink');
-  const link = input ? input.value : generateQuizWebLink(state.activeQuizType || 'pre');
+  const link = input && input.value ? input.value : generateQuizWebLink(state.activeQuizType || 'pre');
   const plan = state.currentPlan || {};
   const isPre = (state.activeQuizType || 'pre') === 'pre';
   const title = plan.lessonTitle || 'មេរៀន';
-  const text = `📖 វិញ្ញាសាតេស្តឌីជីថល (${isPre ? 'បុរេតេស្ត Pre-Test' : 'តេស្តបញ្ចប់ Post-Test'})៖ ${title}\n` +
-               `សូមគរុនិស្សិត/សិស្សានុសិស្សចុចលើតំណភ្ជាប់ខាងក្រោមដើម្បីឆ្លើយសំណួរស្ទង់ការយល់ដឹង៖\n${link}`;
+  const subject = plan.subject || 'ចិត្តវិទ្យាអប់រំ';
+  const teacher = plan.teacher || 'កែម បូរី';
+
+  const text = `📖 វិញ្ញាសាតេស្តឌីជីថល៖ ${title} (${isPre ? 'បុរេតេស្ត Pre-Test' : 'តេស្តបញ្ចប់ Post-Test'})\n` +
+               `👤 គ្រូឧទ្ទេស៖ ${teacher} | មុខវិជ្ជា៖ ${subject}\n\n` +
+               `👉 សូមចុចលើតំណភ្ជាប់ខាងក្រោមដើម្បីឆ្លើយសំណួរ៖\n${link}`;
   const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
   window.open(tgUrl, '_blank');
 }

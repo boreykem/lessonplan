@@ -3904,10 +3904,27 @@ def create_desktop_shortcut_api():
 
 
 # ==========================================
-# 📊 DIGITAL QUIZ & STUDENT SUBMISSION API
+# 📊 DIGITAL QUIZ & STUDENT SUBMISSION API (MONGODB ATLAS + LOCAL CACHE)
 # ==========================================
 QUIZ_STORE_FILE = os.path.join(UPLOAD_FOLDER, "quiz_submissions.json")
+QUIZ_META_FILE = os.path.join(UPLOAD_FOLDER, "published_quizzes.json")
 _quiz_lock = threading.Lock()
+
+DEFAULT_MONGO_URI = "mongodb+srv://baureykem_db_user:DJxuh4a0ectYb7er@acmart.9rzln4f.mongodb.net/?appName=acmart"
+_mongo_db_instance = None
+
+def _get_mongo_db():
+    global _mongo_db_instance
+    if _mongo_db_instance is not None:
+        return _mongo_db_instance
+    try:
+        import pymongo
+        uri = os.environ.get("MONGODB_URI", DEFAULT_MONGO_URI)
+        client = pymongo.MongoClient(uri, serverSelectionTimeoutMS=2500)
+        _mongo_db_instance = client["alps_education"]
+        return _mongo_db_instance
+    except Exception:
+        return None
 
 def _load_quiz_data():
     with _quiz_lock:
@@ -3929,6 +3946,26 @@ def _save_quiz_data(data):
         except Exception:
             return False
 
+def _load_published_quizzes():
+    with _quiz_lock:
+        if os.path.exists(QUIZ_META_FILE):
+            try:
+                with open(QUIZ_META_FILE, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                return {}
+        return {}
+
+def _save_published_quizzes(data):
+    with _quiz_lock:
+        try:
+            os.makedirs(os.path.dirname(QUIZ_META_FILE), exist_ok=True)
+            with open(QUIZ_META_FILE, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+            return True
+        except Exception:
+            return False
+
 def _cors_json_response(payload, status=200):
     resp = jsonify(payload)
     resp.status_code = status
@@ -3936,6 +3973,78 @@ def _cors_json_response(payload, status=200):
     resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
     resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
     return resp
+
+@app.route("/api/quiz/save", methods=["POST", "OPTIONS"])
+@app.route("/api/quiz/publish", methods=["POST", "OPTIONS"])
+def api_quiz_save():
+    if request.method == "OPTIONS":
+        return _cors_json_response({}, 204)
+    try:
+        req_data = request.get_json(force=True, silent=True) or {}
+        quiz_id = str(req_data.get("quizId") or "").strip()
+        if not quiz_id:
+            quiz_id = f"qz_{int(datetime.now().timestamp()*1000)}"
+
+        quiz_record = {
+            "quizId": quiz_id,
+            "title": req_data.get("title") or "វិញ្ញាសាឌីជីថល",
+            "subject": req_data.get("subject") or "ទូទៅ",
+            "grade": req_data.get("grade") or "ទូទៅ",
+            "teacher": req_data.get("teacher") or "លោកគ្រូ/អ្នកគ្រូ",
+            "testType": req_data.get("testType") or "pre",
+            "questions": req_data.get("questions") or [],
+            "publishedAt": datetime.now().isoformat()
+        }
+
+        # 1. Save to MongoDB Atlas (if available)
+        db = _get_mongo_db()
+        if db is not None:
+            try:
+                db["quizzes"].replace_one({"quizId": quiz_id}, quiz_record, upsert=True)
+            except Exception as e:
+                print(f"[MongoDB Atlas Warning] Failed to save quiz: {e}")
+
+        # 2. Save to local fallback cache
+        all_meta = _load_published_quizzes()
+        all_meta[quiz_id] = quiz_record
+        _save_published_quizzes(all_meta)
+
+        return _cors_json_response({
+            "success": True,
+            "quizId": quiz_id,
+            "message": "បានផ្សព្វផ្សាយវិញ្ញាសាជោគជ័យ!",
+            "url": f"/quiz.html?id={quiz_id}"
+        })
+    except Exception as e:
+        return _cors_json_response({"success": False, "error": str(e)}, 500)
+
+@app.route("/api/quiz/get", methods=["GET", "OPTIONS"])
+def api_quiz_get():
+    if request.method == "OPTIONS":
+        return _cors_json_response({}, 204)
+    try:
+        quiz_id = str(request.args.get("id") or request.args.get("quizId") or request.args.get("pin") or "").strip()
+        if not quiz_id:
+            return _cors_json_response({"success": False, "error": "id parameter required"}, 400)
+
+        # 1. Try MongoDB Atlas first
+        db = _get_mongo_db()
+        if db is not None:
+            try:
+                doc = db["quizzes"].find_one({"quizId": quiz_id}, {"_id": 0})
+                if doc:
+                    return _cors_json_response({"success": True, "quiz": doc, "source": "cloud"})
+            except Exception as e:
+                print(f"[MongoDB Atlas Warning] Failed to get quiz: {e}")
+
+        # 2. Try local cache fallback
+        all_meta = _load_published_quizzes()
+        if quiz_id in all_meta:
+            return _cors_json_response({"success": True, "quiz": all_meta[quiz_id], "source": "local"})
+
+        return _cors_json_response({"success": False, "error": f"Quiz not found for ID: {quiz_id}"}, 404)
+    except Exception as e:
+        return _cors_json_response({"success": False, "error": str(e)}, 500)
 
 @app.route("/api/quiz/submit", methods=["POST", "OPTIONS"])
 def api_quiz_submit():
@@ -3959,6 +4068,7 @@ def api_quiz_submit():
 
         submission = {
             "id": f"sub_{int(datetime.now().timestamp()*1000)}_{random.randint(100, 999)}",
+            "quizId": quiz_id,
             "studentName": student_name,
             "studentGroup": student_group,
             "score": score,
@@ -3968,10 +4078,23 @@ def api_quiz_submit():
             "answers": answers
         }
 
+        # 1. Save to MongoDB Atlas (if available)
+        db = _get_mongo_db()
+        if db is not None:
+            try:
+                # Upsert by quizId + studentName (case-insensitive)
+                db["submissions"].replace_one(
+                    {"quizId": quiz_id, "studentName": student_name},
+                    submission,
+                    upsert=True
+                )
+            except Exception as e:
+                print(f"[MongoDB Atlas Warning] Failed to submit score: {e}")
+
+        # 2. Save to local fallback cache
         all_quizzes = _load_quiz_data()
         submissions = all_quizzes.get(quiz_id, [])
 
-        # Check if student with exact name already submitted: update with latest or append
         existing_idx = next((i for i, s in enumerate(submissions) if s.get("studentName", "").strip().lower() == student_name.lower()), -1)
         if existing_idx >= 0:
             submissions[existing_idx] = submission
@@ -3996,16 +4119,35 @@ def api_quiz_results():
     if request.method == "OPTIONS":
         return _cors_json_response({}, 204)
     try:
-        quiz_id = str(request.args.get("quizId") or "").strip()
-        all_quizzes = _load_quiz_data()
+        quiz_id = str(request.args.get("quizId") or request.args.get("id") or "").strip()
 
+        # 1. Try MongoDB Atlas first
+        db = _get_mongo_db()
+        if db is not None and quiz_id:
+            try:
+                cursor = db["submissions"].find({"quizId": quiz_id}, {"_id": 0}).sort("submittedAt", -1)
+                remote_subs = list(cursor)
+                if remote_subs:
+                    return _cors_json_response({
+                        "success": True,
+                        "quizId": quiz_id,
+                        "count": len(remote_subs),
+                        "submissions": remote_subs,
+                        "source": "cloud"
+                    })
+            except Exception as e:
+                print(f"[MongoDB Atlas Warning] Failed to fetch submissions: {e}")
+
+        # 2. Fallback to local cache
+        all_quizzes = _load_quiz_data()
         if quiz_id:
             submissions = all_quizzes.get(quiz_id, [])
             return _cors_json_response({
                 "success": True,
                 "quizId": quiz_id,
                 "count": len(submissions),
-                "submissions": submissions
+                "submissions": submissions,
+                "source": "local"
             })
         else:
             return _cors_json_response({
@@ -4023,8 +4165,20 @@ def api_quiz_clear():
     try:
         req_data = request.get_json(force=True, silent=True) or {}
         quiz_id = str(req_data.get("quizId") or "").strip()
-        all_quizzes = _load_quiz_data()
 
+        # 1. Clear from MongoDB Atlas
+        db = _get_mongo_db()
+        if db is not None:
+            try:
+                if quiz_id:
+                    db["submissions"].delete_many({"quizId": quiz_id})
+                else:
+                    db["submissions"].delete_many({})
+            except Exception as e:
+                print(f"[MongoDB Atlas Warning] Failed to clear submissions: {e}")
+
+        # 2. Clear from local cache
+        all_quizzes = _load_quiz_data()
         if quiz_id and quiz_id in all_quizzes:
             del all_quizzes[quiz_id]
             _save_quiz_data(all_quizzes)
@@ -4086,6 +4240,10 @@ def vercel_entry_dispatch():
         return api_save_user_key()
     elif v_clean == "key/clear":
         return api_clear_user_key()
+    elif v_clean in ["quiz/save", "quiz/publish"]:
+        return api_quiz_save()
+    elif v_clean == "quiz/get":
+        return api_quiz_get()
     elif v_clean == "quiz/submit":
         return api_quiz_submit()
     elif v_clean == "quiz/results":

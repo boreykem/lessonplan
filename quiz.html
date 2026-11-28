@@ -441,28 +441,45 @@
       ];
     }
 
-    // Initialize Quiz from URL
-    function initQuiz() {
+    // Initialize Quiz from Server / Cloud / URL
+    async function initQuiz() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const quizId = urlParams.get('id') || urlParams.get('quizId') || urlParams.get('pin');
       let payload = null;
-      // 1. Try URL hash (#d=...)
-      if (window.location.hash) {
+
+      // 1. Fetch from Server / MongoDB Cloud API
+      if (quizId) {
+        quizData.quizId = quizId;
+        try {
+          const res = await fetch(`/api/quiz/get?id=${encodeURIComponent(quizId)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.success && data.quiz) {
+              payload = data.quiz;
+            }
+          }
+        } catch (err) {
+          console.warn('Could not fetch quiz from cloud API:', err);
+        }
+
+        // Try local storage cache fallback
+        if (!payload) {
+          try {
+            const local = localStorage.getItem('alps_published_quiz_' + quizId);
+            if (local) payload = JSON.parse(local);
+          } catch (e) {}
+        }
+      }
+
+      // 2. Backward compatibility: check URL hash (#d=...) if present
+      if (!payload && window.location.hash) {
         const hashMatch = window.location.hash.match(/[#&]d=([^&]+)/);
         if (hashMatch && hashMatch[1]) {
           payload = decodePayload(hashMatch[1]);
         }
       }
-      // 2. Try URL search params (?d=... or ?data=...)
-      if (!payload && window.location.search) {
-        const urlParams = new URLSearchParams(window.location.search);
-        const dataParam = urlParams.get('d') || urlParams.get('data');
-        if (dataParam) {
-          payload = decodePayload(dataParam);
-        }
-        if (urlParams.get('id')) {
-          quizData.quizId = urlParams.get('id');
-        }
-      }
 
+      // 3. Fallback to default questions if none found
       if (payload) {
         quizData = Object.assign(quizData, payload);
       } else {
