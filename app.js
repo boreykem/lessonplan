@@ -18795,7 +18795,7 @@ async function checkLicenseStatus() {
 // ==========================================
 // 🔄 CLOUD AUTO-UPDATER SYSTEM
 // ==========================================
-const CURRENT_APP_VERSION = '2.7.1';
+const CURRENT_APP_VERSION = '2.7.6';
 
 function isRemoteVersionNewer(remoteVer, localVer) {
   const parseV = (v) => (String(v || '').match(/\d+/g) || []).map(Number);
