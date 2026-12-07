@@ -1,4 +1,4 @@
-ូម/**
+/**
  * AI Lesson Plan Studio - Main Application Logic
  * Supports dual file uploads (Docx/PDF/TXT), AI generation via Gemini or Smart Local Synthesizer,
  * live A4 preview & inline editing, Word (.docx) export, and PDF/Print.
