@@ -4507,8 +4507,8 @@ Audit ONLY the LESSON PLAN content below (DO NOT penalize for missing external P
   • Rigorously refined, cohesive, evidence-verified plan with zero major gaps: 93–98/100 (and return "improvements": [] ONLY when genuinely >= 93 with no real gaps left!)
 - Check REAL semantic alignment across 6 pillars:
   1. Objectives & Constructive Alignment (20 pts): Are Knowledge, Skills, AND Attitudes SMART/measurable and actually achieved by activities & Step 5?
-  2. Content & Q&A Accuracy (20 pts): Are concepts, formulas/examples, key HOTS questions, and answers scientifically accurate and concrete?
-  3. Techniques & Engagement (20 pts): Are the Teaching Method and selected Active Techniques truly orchestrated with concrete 70% STT actions (not just name-dropped)?
+  2. Content & Q&A Accuracy + HOTS 4-Criteria Rubric (20 pts): Are concepts, formulas/examples, and answers scientifically accurate AND do group discussions meet: (a) >= 70% HOTS balance in group discussions (Analyze/Evaluate/Create; >= 40% HOTS overall), (b) genuine Bloom's action verb accuracy (not disguised rote recall), (c) 100% alignment with objectives + expected answer cues, and (d) clear open-ended phrasing demanding reasoning/evidence (NO closed Yes/No questions)? Note: If lacking HOTS >= 70% in discussion, flag it in "improvements" with a concrete "fixInstruction" targeting the exact discussion step — and remind NOT to insert visible [វិភាគ]/[វាយតម្លៃ]/[បង្កើត] bracket tags in the printed table!
+  3. Techniques & Engagement (20 pts): Are the Teaching Method and selected Active Techniques truly orchestrated with concrete 70% STT actions (including brief Think-Pair-Share solo thinking and probing cues, not just name-dropped)?
   4. Materials & Visual Usage (15 pts): Are the Teacher & Student materials listed in Section II ACTUALLY used inside Steps 1–5?
   5. Pacing & Scaffolding Flow (15 pts): Is workload realistic for each step's minutes (including timed sub-phases for long steps) with logical progression?
   6. Formative Assessment & Closure (10 pts): Quality of in-class understanding checks, feedback, reflection, and meaningful closure/homework.
@@ -4737,6 +4737,7 @@ ${JSON.stringify(currentStepsJson, null, 2)}
 4. Explicitly weave ALL listed Teacher & Student Materials (e.g., stickers, Flipcharts, Rubrics, handouts) into the actual Teacher & Student activities!
 5. Do NOT overload short steps (e.g., 5 min step should have focused, realistic actions).
 6. Output Language: ${isEn ? 'Professional Academic English' : 'Standard Formal Khmer (ភាសាខ្មែរផ្លូវការគរុកោសល្យ ១០០% — ហាមប្រើអក្សរថៃ/វៀតណាម/ចិន)'}.
+${getHotsGroupDiscussionPromptRule(isEn, plan.templateType === 'backward_design')}
 7. Return ONLY valid JSON with EXACTLY these 2 keys:
 {
   "objectives": {
@@ -8306,6 +8307,37 @@ function getDeliveryModePedagogicalPrompt(deliveryMode, onlinePlatform, isFlippe
   return '';
 }
 
+function getHotsGroupDiscussionPromptRule(isEn = false, isBd = false) {
+  const targetSection = isBd
+    ? (isEn ? 'Stage 1 Essential Questions & Stage 3 Explore/Reflect Group Discussions' : 'សំណួរគន្លឹះដំណាក់កាលទី ១ និងការពិភាក្សាក្រុមដំណាក់កាលទី ៣')
+    : (isEn ? 'Group Discussion Activities (Steps 3 & 4)' : 'សកម្មភាពពិភាក្សាជាក្រុម (ជំហានទី ៣ និងទី ៤)');
+
+  if (isEn) {
+    return `
+═══════════════════════════════════════════════════
+🧠 GROUP DISCUSSION QUESTIONING STANDARD (>= 70% HOTS & REVISED BLOOM'S RUBRIC):
+═══════════════════════════════════════════════════
+Apply ALL 4 criteria cleanly in ${targetSection}:
+1. >= 70% HOTS Balance: Focus group discussions on 3–4 rich questions where AT LEAST 70% (e.g., 3/4 or 2–3/3) demand Higher-Order Thinking (Analyze, Evaluate, Create/Synthesize), with at most 1 foundational/application (LOTS) question as initial scaffolding. (If uploaded slides specify questions, include them all and elevate authored prompts to >= 70% HOTS.)
+2. Bloom's Action Verb Accuracy: Use true cognitive-demand verbs (Analyze: analyze, compare, contrast, identify root causes; Evaluate: evaluate, justify, critique with evidence; Create: design, propose new solutions, formulate) — NEVER mask rote recall under HOTS verbs.
+3. Constructive Alignment & Teacher Scaffolding: Every discussion question MUST align 100% with the Lesson Objectives and core content. Include brief 1–2 min individual thinking before group sharing (Think-Pair-Share), 1 short probing question cue for stuck groups in teacherActivity, and concise expected key points/answers in contentSummary & studentActivity.
+4. Question Clarity & Clean Format: Write clear, open-ended questions requiring reasoning/evidence ("Why...?", "How...?") tied to real classroom/life context — NEVER write Yes/No closed questions. CRITICAL FORMATTING: NEVER insert Bloom tags like [Analyze], [Evaluate], or [Create] into the printed question text; keep all lesson plan text clean and official.`;
+  }
+
+  return `
+═══════════════════════════════════════════════════
+🧠 ស្តង់ដារសំណួរពិភាក្សាជាក្រុម (HOTS >= 70% & រូប៊ិកគុណភាព ៤ ចំណុច):
+═══════════════════════════════════════════════════
+គ្រប់${targetSection} ត្រូវអនុវត្តឱ្យបានម៉ឺងម៉ាត់តាមគោលការណ៍ទាំង ៤ ខាងក្រោម៖
+១. សមាមាត្រសំណួរ HOTS >= ៧០% (HOTS Balance): កំណត់សំណួរពិភាក្សាក្រុមត្រឹម ៣–៤ សំណួរស៊ីជម្រៅ (សមាមាត្រពេល ១០–១៥ នាទី) ដែលក្នុងនោះ **យ៉ាងតិច ៧០%** (ឧ. ៣ ក្នុង ៤ សំណួរ ឬ ២-៣ ក្នុង ៣ សំណួរ) ត្រូវជាកម្រិត **HOTS (វិភាគ វាយតម្លៃ បង្កើត/សំយោគ)** និងអនុញ្ញាតត្រឹម ១ សំណួរកម្រិត LOTS/អនុវត្ត ដើម្បីជាជណ្តើរចាប់ផ្តើម។ (បើឯកសារបញ្ចូលមានសំណួរស្រាប់ ត្រូវស្រង់យកទាំងអស់ និងកែសម្រួល/បន្ថែមសំណួរដែលបង្កើតថ្មីឱ្យគ្រប់ >= ៧០% HOTS)។
+២. ភាពសុក្រឹតនៃកិរិយាសព្ទប្ល៊ូម (Revised Bloom's Verb Accuracy): ប្រើកិរិយាសព្ទសកម្មត្រឹមត្រូវដែលទាមទារការគិតស៊ីជម្រៅពិត (មិនមែនគ្រាន់តែចម្លងពីសៀវភៅ)៖
+   • វិភាគ: វិភាគ, ប្រៀបធៀប, បែងចែកភាពខុសគ្នា, ស្វែងរកមូលហេតុ, បង្ហាញទំនាក់ទំនង
+   • វាយតម្លៃ: វាយតម្លៃ, វិនិច្ឆ័យ, ថ្លឹងថ្លែងគុណសម្បត្តិ-គុណវិបត្តិ, ផ្តល់ហេតុផលគាំទ្រ, រិះគន់ស្ថាបនា
+   • បង្កើត/សំយោគ: បង្កើត, រចនា, រៀបចំផែនការ, ស្នើដំណោះស្រាយថ្មី, កែច្នៃ
+៣. ភាពស៊ីសង្វាក់នឹងមេរៀន & គន្លឹះសម្របសម្រួល (Alignment & Scaffolding): រាល់សំណួរត្រូវឆ្លើយតប ១០០% នឹងវត្ថុបំណង និងខ្លឹមសារមេរៀន។ ក្នុងប្រអប់ [សកម្មភាពគ្រូ] ត្រូវបញ្ជាក់ការទុកពេលគិតជាបុគ្គល ១-២ នាទីមុនពិភាក្សាក្រុម (Think-Pair-Share) ព្រមទាំងភ្ជាប់ **«សំណួរជំនួយ»** ខ្លី ១ ពេលសិស្សជាប់គាំង; ក្នុងប្រអប់ [ខ្លឹមសារ] ត្រូវមានចម្លើយគំរូ និងគន្លឹះតម្រង់ទិសគ្រូគ្រប់លេខរៀង; និងក្នុង [សកម្មភាពសិស្ស] ត្រូវមានចម្លើយរំពឹងទុកសង្ខេបខ្លីៗ។
+៤. ភាពច្បាស់លាស់ & រក្សាទម្រង់ផ្លូវការស្អាត (Clarity & Clean Format): ប្រើភាសាខ្មែរខ្លី ច្បាស់ ផ្សារភ្ជាប់បរិបទថ្នាក់រៀន/សង្គមពិត។ **ហាមដាច់ខាត** សំណួរបិទដែលឆ្លើយត្រឹម «បាទ/ចាស» ឬ «ទេ» (ត្រូវបើកចំហឱ្យបញ្ចេញហេតុផល ភស្តុតាង)។ **⚠️ វិធានទម្រង់ស្អាត៖ ហាមដាច់ខាតសរសេរស្លាក [...] ដូចជា [វិភាគ] [វាយតម្លៃ] ឬ [បង្កើត] ជាប់នឹងសំណួរក្នុងតារាងកិច្ចតែងការ — រក្សាទម្រង់សំណួរផ្លូវការស្អាតសម្រាប់ Print និង Export Word!**`;
+}
+
 // ==========================================================================
 // AI Generation Core Engine
 // ==========================================================================
@@ -8773,7 +8805,7 @@ async function generateWithGroqAPI(params) {
   const totalMin = parseDurationToMinutes(params.duration);
   const stepTimeHints = calculateStepDurations(params.duration, isFlipped ? 'flipped' : (isBd ? 'backward_design' : 'standard'));
 
-  const methodPrompt = getMethodPedagogicalPrompt(params.method, isFlipped, isBd, params.lessonTitle, params.techniques, params.subject, params.duration) + getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, isFlipped);
+  const methodPrompt = getMethodPedagogicalPrompt(params.method, isFlipped, isBd, params.lessonTitle, params.techniques, params.subject, params.duration) + getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, isFlipped) + getHotsGroupDiscussionPromptRule((params.language === 'en' || state.language === 'en'), isBd);
   const isEn = (params.language === 'en' || state.language === 'en');
   const targetLang = isEn ? 'ENGLISH (all content, objectives, pedagogical steps, materials, and activities MUST be written 100% in English)' : 'Khmer';
   const cleanMethod = (params.method && !params.method.includes('សិស្សមជ្ឈមណ្ឌល') && !params.method.toLowerCase().includes('student-centered')) ? params.method : (isEn ? '5E Instructional Model' : 'វិធីសាស្ត្រ 5E Instructional Model');
@@ -8842,7 +8874,7 @@ async function generateWithOpenRouterAPI(params) {
   const apiKey = (state.geminiApiKey || getActiveGeminiApiKey() || localStorage.getItem('gemini_api_key') || '').trim();
   const isFlipped = isFlippedLearningRequest(params);
   const isBd = !isFlipped && isBackwardDesignRequest(params);
-  const methodPrompt = getMethodPedagogicalPrompt(params.method, isFlipped, isBd, params.lessonTitle, params.techniques, params.subject, params.duration) + getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, isFlipped);
+  const methodPrompt = getMethodPedagogicalPrompt(params.method, isFlipped, isBd, params.lessonTitle, params.techniques, params.subject, params.duration) + getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, isFlipped) + getHotsGroupDiscussionPromptRule((params.language === 'en' || state.language === 'en'), isBd);
   const isEn = (params.language === 'en' || state.language === 'en');
   const targetLang = isEn ? 'ENGLISH (all content, objectives, pedagogical steps, materials, and activities MUST be written 100% in English)' : 'Khmer';
   const cleanMethod = (params.method && !params.method.includes('សិស្សមជ្ឈមណ្ឌល') && !params.method.toLowerCase().includes('student-centered')) ? params.method : (isEn ? '5E Instructional Model' : 'វិធីសាស្ត្រ 5E Instructional Model');
@@ -9158,7 +9190,7 @@ ${totalMin >= 150 ? `• This is an EXTENDED 3-HOUR / WORKSHOP SESSION (${totalM
    - [C - Condition / លក្ខខណ្ឌ]: មធ្យោបាយ ឬវិធីសាស្ត្ររៀន (ឧ. «តាមរយៈការពន្យល់របស់គ្រូ និងការសង្កេតស្លាយ/វីដេអូ», «តាមរយៈការអានឯកសារគោល», «តាមរយៈការអនុវត្តលំហាត់ជាក់ស្តែង និងការពិភាក្សាជាក្រុម», «តាមរយៈការឆ្លុះបញ្ចាំងលើ Exit Ticket»...)
    - [S / D - Standard / ស្ដង់ដារ ឬ កម្រិតកំណត់]: កម្រិតកំណត់នៃការសម្រេចបាន (ឧ. «បានត្រឹមត្រូវ និងក្បោះក្បាយ», «បានយ៉ាងហោចណាស់ ៨០% ត្រឹមត្រូវ», «បានច្បាស់លាស់ឥតខុសឆ្គង», «ប្រកបដោយភាពជឿជាក់ និងស្ទាត់ជំនាញ», «ប្រកបដោយស្មារតីទទួលខុសត្រូវខ្ពស់»)
    ⚠️ ហាមដាច់ខាតសរសេរតែសកម្មភាពកាត់ៗ (ឧ. «ពន្យល់បានពី...») ដោយគ្មានលក្ខខណ្ឌ (Condition: តាមរយៈ...) និងគ្មានស្ដង់ដារ (Standard: បានត្រឹមត្រូវ...)!
-${getMethodPedagogicalPrompt(params.method, true, false, params.lessonTitle, params.techniques, params.subject, params.duration)}${getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, true)}
+${getMethodPedagogicalPrompt(params.method, true, false, params.lessonTitle, params.techniques, params.subject, params.duration)}${getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, true)}${getHotsGroupDiscussionPromptRule(isEn, false)}
 
 CRITICAL INSTRUCTIONS FOR AI GENERATION:
 1. Deep Content Analysis: Thoroughly examine the provided lesson content. Extract real definitions, terms, rules, formulas, and examples. Use them everywhere in the plan.
@@ -9260,6 +9292,7 @@ Generate a complete, high-quality Backward Design / UbD Lesson Plan in ${isEn ? 
 CRITICAL DURATION ALLOCATION (${totalMin} MINUTES):
 Total duration is ${params.duration} (${totalMin} minutes). You MUST set stage 3 step durations: Step 1 (${stepTimeHints.step1}), Step 2 (${stepTimeHints.step2}), Step 3 (${stepTimeHints.step3}), Step 4 (៥ នាទី).
 ${isLongSession ? `Adapt materials to include group flipcharts, markers, and multi-stage exploratory projects.` : ''}
+${getHotsGroupDiscussionPromptRule(isEn, true)}
 
 🚨 ABSOLUTE CRITICAL RULES — VIOLATION = FAILURE:
 1. ZERO PLACEHOLDERS: Every field MUST contain REAL, SPECIFIC Khmer content. NEVER write "...", "...", or generic filler. Every sentence must be complete, meaningful, and directly about this lesson topic.
@@ -9424,7 +9457,7 @@ PEDAGOGICAL CONTINUITY & SCAFFOLDING CHAIN (ទំនាក់ទំនងរវ
      • ហាមដាច់ខាតសួរសំណួរបិទទន្ទេញចាំចម្លើយខ្លីៗ (Closed recall questions ដូចជា «តើមានប៉ុន្មានប្រភេទ?» រួចសិស្សឆ្លើយតែ «៣ ប្រភេទ»)។ ត្រូវសួរដាស់ការគិត ហេតុផល និងការវិភាគ (ឧ. «តើមុំ និងជ្រុងនីមួយៗមានលក្ខណៈខុសគ្នាយ៉ាងដូចម្តេច ហើយហេតុអ្វីបានជាចាំបាច់ត្រូវបែងចែកបែបនេះ?», «តើយើងអាចអនុវត្តចំណេះដឹងនេះក្នុងការដោះស្រាយបញ្ហាជាក់ស្តែងយ៉ាងដូចម្តេច?»)។
    - គំនូសតាង និងរូបភាពធរណីមាត្រ/វិទ្យាសាស្ត្រ (STEM DIAGRAMS):
      • សម្រាប់មុខវិជ្ជាគណិតវិទ្យា រូបវិទ្យា គីមីវិទ្យា ក្នុងប្រអប់ [ខ្លឹមសារ] ត្រូវសរសេររៀបរាប់រូបរាងធរណីមាត្រ គំនូសតាង ឬដ្យាក្រាមដែលត្រូវគូរបង្ហាញលើក្តារខៀនឱ្យបានច្បាស់លាស់ (ឧ. រូបត្រីកោណកែង សមបាត សម័ង្ស ប្លង់កូអរដោនេ បំពង់ពិសោធន៍...)។
-${getMethodPedagogicalPrompt(params.method, false, false, params.lessonTitle, params.techniques, params.subject, params.duration)}${getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, false)}
+${getMethodPedagogicalPrompt(params.method, false, false, params.lessonTitle, params.techniques, params.subject, params.duration)}${getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, false)}${getHotsGroupDiscussionPromptRule(isEn, false)}
 
 ⛔ ABSOLUTE PROHIBITIONS:
 - NEVER write "...", "...", or any ellipsis as content
@@ -15936,6 +15969,11 @@ async function executeSingleStepRegenerate() {
 
   // Detect if teacher specifically asked for an image / graph / diagram / chart / illustration
   const wantsVisualDiagram = /(រូបភាព|គំនូសតាង|ក្រាហ្វ|ដ្យាក្រាម|រូបគំនូរ|តារាងរូប|គូររូប|diagram|graph|chart|figure|image|picture|visual|svg|plot|draw|illustration)/i.test(userInstruction);
+  const stepNoNum = Number(step.stepNumber || (idx + 1));
+  const needsHotsRule = (stepNoNum === 3 || stepNoNum === 4) || /(hots|៧០%|70%|ពិភាក្សា|សំណួរ|ប្ល៊ូម|bloom|វិភាគ|វាយតម្លៃ|បង្កើត)/i.test(userInstruction);
+  const hotsStepRuleBlock = needsHotsRule
+    ? getHotsGroupDiscussionPromptRule(isEn, plan.templateType === 'backward_design')
+    : '';
 
   const diagramPromptRules = wantsVisualDiagram ? `
 [MANDATORY VISUAL SVG DIAGRAM GENERATION]
@@ -15996,7 +16034,7 @@ ${diagramPromptRules}
 [STRICT RULES]
 1. Keep exact fidelity to the subject "${plan.subject || ''}" and lesson "${plan.lessonTitle || ''}" (include concrete examples, formulas, questions, or text analysis as appropriate for this subject).
 2. Ensure the 3 columns align 1-to-1 (each teacher action matches the lesson content and student action).
-3. Use clean bullet points (• ...) with newlines (\\n).
+3. Use clean bullet points (• ...) with newlines (\\n).${hotsStepRuleBlock}
 4. Return ONLY valid JSON with EXACTLY these keys:
 ${jsonSchemaBlock}
 `.trim();
@@ -18851,7 +18889,7 @@ async function checkLicenseStatus() {
 // ==========================================
 // 🔄 CLOUD AUTO-UPDATER SYSTEM
 // ==========================================
-const CURRENT_APP_VERSION = '2.7.7';
+const CURRENT_APP_VERSION = '2.7.8';
 
 function isRemoteVersionNewer(remoteVer, localVer) {
   const parseV = (v) => (String(v || '').match(/\d+/g) || []).map(Number);

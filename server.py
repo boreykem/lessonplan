@@ -473,6 +473,38 @@ def build_subject_pedagogical_framing(subject, techniques=None, duration="", is_
 {pacing_rule}"""
 
 
+def build_hots_discussion_rule(is_en=False, is_bd=False):
+    """Build shared HOTS >= 70% group discussion questioning rubric instructions."""
+    target_section = (
+        ("Stage 1 Essential Questions & Stage 3 Explore/Reflect Group Discussions" if is_en else "សំណួរគន្លឹះដំណាក់កាលទី ១ និងការពិភាក្សាក្រុមដំណាក់កាលទី ៣")
+        if is_bd
+        else ("Group Discussion Activities (Steps 3 & 4)" if is_en else "សកម្មភាពពិភាក្សាជាក្រុម (ជំហានទី ៣ និងទី ៤)")
+    )
+    if is_en:
+        return f"""
+═══════════════════════════════════════════════════
+🧠 GROUP DISCUSSION QUESTIONING STANDARD (>= 70% HOTS & REVISED BLOOM'S RUBRIC):
+═══════════════════════════════════════════════════
+Apply ALL 4 criteria cleanly in {target_section}:
+1. >= 70% HOTS Balance: Focus group discussions on 3–4 rich questions where AT LEAST 70% (e.g., 3/4 or 2–3/3) demand Higher-Order Thinking (Analyze, Evaluate, Create/Synthesize), with at most 1 foundational/application (LOTS) question as initial scaffolding. (If uploaded slides specify questions, include them all and elevate authored prompts to >= 70% HOTS.)
+2. Bloom's Action Verb Accuracy: Use true cognitive-demand verbs (Analyze: analyze, compare, contrast, identify root causes; Evaluate: evaluate, justify, critique with evidence; Create: design, propose new solutions, formulate) — NEVER mask rote recall under HOTS verbs.
+3. Constructive Alignment & Teacher Scaffolding: Every discussion question MUST align 100% with the Lesson Objectives and core content. Include brief 1–2 min individual thinking before group sharing (Think-Pair-Share), 1 short probing question cue for stuck groups in teacherActivity, and concise expected key points/answers in contentSummary & studentActivity.
+4. Question Clarity & Clean Format: Write clear, open-ended questions requiring reasoning/evidence ("Why...?", "How...?") tied to real classroom/life context — NEVER write Yes/No closed questions. CRITICAL FORMATTING: NEVER insert Bloom tags like [Analyze], [Evaluate], or [Create] into the printed question text; keep all lesson plan text clean and official."""
+
+    return f"""
+═══════════════════════════════════════════════════
+🧠 ស្តង់ដារសំណួរពិភាក្សាជាក្រុម (HOTS >= 70% & រូប៊ិកគុណភាព ៤ ចំណុច):
+═══════════════════════════════════════════════════
+គ្រប់{target_section} ត្រូវអនុវត្តឱ្យបានម៉ឺងម៉ាត់តាមគោលការណ៍ទាំង ៤ ខាងក្រោម៖
+១. សមាមាត្រសំណួរ HOTS >= ៧០% (HOTS Balance): កំណត់សំណួរពិភាក្សាក្រុមត្រឹម ៣–៤ សំណួរស៊ីជម្រៅ (សមាមាត្រពេល ១០–១៥ នាទី) ដែលក្នុងនោះ **យ៉ាងតិច ៧០%** (ឧ. ៣ ក្នុង ៤ សំណួរ ឬ ២-៣ ក្នុង ៣ សំណួរ) ត្រូវជាកម្រិត **HOTS (វិភាគ វាយតម្លៃ បង្កើត/សំយោគ)** និងអនុញ្ញាតត្រឹម ១ សំណួរកម្រិត LOTS/អនុវត្ត ដើម្បីជាជណ្តើរចាប់ផ្តើម។ (បើឯកសារបញ្ចូលមានសំណួរស្រាប់ ត្រូវស្រង់យកទាំងអស់ និងកែសម្រួល/បន្ថែមសំណួរដែលបង្កើតថ្មីឱ្យគ្រប់ >= ៧០% HOTS)។
+២. ភាពសុក្រឹតនៃកិរិយាសព្ទប្ល៊ូម (Revised Bloom's Verb Accuracy): ប្រើកិរិយាសព្ទសកម្មត្រឹមត្រូវដែលទាមទារការគិតស៊ីជម្រៅពិត (មិនមែនគ្រាន់តែចម្លងពីសៀវភៅ)៖
+   • វិភាគ: វិភាគ, ប្រៀបធៀប, បែងចែកភាពខុសគ្នា, ស្វែងរកមូលហេតុ, បង្ហាញទំនាក់ទំនង
+   • វាយតម្លៃ: វាយតម្លៃ, វិនិច្ឆ័យ, ថ្លឹងថ្លែងគុណសម្បត្តិ-គុណវិបត្តិ, ផ្តល់ហេតុផលគាំទ្រ, រិះគន់ស្ថាបនា
+   • បង្កើត/សំយោគ: បង្កើត, រចនា, រៀបចំផែនការ, ស្នើដំណោះស្រាយថ្មី, កែច្នៃ
+៣. ភាពស៊ីសង្វាក់នឹងមេរៀន & គន្លឹះសម្របសម្រួល (Alignment & Scaffolding): រាល់សំណួរត្រូវឆ្លើយតប ១០០% នឹងវត្ថុបំណង និងខ្លឹមសារមេរៀន។ ក្នុងប្រអប់ [សកម្មភាពគ្រូ] ត្រូវបញ្ជាក់ការទុកពេលគិតជាបុគ្គល ១-២ នាទីមុនពិភាក្សាក្រុម (Think-Pair-Share) ព្រមទាំងភ្ជាប់ **«សំណួរជំនួយ»** ខ្លី ១ ពេលសិស្សជាប់គាំង; ក្នុងប្រអប់ [ខ្លឹមសារ] ត្រូវមានចម្លើយគំរូ និងគន្លឹះតម្រង់ទិសគ្រូគ្រប់លេខរៀង; និងក្នុង [សកម្មភាពសិស្ស] ត្រូវមានចម្លើយរំពឹងទុកសង្ខេបខ្លីៗ។
+៤. ភាពច្បាស់លាស់ & រក្សាទម្រង់ផ្លូវការស្អាត (Clarity & Clean Format): ប្រើភាសាខ្មែរខ្លី ច្បាស់ ផ្សារភ្ជាប់បរិបទថ្នាក់រៀន/សង្គមពិត។ **ហាមដាច់ខាត** សំណួរបិទដែលឆ្លើយត្រឹម «បាទ/ចាស» ឬ «ទេ» (ត្រូវបើកចំហឱ្យបញ្ចេញហេតុផល ភស្តុតាង)។ **⚠️ វិធានទម្រង់ស្អាត៖ ហាមដាច់ខាតសរសេរស្លាក [...] ដូចជា [វិភាគ] [វាយតម្លៃ] ឬ [បង្កើត] ជាប់នឹងសំណួរក្នុងតារាងកិច្ចតែងការ — រក្សាទម្រង់សំណួរផ្លូវការស្អាតសម្រាប់ Print និង Export Word!**"""
+
+
 def get_method_pedagogical_prompt(method, is_flipped, is_bd, lesson_title="", techniques=None):
     method_type = detect_method_type(method)
     method_name = method or "សិស្សមជ្ឈមណ្ឌល (Student-Centered Approach)"
@@ -1892,6 +1924,7 @@ def generate_with_gemini_python(api_key, data):
     custom_notes = data.get("customNotes", "")
     lesson_content = data.get("lessonContent", "")
     custom_template = data.get("customTemplate", "")
+    is_en = (data.get("language") == "en")
 
     is_flipped = is_flipped_learning_request(data)
     is_bd = not is_flipped and is_backward_design_request(data)
@@ -1930,7 +1963,7 @@ Pedagogical Principles & Step Guidelines for Flipped Learning:
    - [C - Condition / លក្ខខណ្ឌ]: មធ្យោបាយ ឬវិធីសាស្ត្ររៀន (ឧ. «តាមរយៈការពន្យល់របស់គ្រូ និងការសង្កេតស្លាយ/វីដេអូ», «តាមរយៈការអានឯកសារគោល», «តាមរយៈការអនុវត្តលំហាត់ជាក់ស្តែង និងការពិភាក្សាជាក្រុម», «តាមរយៈការឆ្លុះបញ្ចាំងលើ Exit Ticket»...)
    - [S - Standard / ស្ដង់ដារ ឬ កម្រិតកំណត់]: កម្រិតកំណត់នៃការសម្រេចបាន (ឧ. «បានត្រឹមត្រូវ និងក្បោះក្បាយ», «បានយ៉ាងហោចណាស់ ៨០% ត្រឹមត្រូវ», «បានច្បាស់លាស់ឥតខុសឆ្គង», «ប្រកបដោយភាពជឿជាក់ និងស្ទាត់ជំនាញ», «ប្រកបដោយស្មារតីទទួលខុសត្រូវខ្ពស់»)
    ⚠️ ហាមដាក់លើសពី ១ ចំណុចក្នុងផ្នែកនីមួយៗ! (STRICTLY 1 single comprehensive ACS bullet for knowledge, 1 for skills, and 1 for attitudes).
-{get_method_pedagogical_prompt(method, True, False, lesson_title, techniques)}{build_techniques_alignment_prompt(techniques, True)}{build_subject_pedagogical_framing(subject, techniques, duration, True)}
+{get_method_pedagogical_prompt(method, True, False, lesson_title, techniques)}{build_techniques_alignment_prompt(techniques, True)}{build_subject_pedagogical_framing(subject, techniques, duration, True)}{build_hots_discussion_rule(is_en, False)}
 
 Return ONLY valid JSON matching this schema:
 {{
@@ -2016,7 +2049,7 @@ Structure requirements:
 Stage 1 (ដំណាក់កាលទី ១ : ការកំណត់លទ្ធផលរំពឹងទុក): establishedGoals, enduringUnderstandings (array), essentialQuestions (array), objectives (knowledge, skills, attitudes).
 Stage 2 (ដំណាក់កាលទី ២ : ការកំណត់ភស្តុតាងនៃការវាយតម្លៃ): performanceTasks (array), otherEvidence (array), criteria (array).
 Stage 3 (ដំណាក់កាលទី ៣ : ផែនការរៀបចំការបង្រៀន និងរៀន): materials (teacher, student), learningActivities (array of steps with stepNumber, stepTitle, duration, teacherActivity, contentSummary, studentActivity).
-
+{build_hots_discussion_rule(is_en, True)}
 Return ONLY valid JSON matching this schema:
 {{
   "templateType": "backward_design",
@@ -2142,7 +2175,7 @@ Structure requirements:
      • EXIT TICKET 3-2-1: In Step 5, you MUST include an "Exit Ticket 3-2-1" formative assessment (e.g., សរសេរ ៣ចំណុចដែលបានរៀន, ២ចំណុចដែលចាប់អារម្មណ៍, ១ចំណុចដែលឆ្ងល់).
 5. Self-Reflection (ការស្វ័យវាយតម្លៃ)
 
-{get_method_pedagogical_prompt(method, False, False, lesson_title, techniques)}{build_techniques_alignment_prompt(techniques, False)}{build_subject_pedagogical_framing(subject, techniques, duration, False)}
+{get_method_pedagogical_prompt(method, False, False, lesson_title, techniques)}{build_techniques_alignment_prompt(techniques, False)}{build_subject_pedagogical_framing(subject, techniques, duration, False)}{build_hots_discussion_rule(is_en, False)}
 
 {f"IMPORTANT: The user provided a custom template structure. You MUST adopt this custom format: {custom_template}" if custom_template else ""}
 
@@ -2276,7 +2309,7 @@ def add_no_cache_headers(response):
 
 
 
-APP_VERSION = "2.7.7"
+APP_VERSION = "2.7.8"
 APP_RELEASE_DATE = "2026-11-18"
 
 
