@@ -1,4 +1,4 @@
-/**
+ូម/**
  * AI Lesson Plan Studio - Main Application Logic
  * Supports dual file uploads (Docx/PDF/TXT), AI generation via Gemini or Smart Local Synthesizer,
  * live A4 preview & inline editing, Word (.docx) export, and PDF/Print.
@@ -7182,12 +7182,23 @@ function autoDetectAndFillLessonMetadata(text, fileName = '', notify = true) {
 
   let detectedAny = false;
 
-  // 1. Subject detection
+  // 1. Subject detection (NEVER overwrite if teacher already saved their subject in Profile)
+  let hasSavedSubject = false;
+  try {
+    const savedRaw = localStorage.getItem(ADMIN_STORAGE_KEY);
+    if (savedRaw) {
+      const savedProf = JSON.parse(savedRaw);
+      if (savedProf && savedProf.subject && String(savedProf.subject).trim()) {
+        hasSavedSubject = true;
+      }
+    }
+  } catch (_) {}
+
   const subjectList = [
+    { key: 'ចិត្តវិទ្យាអប់រំ', re: /ចិត្តវិទ្យាអប់រំ|ចិត្តវិទ្យា|educational\s*psychology|psychology/i },
     { key: 'រូបវិទ្យា', re: /រូបវិទ្យា|រូបវិទ្យ|physics/i },
     { key: 'គណិតវិទ្យា', re: /គណិតវិទ្យា|គណិតវិទ្យ|គណិត|math|geometry|algebra/i },
     { key: 'ភាសាខ្មែរ', re: /ភាសាខ្មែរ|អក្សរសាស្ត្រខ្មែរ|តែងសេចក្តី|តែងសេចក្ដី|khmer/i },
-    { key: 'ចិត្តវិទ្យាអប់រំ', re: /ចិត្តវិទ្យាអប់រំ|ចិត្តវិទ្យា|educational\s*psychology|psychology/i },
     { key: 'ព័ត៌មានវិទ្យា', re: /ព័ត៌មានវិទ្យា|កុំព្យូទ័រ|ict|computer|informatics/i },
     { key: 'គីមីវិទ្យា', re: /គីមីវិទ្យា|គីមី|chemistry/i },
     { key: 'ជីវវិទ្យា', re: /ជីវវិទ្យា|ជីវ|biology/i },
@@ -7198,7 +7209,7 @@ function autoDetectAndFillLessonMetadata(text, fileName = '', notify = true) {
     { key: 'ផែនដីវិទ្យា', re: /ផែនដីវិទ្យា|ផែនដី|earth\s*science|geology/i }
   ];
 
-  if (subjectEl) {
+  if (subjectEl && !hasSavedSubject) {
     for (const item of subjectList) {
       if (item.re.test(combined)) {
         if (subjectEl.value !== item.key) {
@@ -19055,7 +19066,7 @@ async function checkLicenseStatus() {
 // ==========================================
 // 🔄 CLOUD AUTO-UPDATER SYSTEM
 // ==========================================
-const CURRENT_APP_VERSION = '2.7.12';
+const CURRENT_APP_VERSION = '2.7.13';
 
 function isRemoteVersionNewer(remoteVer, localVer) {
   const parseV = (v) => (String(v || '').match(/\d+/g) || []).map(Number);
