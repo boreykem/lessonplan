@@ -8331,7 +8331,7 @@ Apply ALL 4 criteria cleanly in ${targetSection}:${placementNote}
 2. Bloom's Action Verb Accuracy: Use true cognitive-demand verbs (Analyze: analyze, compare, contrast, identify root causes; Evaluate: evaluate, justify, critique with evidence; Create: design, propose new solutions, formulate) — NEVER mask rote recall under HOTS verbs.
 3. Constructive Alignment & Teacher Scaffolding: Every discussion question MUST align 100% with the Lesson Objectives and core content. Include brief 1–2 min individual thinking before group sharing (Think-Pair-Share), 1 short probing question cue for stuck groups in teacherActivity, and concise expected key points/answers in contentSummary & studentActivity.
 4. Question Clarity & Clean Format: Write clear, open-ended questions requiring reasoning/evidence ("Why...?", "How...?") tied to real classroom/life context — NEVER write Yes/No closed questions. CRITICAL FORMATTING: NEVER insert Bloom tags like [Analyze], [Evaluate], or [Create] into the printed question text; keep all lesson plan text clean and official.
-5. Concise Actionable Teacher Activity (Left Column): Keep teacherActivity as short, punchy action-oriented bullets (1 concise line per action, e.g., "• Teacher opens Google Meet & checks attendance", "• Teacher displays Pre-Test results & clarifies Muddiest Point"). NEVER write verbose filler (hardware/internet speed, long UI button instructions) — keep full discussion questions intact inside "...".`;
+5. Concise Actionable Teacher & Student Activities (Left & Right Columns): Keep BOTH teacherActivity and studentActivity as short, punchy action-oriented bullets (1 concise line per action, e.g., "• Teacher opens Google Meet & checks attendance", "• Students join Google Meet & check in"). NEVER write verbose filler (device/hardware/internet speed, long UI button instructions) — keep full discussion questions intact inside "..." (each on its own line «1. ...», «2. ...») and concise expected student answers ("- Question 1: ...", "- Question 2: ...") matched 1-to-1 on separate lines for clean horizontal table alignment.`;
   }
 
   return `
@@ -8346,7 +8346,7 @@ Apply ALL 4 criteria cleanly in ${targetSection}:${placementNote}
    • បង្កើត/សំយោគ: បង្កើត, រចនា, រៀបចំផែនការ, ស្នើដំណោះស្រាយថ្មី, កែច្នៃ
 ៣. ភាពស៊ីសង្វាក់នឹងមេរៀន & គន្លឹះសម្របសម្រួល (Alignment & Scaffolding): រាល់សំណួរត្រូវឆ្លើយតប ១០០% នឹងវត្ថុបំណង និងខ្លឹមសារមេរៀន។ ក្នុងប្រអប់ [សកម្មភាពគ្រូ] ត្រូវបញ្ជាក់ការទុកពេលគិតជាបុគ្គល ១-២ នាទីមុនពិភាក្សាក្រុម (Think-Pair-Share) ព្រមទាំងភ្ជាប់ **«សំណួរជំនួយ»** ខ្លី ១ ពេលសិស្សជាប់គាំង; ក្នុងប្រអប់ [ខ្លឹមសារ] ត្រូវមានចម្លើយគំរូ និងគន្លឹះតម្រង់ទិសគ្រូគ្រប់លេខរៀង; និងក្នុង [សកម្មភាពសិស្ស] ត្រូវមានចម្លើយរំពឹងទុកសង្ខេបខ្លីៗ។
 ៤. ភាពច្បាស់លាស់ & រក្សាទម្រង់ផ្លូវការស្អាត (Clarity & Clean Format): ប្រើភាសាខ្មែរខ្លី ច្បាស់ ផ្សារភ្ជាប់បរិបទថ្នាក់រៀន/សង្គមពិត។ **ហាមដាច់ខាត** សំណួរបិទដែលឆ្លើយត្រឹម «បាទ/ចាស» ឬ «ទេ» (ត្រូវបើកចំហឱ្យបញ្ចេញហេតុផល ភស្តុតាង)។ **⚠️ វិធានទម្រង់ស្អាត៖ ហាមដាច់ខាតសរសេរស្លាក [...] ដូចជា [វិភាគ] [វាយតម្លៃ] ឬ [បង្កើត] ជាប់នឹងសំណួរក្នុងតារាងកិច្ចតែងការ — រក្សាទម្រង់សំណួរផ្លូវការស្អាតសម្រាប់ Print និង Export Word!**
-៥. សកម្មភាពគ្រូសង្ខេបខ្លីៗ ចំចំណុចគោល (Concise Teacher Activity - ជួរឈរខាងឆ្វេង): រាល់ចំណុចក្នុងប្រអប់ [សកម្មភាពគ្រូ] ត្រូវសរសេរជា **ចំណុចគោលខ្លីៗ ១ បន្ទាត់ច្បាស់ៗ** (ឧ. «• គ្រូបើក Google Meet និងពិនិត្យវត្តមាន», «• គ្រូបង្ហាញលទ្ធផល Pre-Test និងស្រាយចម្ងល់ Muddiest Point»)។ **ហាមសរសេររាយរ៉ាប់វែងអន្លាយ** (ដូចជា កុំព្យូទ័រ អ៊ីនធឺណិតល្បឿនលឿន ឬពន្យល់របៀបចុចប៊ូតុងលម្អិត) — លើកលែងតែសំណួរពិភាក្សាក្រុមក្នុង «...» ដែលត្រូវរក្សាឱ្យបានពេញលេញ!`;
+៥. សកម្មភាពគ្រូ-សិស្សសង្ខេបខ្លីៗ & តម្រឹមជួរដេកស្មើគ្នា ១-ទល់-១ (Concise Bullets & Row-by-Row Alignment): រាល់ចំណុចក្នុងប្រអប់ [សកម្មភាពគ្រូ] និង [សកម្មភាពសិស្ស] ត្រូវសរសេរជា **ចំណុចគោលខ្លីៗ ១ បន្ទាត់ច្បាស់ៗ ស្រឡះល្អ** (ឧ. «• គ្រូបើក Google Meet និងពិនិត្យវត្តមាន», «• សិស្សចូល Google Meet និងកត់ត្រាវត្តមាន»)។ **ហាមសរសេររាយរ៉ាប់វែងអន្លាយ** (ទូរស័ព្ទ កុំព្យូទ័រ អ៊ីនធឺណិត កាសស្តាប់ Headset ឬរបៀបចុចប៊ូតុង)។ សម្រាប់សំណួរពិភាក្សា សូមបំបែកម្តង ១ បន្ទាត់ដូចគ្នាទាំង ៣ ជួរឈរ (ជួរគ្រូ៖ «១. ...?», «២. ...?» រួចដាក់សកម្មភាពបិទ/សំណួរជំនួយខាងក្រោម; ជួរខ្លឹមសារ៖ «• ចម្លើយទី១៖ ...», «• ចម្លើយទី២៖ ...»; ជួរសិស្ស៖ «- សំណួរទី១៖ ...», «- សំណួរទី២៖ ...» រួចដាក់សកម្មភាពបិទខាងក្រោម) ដើម្បីឱ្យរត់ជួរដេកស្មើគ្នា ១០០%!`;
 }
 
 // ==========================================================================
@@ -13514,6 +13514,176 @@ function renderPostTestModule(data, isEn = false) {
 }
 
 
+function khDigitVal(ch) {
+  const map = { '១': 1, '២': 2, '៣': 3, '៤': 4, '៥': 5, '៦': 6, '៧': 7, '៨': 8, '៩': 9 };
+  if (map[ch]) return map[ch];
+  const n = parseInt(ch, 10);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function parseAlignedQaSegments(rawText, kind) {
+  const txt = String(rawText || '').trim();
+  if (!txt) return { pre: '', items: {}, post: '' };
+
+  let normalized = txt.replace(/\r\n/g, '\n');
+  if (kind === 'teacher') {
+    normalized = normalized.replace(/([^\n])\s+(«\s*(?:សំណួរទី\s*)?[១-៩1-9]\s*[\.\)៖:])/g, '$1\n$2');
+    normalized = normalized.replace(/([^\n«])\s+([២-៩2-9]\s*[\.\)]\s+[^\d\n])/g, '$1\n$2');
+  } else if (kind === 'content') {
+    normalized = normalized.replace(/([^\n])\s+((?:[•\-]\s*)?(?:ចម្លើយទី|Answer)\s*[១-៩1-9]\s*[៖:])/gi, '$1\n$2');
+  } else if (kind === 'student') {
+    normalized = normalized.replace(/([^\n])\s+((?:[•\-]\s*)?(?:សំណួរទី|ចម្លើយទី|Question|Q)\s*[១-៩1-9]\s*[៖:])/gi, '$1\n$2');
+  }
+
+  const lines = normalized.split('\n');
+  const preLines = [];
+  const postLines = [];
+  const items = {};
+  let mode = 'pre';
+  let curIdx = 0;
+
+  const closingContentRe = /^[•\-▪▫▸►✔✅]\s*(?:ក្បួនគន្លឹះ|ការសំយោគ|ចំណុចសម្គាល់|សង្ខេបរួម|ការឆ្លុះបញ្ចាំង|ខ្លឹមសារសកម្មភាព|លទ្ធផល|កិច្ចការ|សម្គាល់)/i;
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      if (mode === 'pre' && preLines.length > 0) preLines.push('');
+      else if (mode === 'post' && postLines.length > 0) postLines.push('');
+      continue;
+    }
+
+    let matchedNum = 0;
+    if (mode !== 'post') {
+      if (kind === 'teacher') {
+        const m = trimmed.match(/^(?:[•\-]\s*)?(?:«\s*)?(?:សំណួរទី\s*)?([១-៩1-9])\s*[\.\)៖:](?:\s|$)/);
+        if (m) matchedNum = khDigitVal(m[1]);
+      } else if (kind === 'content') {
+        const m = trimmed.match(/^(?:[•\-]\s*)?(?:ចម្លើយទី|Answer)\s*([១-៩1-9])\s*[៖:]/i)
+          || trimmed.match(/^(?:[•\-]\s*)?([១-៩1-9])\s*[\.\)]\s+/);
+        if (m) matchedNum = khDigitVal(m[1]);
+      } else if (kind === 'student') {
+        const m = trimmed.match(/^(?:[•\-]\s*)?(?:សំណួរទី|ចម្លើយទី|Question|Q)\s*([១-៩1-9])\s*[៖:]/i)
+          || trimmed.match(/^(?:[•\-]\s*)?([១-៩1-9])\s*[\.\)]\s+/);
+        if (m) matchedNum = khDigitVal(m[1]);
+      }
+    }
+
+    if (matchedNum > 0 && ((mode === 'pre' && matchedNum === 1) || (mode === 'item' && matchedNum > curIdx && matchedNum <= curIdx + 2))) {
+      mode = 'item';
+      curIdx = matchedNum;
+      items[curIdx] = items[curIdx] ? [...items[curIdx], trimmed] : [trimmed];
+      continue;
+    }
+
+    if (mode === 'item' && curIdx >= 2) {
+      const isBulletLine = /^[•▪▫▸►✔✅]/.test(trimmed);
+      if (kind === 'teacher' && isBulletLine) {
+        mode = 'post';
+        postLines.push(trimmed);
+        continue;
+      }
+      if (kind === 'student' && (isBulletLine || /^[\-]\s*(?:តំណាងក្រុម|សិស្ស|ចូលរួម|Brain Break|Gallery Walk|Breakout)/i.test(trimmed))) {
+        mode = 'post';
+        postLines.push(trimmed);
+        continue;
+      }
+      if (kind === 'content' && closingContentRe.test(trimmed)) {
+        mode = 'post';
+        postLines.push(trimmed);
+        continue;
+      }
+    }
+
+    if (mode === 'pre') preLines.push(trimmed);
+    else if (mode === 'item') items[curIdx].push(trimmed);
+    else postLines.push(trimmed);
+  }
+
+  const outItems = {};
+  Object.keys(items).forEach(k => {
+    outItems[k] = items[k].join('\n').trim();
+  });
+  return {
+    pre: preLines.join('\n').trim(),
+    items: outItems,
+    post: postLines.join('\n').trim()
+  };
+}
+
+function splitStepIntoAlignedRows(step) {
+  const rawT = step?.teacherActivity || '';
+  const rawC = step?.contentSummary || '';
+  const rawS = step?.studentActivity || '';
+
+  const t = parseAlignedQaSegments(rawT, 'teacher');
+  const c = parseAlignedQaSegments(rawC, 'content');
+  const s = parseAlignedQaSegments(rawS, 'student');
+
+  const tKeys = Object.keys(t.items).map(Number).sort((a, b) => a - b);
+  const cKeys = Object.keys(c.items).map(Number).sort((a, b) => a - b);
+  const sKeys = Object.keys(s.items).map(Number).sort((a, b) => a - b);
+
+  // Only split into aligned sub-rows when Teacher has >= 2 numbered items AND Content/Student also has >= 2 matching items
+  if (tKeys.length < 2 || (cKeys.length < 2 && sKeys.length < 2)) {
+    return [{ type: 'single', teacher: rawT, content: rawC, student: rawS, hasDiagram: true }];
+  }
+
+  const allKeys = Array.from(new Set([...tKeys, ...cKeys, ...sKeys])).sort((a, b) => a - b);
+  const rows = [];
+
+  if (t.pre || c.pre || s.pre) {
+    rows.push({ type: 'pre', teacher: t.pre, content: c.pre, student: s.pre, hasDiagram: false });
+  }
+  allKeys.forEach(k => {
+    rows.push({
+      type: 'qa',
+      qaIndex: k,
+      teacher: t.items[k] || '',
+      content: c.items[k] || '',
+      student: s.items[k] || '',
+      hasDiagram: false
+    });
+  });
+  if (t.post || c.post || s.post) {
+    rows.push({ type: 'post', teacher: t.post, content: c.post, student: s.post, hasDiagram: false });
+  }
+
+  if (rows.length > 0) {
+    // Attach embedded step diagram to the last row with content (or the last row)
+    let diagIdx = rows.length - 1;
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (rows[i].content) { diagIdx = i; break; }
+    }
+    rows[diagIdx].hasDiagram = true;
+  }
+
+  return rows;
+}
+
+function renderAlignedStepBodyRowsHtml(step, idx, isEn) {
+  const rows = splitStepIntoAlignedRows(step);
+  return rows.map((row, subIdx) => `
+    <tr data-step-body-idx="${idx}" data-step-subrow="${subIdx}">
+      <td style="width: 35%; vertical-align: top; padding: 8px 10px; border: 1px solid #cbd5e1;">${formatLineBreaks(row.teacher)}</td>
+      <td style="width: 35%; vertical-align: top; padding: 8px 10px; border: 1px solid #cbd5e1;">${formatLineBreaks(row.content)}${row.hasDiagram ? renderStepDiagramHtml(step, idx, isEn) : ''}</td>
+      <td style="width: 30%; vertical-align: top; padding: 8px 10px; border: 1px solid #cbd5e1;">${formatLineBreaks(row.student)}</td>
+    </tr>
+  `).join('');
+}
+
+function buildDocxAlignedStepRows(step, docxDeps, fontSize = 24) {
+  const { TableRow, TableCell, Paragraph, TextRun, WidthType } = docxDeps;
+  const rows = splitStepIntoAlignedRows(step);
+  const toParas = (txt) => String(txt || '').split('\n').map(l => new Paragraph({ children: [new TextRun({ text: l, size: fontSize })] }));
+  return rows.map(row => new TableRow({
+    children: [
+      new TableCell({ width: { size: 35, type: WidthType.PERCENTAGE }, children: toParas(row.teacher) }),
+      new TableCell({ width: { size: 35, type: WidthType.PERCENTAGE }, children: toParas(row.content) }),
+      new TableCell({ width: { size: 30, type: WidthType.PERCENTAGE }, children: toParas(row.student) }),
+    ]
+  }));
+}
+
 function renderLessonPlanToA4(data) {
   const doc = document.getElementById('printableDoc');
   if (!doc) return;
@@ -13646,11 +13816,7 @@ function renderLessonPlanToA4(data) {
             </div>
           </td>
         </tr>
-        <tr data-step-body-idx="${idx}">
-          <td style="width: 35%; vertical-align: top; padding: 8px 10px; border: 1px solid #cbd5e1;">${formatLineBreaks(step.teacherActivity)}</td>
-          <td style="width: 35%; vertical-align: top; padding: 8px 10px; border: 1px solid #cbd5e1;">${formatLineBreaks(step.contentSummary)}${renderStepDiagramHtml(step, idx, isEn)}</td>
-          <td style="width: 30%; vertical-align: top; padding: 8px 10px; border: 1px solid #cbd5e1;">${formatLineBreaks(step.studentActivity)}</td>
-        </tr>
+        ${renderAlignedStepBodyRowsHtml(step, idx, isEn)}
       `;
     });
 
@@ -13955,11 +14121,7 @@ function renderLessonPlanToA4(data) {
           </button>
         </td>
       </tr>
-      <tr data-step-body-idx="${idx}">
-        <td style="width: 35%; vertical-align: top; padding: 8px 10px; border: 1px solid #cbd5e1;">${formatLineBreaks(step.teacherActivity)}</td>
-        <td style="width: 35%; vertical-align: top; padding: 8px 10px; border: 1px solid #cbd5e1;">${formatLineBreaks(step.contentSummary)}${renderStepDiagramHtml(step, idx, isEn)}</td>
-        <td style="width: 30%; vertical-align: top; padding: 8px 10px; border: 1px solid #cbd5e1;">${formatLineBreaks(step.studentActivity)}</td>
-      </tr>
+      ${renderAlignedStepBodyRowsHtml(step, idx, isEn)}
     `;
   });
 
@@ -14744,13 +14906,7 @@ async function handleExportWord(exportOptions = {}) {
               })
             ]
           }),
-          new TableRow({
-            children: [
-              new TableCell({ width: { size: 35, type: WidthType.PERCENTAGE }, children: (step.teacherActivity || '').split('\n').map(l => new Paragraph({ children: [new TextRun({ text: l, size: 24 })] })) }),
-              new TableCell({ width: { size: 35, type: WidthType.PERCENTAGE }, children: (step.contentSummary || '').split('\n').map(l => new Paragraph({ children: [new TextRun({ text: l, size: 24 })] })) }),
-              new TableCell({ width: { size: 30, type: WidthType.PERCENTAGE }, children: (step.studentActivity || '').split('\n').map(l => new Paragraph({ children: [new TextRun({ text: l, size: 24 })] })) }),
-            ]
-          })
+          ...buildDocxAlignedStepRows(step, { TableRow, TableCell, Paragraph, TextRun, WidthType }, 24)
         );
       });
 
@@ -15053,13 +15209,7 @@ async function handleExportWord(exportOptions = {}) {
               new TableCell({ width: { size: 30, type: WidthType.PERCENTAGE }, children: [new Paragraph({ text: "" })] })
             ]
           }),
-          new TableRow({
-            children: [
-              new TableCell({ width: { size: 35, type: WidthType.PERCENTAGE }, children: (step.teacherActivity || '').split('\n').map(l => new Paragraph({ children: [new TextRun({ text: l, size: 22 })] })) }),
-              new TableCell({ width: { size: 35, type: WidthType.PERCENTAGE }, children: (step.contentSummary || '').split('\n').map(l => new Paragraph({ children: [new TextRun({ text: l, size: 22 })] })) }),
-              new TableCell({ width: { size: 30, type: WidthType.PERCENTAGE }, children: (step.studentActivity || '').split('\n').map(l => new Paragraph({ children: [new TextRun({ text: l, size: 22 })] })) })
-            ]
-          })
+          ...buildDocxAlignedStepRows(step, { TableRow, TableCell, Paragraph, TextRun, WidthType }, 22)
         );
       });
 
@@ -16128,15 +16278,15 @@ ${jsonSchemaBlock}
 
     // Scroll smoothly to updated step and flash emerald highlight
     setTimeout(() => {
-      const bodyRow = document.querySelector(`#printableDoc tr[data-step-body-idx="${idx}"]`);
+      const bodyRows = document.querySelectorAll(`#printableDoc tr[data-step-body-idx="${idx}"]`);
       const headerRow = document.querySelector(`#printableDoc tr[data-step-header-idx="${idx}"]`);
       if (headerRow) {
         headerRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-      if (bodyRow) {
-        bodyRow.classList.add('step-just-updated');
-        setTimeout(() => bodyRow.classList.remove('step-just-updated'), 2400);
-      }
+      bodyRows.forEach(r => {
+        r.classList.add('step-just-updated');
+        setTimeout(() => r.classList.remove('step-just-updated'), 2400);
+      });
     }, 80);
 
     if (wantsVisualDiagram && safeSvg) {
@@ -18905,7 +19055,7 @@ async function checkLicenseStatus() {
 // ==========================================
 // 🔄 CLOUD AUTO-UPDATER SYSTEM
 // ==========================================
-const CURRENT_APP_VERSION = '2.7.11';
+const CURRENT_APP_VERSION = '2.7.12';
 
 function isRemoteVersionNewer(remoteVer, localVer) {
   const parseV = (v) => (String(v || '').match(/\d+/g) || []).map(Number);

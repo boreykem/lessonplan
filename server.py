@@ -498,7 +498,7 @@ Apply ALL 4 criteria cleanly in {target_section}:{placement_note}
 2. Bloom's Action Verb Accuracy: Use true cognitive-demand verbs (Analyze: analyze, compare, contrast, identify root causes; Evaluate: evaluate, justify, critique with evidence; Create: design, propose new solutions, formulate) — NEVER mask rote recall under HOTS verbs.
 3. Constructive Alignment & Teacher Scaffolding: Every discussion question MUST align 100% with the Lesson Objectives and core content. Include brief 1–2 min individual thinking before group sharing (Think-Pair-Share), 1 short probing question cue for stuck groups in teacherActivity, and concise expected key points/answers in contentSummary & studentActivity.
 4. Question Clarity & Clean Format: Write clear, open-ended questions requiring reasoning/evidence ("Why...?", "How...?") tied to real classroom/life context — NEVER write Yes/No closed questions. CRITICAL FORMATTING: NEVER insert Bloom tags like [Analyze], [Evaluate], or [Create] into the printed question text; keep all lesson plan text clean and official.
-5. Concise Actionable Teacher & Student Activities (Left & Right Columns): Keep BOTH teacherActivity and studentActivity as short, punchy action-oriented bullets (1 concise line per action, e.g., "• Teacher opens Google Meet & checks attendance", "• Students join Google Meet & check in"). NEVER write verbose filler (device/hardware/internet speed, long UI button instructions) — keep full discussion questions intact inside "..." in teacherActivity and concise expected student answers in studentActivity."""
+5. Concise Actionable Teacher & Student Activities (Left & Right Columns): Keep BOTH teacherActivity and studentActivity as short, punchy action-oriented bullets (1 concise line per action, e.g., "• Teacher opens Google Meet & checks attendance", "• Students join Google Meet & check in"). NEVER write verbose filler (device/hardware/internet speed, long UI button instructions) — keep full discussion questions intact inside "..." (each on its own line «1. ...», «2. ...») and concise expected student answers ("- Question 1: ...", "- Question 2: ...") matched 1-to-1 on separate lines for clean horizontal table alignment."""
 
     return f"""
 ═══════════════════════════════════════════════════
@@ -512,7 +512,7 @@ Apply ALL 4 criteria cleanly in {target_section}:{placement_note}
    • បង្កើត/សំយោគ: បង្កើត, រចនា, រៀបចំផែនការ, ស្នើដំណោះស្រាយថ្មី, កែច្នៃ
 ៣. ភាពស៊ីសង្វាក់នឹងមេរៀន & គន្លឹះសម្របសម្រួល (Alignment & Scaffolding): រាល់សំណួរត្រូវឆ្លើយតប ១០០% នឹងវត្ថុបំណង និងខ្លឹមសារមេរៀន។ ក្នុងប្រអប់ [សកម្មភាពគ្រូ] ត្រូវបញ្ជាក់ការទុកពេលគិតជាបុគ្គល ១-២ នាទីមុនពិភាក្សាក្រុម (Think-Pair-Share) ព្រមទាំងភ្ជាប់ **«សំណួរជំនួយ»** ខ្លី ១ ពេលសិស្សជាប់គាំង; ក្នុងប្រអប់ [ខ្លឹមសារ] ត្រូវមានចម្លើយគំរូ និងគន្លឹះតម្រង់ទិសគ្រូគ្រប់លេខរៀង; និងក្នុង [សកម្មភាពសិស្ស] ត្រូវមានចម្លើយរំពឹងទុកសង្ខេបខ្លីៗ។
 ៤. ភាពច្បាស់លាស់ & រក្សាទម្រង់ផ្លូវការស្អាត (Clarity & Clean Format): ប្រើភាសាខ្មែរខ្លី ច្បាស់ ផ្សារភ្ជាប់បរិបទថ្នាក់រៀន/សង្គមពិត។ **ហាមដាច់ខាត** សំណួរបិទដែលឆ្លើយត្រឹម «បាទ/ចាស» ឬ «ទេ» (ត្រូវបើកចំហឱ្យបញ្ចេញហេតុផល ភស្តុតាង)។ **⚠️ វិធានទម្រង់ស្អាត៖ ហាមដាច់ខាតសរសេរស្លាក [...] ដូចជា [វិភាគ] [វាយតម្លៃ] ឬ [បង្កើត] ជាប់នឹងសំណួរក្នុងតារាងកិច្ចតែងការ — រក្សាទម្រង់សំណួរផ្លូវការស្អាតសម្រាប់ Print និង Export Word!**
-៥. សកម្មភាពគ្រូ និងសកម្មភាពសិស្សសង្ខេបខ្លីៗ ចំចំណុចគោល (Concise Teacher & Student Activity - ជួរឈរឆ្វេង និងស្តាំ): រាល់ចំណុចក្នុងប្រអប់ [សកម្មភាពគ្រូ] និង [សកម្មភាពសិស្ស] ត្រូវសរសេរជា **ចំណុចគោលខ្លីៗ ១ បន្ទាត់ច្បាស់ៗ ស្រឡះល្អ** (ឧ. «• គ្រូបើក Google Meet និងពិនិត្យវត្តមាន», «• សិស្សចូល Google Meet និងកត់ត្រាវត្តមាន», «• សិស្សឆ្លើយតបតាម Chat Storm និងលើកចម្ងល់ Muddiest Point»)។ **ហាមសរសេររាយរ៉ាប់វែងអន្លាយ** (ដូចជា ទូរស័ព្ទដៃ កុំព្យូទ័រ អ៊ីនធឺណិត កាសស្តាប់ Headset ឬពន្យល់របៀបចុចប៊ូតុងលម្អិត) — លើកលែងតែសំណួរពិភាក្សាក្រុមក្នុង «...» (ជួរគ្រូ) និងចម្លើយរំពឹងទុកសង្ខេប (ជួរសិស្ស)!"""
+៥. សកម្មភាពគ្រូ-សិស្សសង្ខេបខ្លីៗ & តម្រឹមជួរដេកស្មើគ្នា ១-ទល់-១ (Concise Bullets & Row-by-Row Alignment): រាល់ចំណុចក្នុងប្រអប់ [សកម្មភាពគ្រូ] និង [សកម្មភាពសិស្ស] ត្រូវសរសេរជា **ចំណុចគោលខ្លីៗ ១ បន្ទាត់ច្បាស់ៗ ស្រឡះល្អ** (ឧ. «• គ្រូបើក Google Meet និងពិនិត្យវត្តមាន», «• សិស្សចូល Google Meet និងកត់ត្រាវត្តមាន»)។ **ហាមសរសេររាយរ៉ាប់វែងអន្លាយ** (ទូរស័ព្ទ កុំព្យូទ័រ អ៊ីនធឺណិត កាសស្តាប់ Headset ឬរបៀបចុចប៊ូតុង)។ សម្រាប់សំណួរពិភាក្សា សូមបំបែកម្តង ១ បន្ទាត់ដូចគ្នាទាំង ៣ ជួរឈរ (ជួរគ្រូ៖ «១. ...?», «២. ...?» រួចដាក់សកម្មភាពបិទ/សំណួរជំនួយខាងក្រោម; ជួរខ្លឹមសារ៖ «• ចម្លើយទី១៖ ...», «• ចម្លើយទី២៖ ...»; ជួរសិស្ស៖ «- សំណួរទី១៖ ...», «- សំណួរទី២៖ ...» រួចដាក់សកម្មភាពបិទខាងក្រោម) ដើម្បីឱ្យរត់ជួរដេកស្មើគ្នា ១០០%!"""
 
 
 def get_method_pedagogical_prompt(method, is_flipped, is_bd, lesson_title="", techniques=None):
@@ -2319,7 +2319,7 @@ def add_no_cache_headers(response):
 
 
 
-APP_VERSION = "2.7.11"
+APP_VERSION = "2.7.12"
 APP_RELEASE_DATE = "2026-11-18"
 
 
@@ -3399,6 +3399,124 @@ def tts_khmer_route():
         return jsonify({"error": str(e)}), 500
 
 
+def _kh_digit_val(ch):
+    km = {"១": 1, "២": 2, "៣": 3, "៤": 4, "៥": 5, "៦": 6, "៧": 7, "៨": 8, "៩": 9}
+    if ch in km:
+        return km[ch]
+    try:
+        return int(ch)
+    except Exception:
+        return 0
+
+
+def _parse_aligned_qa_segments(raw_text, kind):
+    txt = str(raw_text or "").strip()
+    if not txt:
+        return {"pre": "", "items": {}, "post": ""}
+
+    normalized = txt.replace("\r\n", "\n")
+    if kind == "teacher":
+        normalized = re.sub(r"([^\n])\s+(«\s*(?:សំណួរទី\s*)?[១-៩1-9]\s*[\.\)៖:])", r"\1\n\2", normalized)
+        normalized = re.sub(r"([^\n«])\s+([២-៩2-9]\s*[\.\)]\s+[^\d\n])", r"\1\n\2", normalized)
+    elif kind == "content":
+        normalized = re.sub(r"([^\n])\s+((?:[•\-]\s*)?(?:ចម្លើយទី|Answer)\s*[១-៩1-9]\s*[៖:])", r"\1\n\2", normalized, flags=re.IGNORECASE)
+    elif kind == "student":
+        normalized = re.sub(r"([^\n])\s+((?:[•\-]\s*)?(?:សំណួរទី|ចម្លើយទី|Question|Q)\s*[១-៩1-9]\s*[៖:])", r"\1\n\2", normalized, flags=re.IGNORECASE)
+
+    lines = normalized.split("\n")
+    pre_lines, post_lines = [], []
+    items = {}
+    mode = "pre"
+    cur_idx = 0
+    closing_content_re = re.compile(r"^[•\-▪▫▸►✔✅]\s*(?:ក្បួនគន្លឹះ|ការសំយោគ|ចំណុចសម្គាល់|សង្ខេបរួម|ការឆ្លុះបញ្ចាំង|ខ្លឹមសារសកម្មភាព|លទ្ធផល|កិច្ចការ|សម្គាល់)", re.IGNORECASE)
+
+    for raw_line in lines:
+        trimmed = raw_line.strip()
+        if not trimmed:
+            if mode == "pre" and pre_lines:
+                pre_lines.append("")
+            elif mode == "post" and post_lines:
+                post_lines.append("")
+            continue
+
+        matched_num = 0
+        if mode != "post":
+            if kind == "teacher":
+                m = re.match(r"^(?:[•\-]\s*)?(?:«\s*)?(?:សំណួរទី\s*)?([១-៩1-9])\s*[\.\)៖:](?:\s|$)", trimmed)
+                if m:
+                    matched_num = _kh_digit_val(m.group(1))
+            elif kind == "content":
+                m = re.match(r"^(?:[•\-]\s*)?(?:ចម្លើយទី|Answer)\s*([១-៩1-9])\s*[៖:]", trimmed, flags=re.IGNORECASE) or re.match(r"^(?:[•\-]\s*)?([១-៩1-9])\s*[\.\)]\s+", trimmed)
+                if m:
+                    matched_num = _kh_digit_val(m.group(1))
+            elif kind == "student":
+                m = re.match(r"^(?:[•\-]\s*)?(?:សំណួរទី|ចម្លើយទី|Question|Q)\s*([១-៩1-9])\s*[៖:]", trimmed, flags=re.IGNORECASE) or re.match(r"^(?:[•\-]\s*)?([១-៩1-9])\s*[\.\)]\s+", trimmed)
+                if m:
+                    matched_num = _kh_digit_val(m.group(1))
+
+        if matched_num > 0 and ((mode == "pre" and matched_num == 1) or (mode == "item" and cur_idx < matched_num <= cur_idx + 2)):
+            mode = "item"
+            cur_idx = matched_num
+            items.setdefault(cur_idx, []).append(trimmed)
+            continue
+
+        if mode == "item" and cur_idx >= 2:
+            is_bullet = bool(re.match(r"^[•▪▫▸►✔✅]", trimmed))
+            if kind == "teacher" and is_bullet:
+                mode = "post"
+                post_lines.append(trimmed)
+                continue
+            if kind == "student" and (is_bullet or re.match(r"^[\-]\s*(?:តំណាងក្រុម|សិស្ស|ចូលរួម|Brain Break|Gallery Walk|Breakout)", trimmed, flags=re.IGNORECASE)):
+                mode = "post"
+                post_lines.append(trimmed)
+                continue
+            if kind == "content" and closing_content_re.match(trimmed):
+                mode = "post"
+                post_lines.append(trimmed)
+                continue
+
+        if mode == "pre":
+            pre_lines.append(trimmed)
+        elif mode == "item":
+            items[cur_idx].append(trimmed)
+        else:
+            post_lines.append(trimmed)
+
+    return {
+        "pre": "\n".join(pre_lines).strip(),
+        "items": {k: "\n".join(v).strip() for k, v in items.items()},
+        "post": "\n".join(post_lines).strip(),
+    }
+
+
+def split_step_into_aligned_rows(step):
+    raw_t = step.get("teacherActivity", "")
+    raw_c = step.get("contentSummary", "")
+    raw_s = step.get("studentActivity", "")
+    t = _parse_aligned_qa_segments(raw_t, "teacher")
+    c = _parse_aligned_qa_segments(raw_c, "content")
+    s = _parse_aligned_qa_segments(raw_s, "student")
+    t_keys = sorted(t["items"].keys())
+    c_keys = sorted(c["items"].keys())
+    s_keys = sorted(s["items"].keys())
+    if len(t_keys) < 2 or (len(c_keys) < 2 and len(s_keys) < 2):
+        return [{"teacher": raw_t, "content": raw_c, "student": raw_s}]
+
+    all_keys = sorted(set(t_keys) | set(c_keys) | set(s_keys))
+    rows = []
+    if t["pre"] or c["pre"] or s["pre"]:
+        rows.append({"teacher": t["pre"], "content": c["pre"], "student": s["pre"]})
+    for k in all_keys:
+        rows.append({
+            "teacher": t["items"].get(k, ""),
+            "content": c["items"].get(k, ""),
+            "student": s["items"].get(k, ""),
+        })
+    if t["post"] or c["post"] or s["post"]:
+        rows.append({"teacher": t["post"], "content": c["post"], "student": s["post"]})
+    return rows
+
+
 @app.route("/api/export/docx", methods=["POST"])
 def export_docx():
     data = request.json or {}
@@ -3646,8 +3764,8 @@ def export_docx():
         p_proc_h.add_run(f"៤. ដំណើរការបង្រៀន ({data.get('duration', '១៨០ នាទី')})").bold = True
         p_proc_h.runs[0].font.size = Pt(12)
 
-        # 3-column table
-        step_table = doc.add_table(rows=1 + (len(steps) * 2), cols=3)
+        # 3-column table (with automatic 1-to-1 Q&A horizontal row alignment)
+        step_table = doc.add_table(rows=1, cols=3)
         step_table.alignment = WD_TABLE_ALIGNMENT.CENTER
         step_table.style = 'Table Grid'
         headers = ["សកម្មភាពគ្រូ", "ខ្លឹមសារ", "សកម្មភាពសិស្ស"]
@@ -3657,24 +3775,20 @@ def export_docx():
             cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
             cell.paragraphs[0].runs[0].bold = True
 
-        current_row = 1
         for step in steps:
-            # Merged Header Row across 3 cols
-            header_cell = step_table.cell(current_row, 0)
-            c_merge = header_cell.merge(step_table.cell(current_row, 2))
+            hdr_cells = step_table.add_row().cells
+            c_merge = hdr_cells[0].merge(hdr_cells[2])
             c_merge.text = f"{step.get('stepTitle', '')} ({step.get('duration', '')})"
-            c_merge.paragraphs[0].runs[0].bold = True
+            if c_merge.paragraphs[0].runs:
+                c_merge.paragraphs[0].runs[0].bold = True
 
-            # Content Row (3 cells)
-            content_row = current_row + 1
-            step_table.cell(content_row, 0).text = step.get("teacherActivity", "")
-            c_cnt = step_table.cell(content_row, 1)
-            c_cnt.text = step.get("contentSummary", "")
-            if c_cnt.paragraphs[0].runs:
-                c_cnt.paragraphs[0].runs[0].bold = True
-            step_table.cell(content_row, 2).text = step.get("studentActivity", "")
-
-            current_row += 2
+            for sub_row in split_step_into_aligned_rows(step):
+                row_cells = step_table.add_row().cells
+                row_cells[0].text = sub_row["teacher"]
+                row_cells[1].text = sub_row["content"]
+                if row_cells[1].paragraphs[0].runs:
+                    row_cells[1].paragraphs[0].runs[0].bold = True
+                row_cells[2].text = sub_row["student"]
 
         doc.add_paragraph()
 
@@ -3854,7 +3968,7 @@ def export_docx():
         p_steps_h.add_run("IV. ដំណើរការបង្រៀន និងរៀនក្នុងថ្នាក់ (Teaching Process)").bold = True
         p_steps_h.runs[0].font.size = Pt(12)
 
-        step_table = doc.add_table(rows=1 + len(steps), cols=4)
+        step_table = doc.add_table(rows=1, cols=4)
         step_table.alignment = WD_TABLE_ALIGNMENT.CENTER
         step_table.style = 'Table Grid'
         headers = ["ជំហាន/ពេល", "សកម្មភាពគ្រូ", "ខ្លឹមសារមេរៀន", "សកម្មភាពសិស្ស"]
@@ -3864,22 +3978,24 @@ def export_docx():
             cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
             cell.paragraphs[0].runs[0].bold = True
 
-        for row_idx, step in enumerate(steps, start=1):
-            c0 = step_table.cell(row_idx, 0)
-            c0.text = f"{step.get('stepTitle', '')}\n({step.get('duration', '')})"
-            c0.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
-            c0.paragraphs[0].runs[0].bold = True
-
-            c1 = step_table.cell(row_idx, 1)
-            c1.text = step.get("teacherActivity", "")
-
-            c2 = step_table.cell(row_idx, 2)
-            c2.text = step.get("contentSummary", "")
-            if c2.paragraphs[0].runs:
-                c2.paragraphs[0].runs[0].bold = True
-
-            c3 = step_table.cell(row_idx, 3)
-            c3.text = step.get("studentActivity", "")
+        for step in steps:
+            sub_rows = split_step_into_aligned_rows(step)
+            start_row_idx = len(step_table.rows)
+            for s_idx, sub_row in enumerate(sub_rows):
+                row_cells = step_table.add_row().cells
+                if s_idx == 0:
+                    row_cells[0].text = f"{step.get('stepTitle', '')}\n({step.get('duration', '')})"
+                    row_cells[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+                    if row_cells[0].paragraphs[0].runs:
+                        row_cells[0].paragraphs[0].runs[0].bold = True
+                row_cells[1].text = sub_row["teacher"]
+                row_cells[2].text = sub_row["content"]
+                if row_cells[2].paragraphs[0].runs:
+                    row_cells[2].paragraphs[0].runs[0].bold = True
+                row_cells[3].text = sub_row["student"]
+            end_row_idx = len(step_table.rows) - 1
+            if end_row_idx > start_row_idx:
+                step_table.cell(start_row_idx, 0).merge(step_table.cell(end_row_idx, 0))
 
         doc.add_paragraph()
 
