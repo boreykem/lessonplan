@@ -398,7 +398,7 @@ def build_techniques_alignment_prompt(techniques, is_flipped=False):
             step5_techs.append(t)
         elif any(k in tl for k in ("muddiest", "fist to five", "interactive quiz", "spaced retrieval", "retrieval", "brainstorming")):
             step2_techs.append(t)
-        elif any(k in tl for k in ("concept attainment", "socratic")) or (not is_flipped and "concept cartoons" in tl):
+        elif (not is_flipped) and (any(k in tl for k in ("concept attainment", "socratic")) or "concept cartoons" in tl):
             step3_techs.append(t)
         else:
             step4_techs.append(t)
@@ -473,19 +473,27 @@ def build_subject_pedagogical_framing(subject, techniques=None, duration="", is_
 {pacing_rule}"""
 
 
-def build_hots_discussion_rule(is_en=False, is_bd=False):
+def build_hots_discussion_rule(is_en=False, is_bd=False, is_flipped=False):
     """Build shared HOTS >= 70% group discussion questioning rubric instructions."""
-    target_section = (
-        ("Stage 1 Essential Questions & Stage 3 Explore/Reflect Group Discussions" if is_en else "សំណួរគន្លឹះដំណាក់កាលទី ១ និងការពិភាក្សាក្រុមដំណាក់កាលទី ៣")
-        if is_bd
-        else ("Group Discussion Activities (Steps 3 & 4)" if is_en else "សកម្មភាពពិភាក្សាជាក្រុម (ជំហានទី ៣ និងទី ៤)")
-    )
+    placement_note = ""
+    if is_bd:
+        target_section = "Stage 1 Essential Questions & Stage 3 Explore/Reflect Group Discussions" if is_en else "សំណួរគន្លឹះដំណាក់កាលទី ១ និងការពិភាក្សាក្រុមដំណាក់កាលទី ៣"
+    elif is_flipped:
+        target_section = "Group Discussion Activities strictly in Step 4 (75% Core Active Learning)" if is_en else "សកម្មភាពពិភាក្សាជាក្រុមស្នូលក្នុង **ជំហានទី ៤ (៧៥% Core Active Learning)**"
+        placement_note = (
+            "\nCRITICAL STEP PLACEMENT (FLIPPED CLASSROOM): Keep Step 3 (10%) STRICTLY BRIEF (5-10 min mini-synthesis + mission handover ONLY). NEVER put the 3–4 HOTS group discussion questions, Think-Pair-Share, or full Q&A into Step 3 — place ALL of them inside **Step 4 (75%)** where 75-80% of class time takes place!"
+            if is_en
+            else "\n⚠️ ការបែងចែកជំហានដាច់ខាត (FLIPPED CLASSROOM): ជំហានទី ៣ (១០%) ត្រូវរក្សាឱ្យខ្លីបំផុត (សង្ខេបទ្រឹស្តីស្នូល ៥-១០ នាទី + ប្រគល់បេសកកម្មក្រុមប៉ុណ្ណោះ) — **ហាមដាច់ខាតដាក់សំណួរពិភាក្សាក្រុម ៣–៤ សំណួរ ចូលក្នុងជំហានទី ៣**! រាល់សំណួរពិភាក្សាក្រុម HOTS, Think-Pair-Share, ចម្លើយគំរូ និងសំណួរជំនួយគ្រូទាំងអស់ ត្រូវដាក់នៅក្នុង **ជំហានទី ៤ (៧៥%)** ទាំងស្រុង!"
+        )
+    else:
+        target_section = "Group Discussion Activities in Step 3 (60% Core New Lesson) & Step 4 (15%)" if is_en else "សកម្មភាពពិភាក្សាជាក្រុមក្នុង **ជំហានទី ៣ (៦០% មេរៀនថ្មី)** និង **ជំហានទី ៤ (១៥%)**"
+
     if is_en:
         return f"""
 ═══════════════════════════════════════════════════
 🧠 GROUP DISCUSSION QUESTIONING STANDARD (>= 70% HOTS & REVISED BLOOM'S RUBRIC):
 ═══════════════════════════════════════════════════
-Apply ALL 4 criteria cleanly in {target_section}:
+Apply ALL 4 criteria cleanly in {target_section}:{placement_note}
 1. >= 70% HOTS Balance: Focus group discussions on 3–4 rich questions where AT LEAST 70% (e.g., 3/4 or 2–3/3) demand Higher-Order Thinking (Analyze, Evaluate, Create/Synthesize), with at most 1 foundational/application (LOTS) question as initial scaffolding. (If uploaded slides specify questions, include them all and elevate authored prompts to >= 70% HOTS.)
 2. Bloom's Action Verb Accuracy: Use true cognitive-demand verbs (Analyze: analyze, compare, contrast, identify root causes; Evaluate: evaluate, justify, critique with evidence; Create: design, propose new solutions, formulate) — NEVER mask rote recall under HOTS verbs.
 3. Constructive Alignment & Teacher Scaffolding: Every discussion question MUST align 100% with the Lesson Objectives and core content. Include brief 1–2 min individual thinking before group sharing (Think-Pair-Share), 1 short probing question cue for stuck groups in teacherActivity, and concise expected key points/answers in contentSummary & studentActivity.
@@ -496,7 +504,7 @@ Apply ALL 4 criteria cleanly in {target_section}:
 ═══════════════════════════════════════════════════
 🧠 ស្តង់ដារសំណួរពិភាក្សាជាក្រុម (HOTS >= 70% & រូប៊ិកគុណភាព ៤ ចំណុច):
 ═══════════════════════════════════════════════════
-គ្រប់{target_section} ត្រូវអនុវត្តឱ្យបានម៉ឺងម៉ាត់តាមគោលការណ៍ទាំង ៤ ខាងក្រោម៖
+គ្រប់{target_section} ត្រូវអនុវត្តឱ្យបានម៉ឺងម៉ាត់តាមគោលការណ៍ទាំង ៤ ខាងក្រោម៖{placement_note}
 ១. សមាមាត្រសំណួរ HOTS >= ៧០% (HOTS Balance): កំណត់សំណួរពិភាក្សាក្រុមត្រឹម ៣–៤ សំណួរស៊ីជម្រៅ (សមាមាត្រពេល ១០–១៥ នាទី) ដែលក្នុងនោះ **យ៉ាងតិច ៧០%** (ឧ. ៣ ក្នុង ៤ សំណួរ ឬ ២-៣ ក្នុង ៣ សំណួរ) ត្រូវជាកម្រិត **HOTS (វិភាគ វាយតម្លៃ បង្កើត/សំយោគ)** និងអនុញ្ញាតត្រឹម ១ សំណួរកម្រិត LOTS/អនុវត្ត ដើម្បីជាជណ្តើរចាប់ផ្តើម។ (បើឯកសារបញ្ចូលមានសំណួរស្រាប់ ត្រូវស្រង់យកទាំងអស់ និងកែសម្រួល/បន្ថែមសំណួរដែលបង្កើតថ្មីឱ្យគ្រប់ >= ៧០% HOTS)។
 ២. ភាពសុក្រឹតនៃកិរិយាសព្ទប្ល៊ូម (Revised Bloom's Verb Accuracy): ប្រើកិរិយាសព្ទសកម្មត្រឹមត្រូវដែលទាមទារការគិតស៊ីជម្រៅពិត (មិនមែនគ្រាន់តែចម្លងពីសៀវភៅ)៖
    • វិភាគ: វិភាគ, ប្រៀបធៀប, បែងចែកភាពខុសគ្នា, ស្វែងរកមូលហេតុ, បង្ហាញទំនាក់ទំនង
@@ -521,9 +529,9 @@ def get_method_pedagogical_prompt(method, is_flipped, is_bd, lesson_title="", te
    - ដោយសារទ្រឹស្តីគោលសិស្សបានមើលវីដេអូរៀនមុនម៉ោងរួចហើយ ដំណើរការក្នុងថ្នាក់ត្រូវផ្តោត ១០០% លើការដោះស្រាយបញ្ហាជាក់ស្តែង (Real-World Problem Scenario)៖
      • ជំហានទី ១ (៣%): រដ្ឋបាលថ្នាក់ និងរៀបចំបរិយាកាសសិក្សា។
      • ជំហានទី ២ (៧%): ពិនិត្យការយល់ដឹងពីផ្ទះ ស្រាយចម្ងល់ Muddiest Points និងភ្ជាប់ទ្រឹស្តីទៅនឹងបញ្ហាប្រឈមក្នុងសង្គម/វិជ្ជាជីវៈ។
-     • ជំហានទី ៣ (១០%): គ្រូចោទសំណួរតម្រង់ទិស ៤ សំណួរ និងប្រគល់ «សន្លឹកបេសកកម្មដោះស្រាយបញ្ហា (Problem Challenge Scenario)» ជាក់ស្តែងមួយដែលមានឧបសគ្គស្មុគស្មាញ{title_str}។
+     • ជំហានទី ៣ (១០%): គ្រូសង្ខេបទ្រឹស្តីស្នូលរហ័ស ៥-១០ នាទី បំភ្លឺចម្ងល់ និងប្រគល់ «សន្លឹកបេសកកម្មដោះស្រាយបញ្ហា (Problem Challenge Scenario)» ជាក់ស្តែង{title_str} (ហាមដាក់សំណួរពិភាក្សាក្រុមវែងក្នុងជំហាននេះ)។
      • ជំហានទី ៤ (៧៥% - CORE ACTIVE LEARNING): ត្រូវរៀបចំជា ៤ ដំណាក់កាល PBL យ៉ាងច្បាស់លាស់៖
-       + ដំណាក់កាល ១ (វិភាគបញ្ហា & ស្វែងរកឫសគល់): ក្រុមនីមួយៗវិភាគសេណារីយ៉ូបញ្ហា កំណត់ឫសគល់ និងទិន្នន័យចាំបាច់ [ការគិតស៊ីជម្រៅ]
+       + ដំណាក់កាល ១ (ការពិភាក្សាក្រុម HOTS & វិភាគបញ្ហា): គ្រូចោទសំណួរពិភាក្សាក្រុម ៣–៤ សំណួរ HOTS, សិស្សប្រើ Think-Pair-Share វិភាគសេណារីយ៉ូបញ្ហា កំណត់ឫសគល់ និងទិន្នន័យចាំបាច់ [ការគិតស៊ីជម្រៅ]
        + ដំណាក់កាល ២ (បង្កើតសម្មតិកម្ម & ដំណោះស្រាយច្នៃប្រឌិត): សហការរៀបចំយុទ្ធសាស្ត្រដោះស្រាយ និងសរសេរផែនការសកម្មភាពលើផ្ទាំង Flipchart A0 [ការសហការ & ភាពច្នៃប្រឌិត]
        + ដំណាក់កាល ៣ (ការពារដំណោះស្រាយ & ដេញដោល): តំណាងក្រុមឡើងការពារដំណោះស្រាយ ឆ្លើយតបសំណួរជំទាស់ពីក្រុមដទៃ [ការប្រាស្រ័យទាក់ទង]
        + ដំណាក់កាល ៤ (វាយតម្លៃ & សំយោគក្បួន): វាយតម្លៃដំណោះស្រាយតាម Rubric ៤ កម្រិត និងគ្រូជួយសំយោគក្បួនដោះស្រាយរួមថ្នាក់
@@ -587,9 +595,9 @@ def get_method_pedagogical_prompt(method, is_flipped, is_bd, lesson_title="", te
    - រៀបចំដំណើរការក្នុងថ្នាក់ដោយប្រើបច្ចេកទេស Jigsaw និងផែនទីគំនិតឱ្យមានអន្តរកម្មកម្រិតខ្ពស់បំផុត៖
      • ជំហានទី ១ (៣%): រដ្ឋបាលថ្នាក់ និងរៀបចំតុក្រុម។
      • ជំហានទី ២ (៧%): ពិនិត្យលទ្ធផល Pre-Test ស្រាយចម្ងល់ Muddiest Points និងផ្ទៀងផ្ទាត់ចំណេះដឹងជាមូលដ្ឋាន។
-     • ជំហានទី ៣ (១០%): គ្រូចោទសំណួរគន្លឹះ ៤ សំណួរ បែងចែកសិស្សជា «ក្រុមដើម (Home Groups)» រួចបញ្ជូនតំណាងទៅកាន់ «ក្រុមអ្នកជំនាញ (Expert Groups)» តាមប្រធានបទរងនៃមេរៀន{title_str}។
+     • ជំហានទី ៣ (១០%): គ្រូសង្ខេបខ្លឹមសារស្នូលរហ័ស បែងចែកសិស្សជា «ក្រុមដើម (Home Groups)» និងប្រគល់ប្រធានបទរងទៅកាន់ «ក្រុមអ្នកជំនាញ (Expert Groups)»{title_str}។
      • ជំហានទី ៤ (៧៥% - CORE ACTIVE LEARNING): ត្រូវរៀបចំជា ៤ ដំណាក់កាលសហការស៊ីជម្រៅ៖
-       + ដំណាក់កាល ១ (ក្រុមអ្នកជំនាញស្រាវជ្រាវស៊ីជម្រៅ): Expert Groups ប្រជុំវិភាគឯកសារ ស្វែងយល់ផ្នែកជំនាញរបស់ខ្លួន និងរៀបចំយុទ្ធសាស្ត្របង្រៀនបន្ត [ការគិតស៊ីជម្រៅ]
+       + ដំណាក់កាល ១ (ក្រុមអ្នកជំនាញពិភាក្សាសំណួរ HOTS & ស្រាវជ្រាវស៊ីជម្រៅ): គ្រូដាក់សំណួរពិភាក្សាក្រុម ៣–៤ សំណួរ HOTS ឱ្យ Expert Groups ប្រជុំវិភាគឯកសារ ស្វែងយល់ផ្នែកជំនាញ និងរៀបចំយុទ្ធសាស្ត្របង្រៀនបន្ត [ការគិតស៊ីជម្រៅ]
        + ដំណាក់កាល ២ (ត្រឡប់ទៅក្រុមដើមដើម្បីបង្រៀនគ្នា - Jigsaw Sharing): សមាជិកត្រឡប់ទៅ Home Groups វិញ បង្រៀនគ្នាទៅវិញទៅមកលើគ្រប់ផ្នែកនៃមេរៀន [ការប្រាស្រ័យទាក់ទង & សហការ]
        + ដំណាក់កាល ៣ (សំយោគគំនិតរួមលើ Concept Map / Flipchart): ក្រុមដើមរួមគ្នាចងក្រងជា «ផែនទីគំនិតរួម (Comprehensive Concept Map)» ឬសេណារីយ៉ូ Role-Play [ភាពច្នៃប្រឌិត]
        + ដំណាក់កាល ៤ (Gallery Walk & វាយតម្លៃគ្នាទៅវិញទៅមក): ដើរទស្សនាស្នាដៃក្រុមដទៃ ផ្តល់ Feedback និងវាយតម្លៃតាម Rubric
@@ -613,7 +621,7 @@ def get_method_pedagogical_prompt(method, is_flipped, is_bd, lesson_title="", te
    - ដោយសារដំណាក់កាល "I Do" (ការពន្យល់ទ្រឹស្តីមូលដ្ឋាន) សិស្សបានរៀនតាមវីដេអូមុនម៉ោងរួចហើយ ម៉ោងក្នុងថ្នាក់ត្រូវប្រែក្លាយទៅជា "Advanced We Do" និង "Intensive You Do (៧៥%)"៖
      • ជំហានទី ១ (៣%): រដ្ឋបាលថ្នាក់ និងរៀបចំសណ្ដាប់ធ្នាប់។
      • ជំហានទី ២ (៧%): ត្រួតពិនិត្យ Pre-Test ស្រាយចម្ងល់ Muddiest Points និងធ្វើ Mini-Modeling (I Do បំភ្លឺចំណុចពិបាកបំផុត ២-៣ នាទី)។
-     • ជំហានទី ៣ (១០%): ដំណាក់កាល Guided Practice (We Do) គ្រូនាំសិស្សអនុវត្តគំរូលំហាត់គន្លឹះរួមគ្នា ៤ សំណួរ ដើម្បីពង្រឹងក្បួនខ្នាត{title_str}។
+     • ជំហានទី ៣ (១០%): ដំណាក់កាល Guided Practice (We Do) គ្រូនាំសិស្សអនុវត្តគំរូលំហាត់គន្លឹះរួមគ្នា ១–២ លំហាត់ខ្លីៗ ដើម្បីពង្រឹងក្បួនខ្នាត{title_str} និងប្រគល់បេសកកម្មក្រុម។
      • ជំហានទី ៤ (៧៥% - CORE ACTIVE LEARNING): ដំណាក់កាល Intensive Independent & Collaborative Practice (You Do)៖
        + ដំណាក់កាល ១ (អនុវត្តជាគូ): សិស្សដោះស្រាយលំហាត់កម្រិតមធ្យមជាដៃគូ និងត្រួតពិនិត្យចម្លើយគ្នាទៅវិញទៅមក
        + ដំណាក់កាល ២ (អនុវត្តកម្រិតខ្ពស់ជាក្រុម): ដោះស្រាយលំហាត់ស្មុគស្មាញ ឬស្ថានភាពអនុវត្តជាក់ស្តែងលើ Flipchart A0 [ការដោះស្រាយបញ្ហា]
@@ -627,9 +635,9 @@ def get_method_pedagogical_prompt(method, is_flipped, is_bd, lesson_title="", te
    - អនុវត្តយ៉ាងម៉ឺងម៉ាត់នូវគោលការណ៍ TTT 30% / STT 70% និងជំនាញសតវត្សទី២១ (4Cs)៖
      • ជំហានទី ១ (៣%): រដ្ឋបាលថ្នាក់ និងរៀបចំសណ្ដាប់ធ្នាប់។
      • ជំហានទី ២ (៧%): សិស្សជាអ្នកលើកឡើង Muddiest Points ពីផ្ទះ គ្រូដើរតួជាអ្នកសម្របសម្រួល (Facilitator) បំផុសឱ្យសិស្សឆ្លើយបំភ្លឺគ្នាទៅវិញទៅមក។
-     • ជំហានទី ៣ (១០%): គ្រូចោទសួរ ៤ សំណួរដាស់ការត្រិះរិះ និងប្រគល់កិច្ចការស្វ័យសិក្សាជាក្រុម{title_str}។
+     • ជំហានទី ៣ (១០%): គ្រូសង្ខេបទ្រឹស្តីស្នូលរហ័ស បំភ្លឺចម្ងល់ និងប្រគល់បេសកកម្មពិភាក្សាស៊ីជម្រៅជាក្រុម{title_str} (ហាមដាក់សំណួរពិភាក្សាវែងក្នុងជំហាននេះ)។
      • ជំហានទី ៤ (៧៥% - CORE ACTIVE LEARNING): សិស្សគ្រប់គ្រងការរៀនដោយខ្លួនឯង (Learner Autonomy)៖
-       + ដំណាក់កាល ១ (រិះរកដោយស្វ័យភាព): ក្រុមសិស្សពិភាក្សា វិភាគទិន្នន័យ និងស្រង់ខ្លឹមសារដោយសេរីតាមទស្សនៈផ្ទាល់ខ្លួន [ការគិតស៊ីជម្រៅ]
+       + ដំណាក់កាល ១ (ពិភាក្សាសំណួរ HOTS & រិះរកដោយស្វ័យភាព): គ្រូដាក់សំណួរពិភាក្សាក្រុម ៣–៤ សំណួរ HOTS, ក្រុមសិស្សពិភាក្សា វិភាគទិន្នន័យ និងស្រង់ខ្លឹមសារដោយសេរីតាមទស្សនៈផ្ទាល់ខ្លួន [ការគិតស៊ីជម្រៅ]
        + ដំណាក់កាល ២ (សហការផលិតស្នាដៃ): ផលិតលទ្ធផលរួមលើ Flipchart A0 ដោយបែងចែកតួនាទីច្បាស់លាស់ [ការសហការ]
        + ដំណាក់កាល ៣ (បទបង្ហាញដឹកនាំដោយសិស្ស): សិស្សដឹកនាំការធ្វើបទបង្ហាញ និងសួរសំណួរដេញដោលគ្នា [ការប្រាស្រ័យទាក់ទង]
        + ដំណាក់កាល ៤ (ការឆ្លុះបញ្ចាំងរួម): ឆ្លុះបញ្ចាំងលើដំណើរការរៀន (Metacognition) និងវាយតម្លៃតាម Rubric
@@ -1945,9 +1953,9 @@ Pedagogical Principles & Step Guidelines for Flipped Learning:
 3. In-Class 5-Step Process (ដំណើរការបង្រៀន ៥ ជំហាន ស្តង់ដារ ៣% - ៧% - ១០% - ៧៥% - ៥% - សរុប {total_min} នាទី):
    - ជំហានទី ១ : រដ្ឋបាលថ្នាក់ & ការរៀបចំ (៣%): {step_times['step1']} — គ្មានសំណួរចោទសួរទេ! គ្រូស្វាគមន៍ ពិនិត្យវត្តមាន សណ្ដាប់ធ្នាប់ អនាម័យ និងរៀបចំបរិយាកាសសិក្សាសកម្ម។
    - ជំហានទី ២ : ត្រួតពិនិត្យការស្វ័យសិក្សាពីផ្ទះ & ដោះស្រាយចម្ងល់ Muddiest Points (Engage & Explore) (៧%): {step_times['step2']} — គ្រូផ្សារភ្ជាប់លទ្ធផល Pre-Test, ចោទសួរផ្ទាល់មាត់បំផុសស្មារតី ២ សំណួរខ្លីៗ, ហៅសិស្សលើកឡើង Muddiest Points, និងបង្ហាញការវាយតម្លៃ Pre-Test។
-   - ជំហានទី ៣ : តម្រង់ទិស និងប្រគល់បេសកកម្មសិក្សា Challenge Scenario (Explore) (១០%): {step_times['step3']} — គ្រូដាក់ ៤ សំណួរតម្រង់ទិសដើម្បីពិនិត្យការយល់ដឹង និងសង្ខេបចម្លើយមុនប្រគល់បេសកកម្ម។
-   - ជំហានទី ៤ : សកម្មភាពអនុវត្តសកម្មជាក្រុម និងដោះស្រាយបញ្ហាក្នុងថ្នាក់ (Explain & Elaborate) (៧៥% - CORE ACTIVE LEARNING): {step_times['step4']} —
-     • ត្រូវអនុវត្តវិធីសាស្ត្របង្រៀនចម្បង «{method}» ឱ្យស៊ីជម្រៅបំផុត ដោយបែងចែកជា ៤ ដំណាក់កាលសកម្មភាពច្បាស់លាស់ ដោយផ្អែកលើខ្លឹមសារមេរៀន។
+   - ជំហានទី ៣ : តម្រង់ទិស និងប្រគល់បេសកកម្មសិក្សា Challenge Scenario (Explore) (១០%): {step_times['step3']} — គ្រូសង្ខេបទ្រឹស្តីស្នូលរហ័ស បំភ្លឺចម្ងល់ និងប្រគល់បេសកកម្មក្រុម (ហាមដាក់សំណួរពិភាក្សាក្រុមវែងក្នុងជំហាននេះ)។
+   - ជំហានទី ៤ : សកម្មភាពអនុវត្តសកម្ម ពិភាក្សាក្រុម HOTS និងដោះស្រាយបញ្ហា (Explain & Elaborate) (៧៥% - CORE ACTIVE LEARNING): {step_times['step4']} —
+     • ដាក់សំណួរពិភាក្សាក្រុម HOTS ៣–៤ សំណួរ + Think-Pair-Share + ចម្លើយគំរូក្នុងជំហានទី ៤ នេះ និងអនុវត្តវិធីសាស្ត្របង្រៀនចម្បង «{method}» ឱ្យស៊ីជម្រៅជា ៤ ដំណាក់កាល។
      • ដាក់តេស្តបញ្ចប់ Post-Test។
    - ជំហានទី ៥ : បណ្តាំផ្ញើ និងកិច្ចការផ្ទះ (៥%): {step_times['step5']} — Exit Ticket 3-2-1 + បណ្តាំផ្ញើសីលធម៌/បរិស្ថាន + ដាក់ ១ សំណួរកិច្ចការស្រាវជ្រាវ (Research Task) សម្រាប់រៀបចំម៉ោងបន្ទាប់។
 
@@ -1965,7 +1973,7 @@ Pedagogical Principles & Step Guidelines for Flipped Learning:
    - [C - Condition / លក្ខខណ្ឌ]: មធ្យោបាយ ឬវិធីសាស្ត្ររៀន (ឧ. «តាមរយៈការពន្យល់របស់គ្រូ និងការសង្កេតស្លាយ/វីដេអូ», «តាមរយៈការអានឯកសារគោល», «តាមរយៈការអនុវត្តលំហាត់ជាក់ស្តែង និងការពិភាក្សាជាក្រុម», «តាមរយៈការឆ្លុះបញ្ចាំងលើ Exit Ticket»...)
    - [S - Standard / ស្ដង់ដារ ឬ កម្រិតកំណត់]: កម្រិតកំណត់នៃការសម្រេចបាន (ឧ. «បានត្រឹមត្រូវ និងក្បោះក្បាយ», «បានយ៉ាងហោចណាស់ ៨០% ត្រឹមត្រូវ», «បានច្បាស់លាស់ឥតខុសឆ្គង», «ប្រកបដោយភាពជឿជាក់ និងស្ទាត់ជំនាញ», «ប្រកបដោយស្មារតីទទួលខុសត្រូវខ្ពស់»)
    ⚠️ ហាមដាក់លើសពី ១ ចំណុចក្នុងផ្នែកនីមួយៗ! (STRICTLY 1 single comprehensive ACS bullet for knowledge, 1 for skills, and 1 for attitudes).
-{get_method_pedagogical_prompt(method, True, False, lesson_title, techniques)}{build_techniques_alignment_prompt(techniques, True)}{build_subject_pedagogical_framing(subject, techniques, duration, True)}{build_hots_discussion_rule(is_en, False)}
+{get_method_pedagogical_prompt(method, True, False, lesson_title, techniques)}{build_techniques_alignment_prompt(techniques, True)}{build_subject_pedagogical_framing(subject, techniques, duration, True)}{build_hots_discussion_rule(is_en, False, True)}
 
 Return ONLY valid JSON matching this schema:
 {{
@@ -2022,17 +2030,17 @@ Return ONLY valid JSON matching this schema:
       "stepNumber": 3,
       "stepTitle": "ជំហានទី៣៖ ខ្លឹមសារមេរៀនថ្មី",
       "duration": "{step_times['step3']}",
-      "teacherActivity": "ពន្យល់សង្ខេបតែលើគំនិតស្នូល និងក្របខណ្ឌទ្រឹស្តីសំខាន់ៗនៃមេរៀន",
-      "contentSummary": "ខ្លឹមសារស្នូល និងទ្រឹស្តីគន្លឹះនៃមេរៀន",
-      "studentActivity": "យកចិត្តទុកដាក់ស្តាប់ កត់ត្រាគំនិតសំខាន់ៗ និងសួរសំណួរ"
+      "teacherActivity": "• គ្រូសង្ខេបទ្រឹស្តីស្នូលរហ័ស ៥-១០ នាទី\\n• គ្រូបំភ្លឺចម្ងល់ និងប្រគល់បេសកកម្មក្រុម",
+      "contentSummary": "ខ្លឹមសារស្នូល និងទ្រឹស្តីគន្លឹះសង្ខេបនៃមេរៀន",
+      "studentActivity": "• សិស្សកត់ត្រាគំនិតស្នូល និងទទួលបេសកកម្មក្រុម"
     }},
     {{
       "stepNumber": 4,
       "stepTitle": "ជំហានទី៤៖ ពង្រឹងចំណេះដឹង",
       "duration": "{step_times['step4']}",
-      "teacherActivity": "[ពិពណ៌នាសកម្មភាពគ្រូដោយប្រើវិធីសាស្ត្រមួយក្នុងចំណោម៖ Jigsaw, Concept Mapping, Role-Play, ឬ Metacognition]...",
-      "contentSummary": "[សង្ខេបខ្លឹមសារសកម្មភាព និងទ្រឹស្តីគន្លឹះ]...",
-      "studentActivity": "[សកម្មភាពសិស្សឆ្លើយតបទៅនឹងវិធីសាស្ត្រដែលបានជ្រើសរើស]..."
+      "teacherActivity": "[សកម្មភាពគ្រូខ្លីៗ ៣០% TTT រួមទាំង Think-Pair-Share សំណួរពិភាក្សាក្រុម HOTS ៣–៤ សំណួរក្នុង «...» និងសំណួរជំនួយ]...",
+      "contentSummary": "[ចម្លើយគំរូ និងគន្លឹះតម្រង់ទិសគ្រូគ្រប់សំណួរតាមលេខរៀង + ខ្លឹមសារសកម្មភាពក្រុម]...",
+      "studentActivity": "[សកម្មភាពសិស្សខ្លីៗ ៧០% STT រួមទាំងចម្លើយរំពឹងទុកសង្ខេប + ការផលិតស្នាដៃ/ការពារបទបង្ហាញ]... [ជំនាញ 4Cs]"
     }},
     {{
       "stepNumber": 5,
@@ -2311,7 +2319,7 @@ def add_no_cache_headers(response):
 
 
 
-APP_VERSION = "2.7.10"
+APP_VERSION = "2.7.11"
 APP_RELEASE_DATE = "2026-11-18"
 
 

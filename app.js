@@ -4507,7 +4507,7 @@ Audit ONLY the LESSON PLAN content below (DO NOT penalize for missing external P
   • Rigorously refined, cohesive, evidence-verified plan with zero major gaps: 93–98/100 (and return "improvements": [] ONLY when genuinely >= 93 with no real gaps left!)
 - Check REAL semantic alignment across 6 pillars:
   1. Objectives & Constructive Alignment (20 pts): Are Knowledge, Skills, AND Attitudes SMART/measurable and actually achieved by activities & Step 5?
-  2. Content & Q&A Accuracy + HOTS 4-Criteria Rubric (20 pts): Are concepts, formulas/examples, and answers scientifically accurate AND do group discussions meet: (a) >= 70% HOTS balance in group discussions (Analyze/Evaluate/Create; >= 40% HOTS overall), (b) genuine Bloom's action verb accuracy (not disguised rote recall), (c) 100% alignment with objectives + expected answer cues, and (d) clear open-ended phrasing demanding reasoning/evidence (NO closed Yes/No questions)? Note: If lacking HOTS >= 70% in discussion, flag it in "improvements" with a concrete "fixInstruction" targeting the exact discussion step — and remind NOT to insert visible [វិភាគ]/[វាយតម្លៃ]/[បង្កើត] bracket tags in the printed table!
+  2. Content & Q&A Accuracy + HOTS 4-Criteria Rubric (20 pts): Are concepts, formulas/examples, and answers scientifically accurate AND do group discussions meet: (a) >= 70% HOTS balance in group discussions (Analyze/Evaluate/Create; >= 40% HOTS overall), (b) genuine Bloom's action verb accuracy (not disguised rote recall), (c) 100% alignment with objectives + expected answer cues, and (d) clear open-ended phrasing demanding reasoning/evidence (NO closed Yes/No questions)? Step Placement Check: For Flipped Classroom, deep HOTS group discussion (3-4 questions) belongs in Step 4 (75%) while Step 3 (10%) stays brief (mini-synthesis & mission handover); for MoEYS 5-Step, group discussion belongs in Step 3 (60%) / Step 4. If lacking HOTS >= 70% or misplaced into Flipped Step 3, flag it in "improvements" with a concrete "fixInstruction" — and remind NOT to insert visible [វិភាគ]/[វាយតម្លៃ]/[បង្កើត] bracket tags in the printed table!
   3. Techniques & Engagement (20 pts): Are the Teaching Method and selected Active Techniques truly orchestrated with concrete 70% STT actions (including brief Think-Pair-Share solo thinking and probing cues, not just name-dropped)?
   4. Materials & Visual Usage (15 pts): Are the Teacher & Student materials listed in Section II ACTUALLY used inside Steps 1–5?
   5. Pacing & Scaffolding Flow (15 pts): Is workload realistic for each step's minutes (including timed sub-phases for long steps) with logical progression?
@@ -4737,7 +4737,7 @@ ${JSON.stringify(currentStepsJson, null, 2)}
 4. Explicitly weave ALL listed Teacher & Student Materials (e.g., stickers, Flipcharts, Rubrics, handouts) into the actual Teacher & Student activities!
 5. Do NOT overload short steps (e.g., 5 min step should have focused, realistic actions).
 6. Output Language: ${isEn ? 'Professional Academic English' : 'Standard Formal Khmer (ភាសាខ្មែរផ្លូវការគរុកោសល្យ ១០០% — ហាមប្រើអក្សរថៃ/វៀតណាម/ចិន)'}.
-${getHotsGroupDiscussionPromptRule(isEn, plan.templateType === 'backward_design')}
+${getHotsGroupDiscussionPromptRule(isEn, plan.templateType === 'backward_design', (plan.presetId === 'flipped_learning_5step' || plan.templateType === 'flipped_learning'))}
 7. Return ONLY valid JSON with EXACTLY these 2 keys:
 {
   "objectives": {
@@ -7825,7 +7825,7 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
       step5Techs.push(t);
     } else if (builtin && builtin.category === 'warmup' || tl.includes('muddiest') || tl.includes('fist to five') || tl.includes('interactive quiz') || tl.includes('spaced retrieval') || tl.includes('retrieval') || tl.includes('brainstorming') || tl.includes('chat storm') || tl.includes('digital poll')) {
       step2Techs.push(t);
-    } else if (tl.includes('concept attainment') || tl.includes('socratic') || (!isFlipped && tl.includes('concept cartoons'))) {
+    } else if (!isFlipped && (tl.includes('concept attainment') || tl.includes('socratic') || tl.includes('concept cartoons'))) {
       step3Techs.push(t);
     } else {
       // Core collaborative & active learning techniques (chained sequentially in Step 4 for Flipped, or Step 3/4 for MoEYS)
@@ -7889,9 +7889,9 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
    - ដោយសារទ្រឹស្តីគោលសិស្សបានមើលវីដេអូរៀនមុនម៉ោងរួចហើយ ដំណើរការក្នុងថ្នាក់ត្រូវផ្តោត ១០០% លើការដោះស្រាយបញ្ហាជាក់ស្តែង (Real-World Problem Scenario)៖
      • ជំហានទី ១ (៣%): រដ្ឋបាលថ្នាក់ និងរៀបចំបរិយាកាសសិក្សា។
      • ជំហានទី ២ (៧%): ពិនិត្យការយល់ដឹងពីផ្ទះ ស្រាយចម្ងល់ Muddiest Points និងភ្ជាប់ទ្រឹស្តីទៅនឹងបញ្ហាប្រឈមក្នុងសង្គម/វិជ្ជាជីវៈ។
-     • ជំហានទី ៣ (១០%): គ្រូចោទសំណួរតម្រង់ទិស ៤ សំណួរ និងប្រគល់ «សន្លឹកបេសកកម្មដោះស្រាយបញ្ហា (Problem Challenge Scenario)» ជាក់ស្តែងមួយដែលមានឧបសគ្គស្មុគស្មាញ${titleStr}។
+     • ជំហានទី ៣ (១០%): គ្រូសង្ខេបទ្រឹស្តីស្នូលរហ័ស ៥-១០ នាទី បំភ្លឺចម្ងល់ និងប្រគល់ «សន្លឹកបេសកកម្មដោះស្រាយបញ្ហា (Problem Challenge Scenario)» ជាក់ស្តែង${titleStr} (ហាមដាក់សំណួរពិភាក្សាក្រុមវែងក្នុងជំហាននេះ)។
      • ជំហានទី ៤ (៧៥% - CORE ACTIVE LEARNING): ត្រូវរៀបចំជា ៤ ដំណាក់កាល PBL យ៉ាងច្បាស់លាស់៖
-       + ដំណាក់កាល ១ (វិភាគបញ្ហា & ស្វែងរកឫសគល់): ក្រុមនីមួយៗវិភាគសេណារីយ៉ូបញ្ហា កំណត់ឫសគល់ និងទិន្នន័យចាំបាច់ [ការគិតស៊ីជម្រៅ]
+       + ដំណាក់កាល ១ (ការពិភាក្សាក្រុម HOTS & វិភាគបញ្ហា): គ្រូចោទសំណួរពិភាក្សាក្រុម ៣–៤ សំណួរ HOTS, សិស្សប្រើ Think-Pair-Share វិភាគសេណារីយ៉ូបញ្ហា កំណត់ឫសគល់ និងទិន្នន័យចាំបាច់ [ការគិតស៊ីជម្រៅ]
        + ដំណាក់កាល ២ (បង្កើតសម្មតិកម្ម & ដំណោះស្រាយច្នៃប្រឌិត): សហការរៀបចំយុទ្ធសាស្ត្រដោះស្រាយ និងសរសេរផែនការសកម្មភាពលើ ${boardDesc} [ការសហការ & ភាពច្នៃប្រឌិត]
        + ដំណាក់កាល ៣ (ការពារដំណោះស្រាយ & ដេញដោល): តំណាងក្រុមឡើងការពារដំណោះស្រាយ ឆ្លើយតបសំណួរជំទាស់ពីក្រុមដទៃ [ការប្រាស្រ័យទាក់ទង]
        + ដំណាក់កាល ៤ (វាយតម្លៃ & សំយោគក្បួន): វាយតម្លៃដំណោះស្រាយតាម Rubric ៤ កម្រិត និងគ្រូជួយសំយោគក្បួនដោះស្រាយរួមថ្នាក់
@@ -7961,9 +7961,9 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
    - រៀបចំដំណើរការក្នុងថ្នាក់ដោយប្រើបច្ចេកទេស Jigsaw និងផែនទីគំនិតឱ្យមានអន្តរកម្មកម្រិតខ្ពស់បំផុត៖
      • ជំហានទី ១ (៣%): រដ្ឋបាលថ្នាក់ និងរៀបចំតុក្រុម។
      • ជំហានទី ២ (៧%): ពិនិត្យលទ្ធផល Pre-Test ស្រាយចម្ងល់ Muddiest Points និងផ្ទៀងផ្ទាត់ចំណេះដឹងជាមូលដ្ឋាន។
-     • ជំហានទី ៣ (១០%): គ្រូចោទសំណួរគន្លឹះ ៤ សំណួរ បែងចែកសិស្សជា «ក្រុមដើម (Home Groups)» រួចបញ្ជូនតំណាងទៅកាន់ «ក្រុមអ្នកជំនាញ (Expert Groups)» តាមប្រធានបទរងនៃមេរៀន${titleStr}។
+     • ជំហានទី ៣ (១០%): គ្រូសង្ខេបខ្លឹមសារស្នូលរហ័ស បែងចែកសិស្សជា «ក្រុមដើម (Home Groups)» និងប្រគល់ប្រធានបទរងទៅកាន់ «ក្រុមអ្នកជំនាញ (Expert Groups)»${titleStr}។
      • ជំហានទី ៤ (៧៥% - CORE ACTIVE LEARNING): ត្រូវរៀបចំជា ៤ ដំណាក់កាលសហការស៊ីជម្រៅ៖
-       + ដំណាក់កាល ១ (ក្រុមអ្នកជំនាញស្រាវជ្រាវស៊ីជម្រៅ): Expert Groups ប្រជុំវិភាគឯកសារ ស្វែងយល់ផ្នែកជំនាញរបស់ខ្លួន និងរៀបចំយុទ្ធសាស្ត្របង្រៀនបន្ត [ការគិតស៊ីជម្រៅ]
+       + ដំណាក់កាល ១ (ក្រុមអ្នកជំនាញពិភាក្សាសំណួរ HOTS & ស្រាវជ្រាវស៊ីជម្រៅ): គ្រូដាក់សំណួរពិភាក្សាក្រុម ៣–៤ សំណួរ HOTS ឱ្យ Expert Groups ប្រជុំវិភាគឯកសារ ស្វែងយល់ផ្នែកជំនាញ និងរៀបចំយុទ្ធសាស្ត្របង្រៀនបន្ត [ការគិតស៊ីជម្រៅ]
        + ដំណាក់កាល ២ (ត្រឡប់ទៅក្រុមដើមដើម្បីបង្រៀនគ្នា - Jigsaw Sharing): សមាជិកត្រឡប់ទៅ Home Groups វិញ បង្រៀនគ្នាទៅវិញទៅមកលើគ្រប់ផ្នែកនៃមេរៀន [ការប្រាស្រ័យទាក់ទង & សហការ]
        + ដំណាក់កាល ៣ (សំយោគគំនិតរួមលើ Concept Map): ក្រុមដើមរួមគ្នាចងក្រងជា «ផែនទីគំនិតរួម (Comprehensive Concept Map)» លើ  [ភាពច្នៃប្រឌិត]
        + ដំណាក់កាល ៤ (Gallery Walk & វាយតម្លៃគ្នាទៅវិញទៅមក):  ផ្តល់ Feedback និងវាយតម្លៃតាម Rubric
@@ -7989,7 +7989,7 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
    - ដោយសារដំណាក់កាល "I Do" (ការពន្យល់ទ្រឹស្តីមូលដ្ឋាន) សិស្សបានរៀនតាមវីដេអូមុនម៉ោងរួចហើយ ម៉ោងក្នុងថ្នាក់ត្រូវប្រែក្លាយទៅជា "Advanced We Do" និង "Intensive You Do (៧៥%)"៖
      • ជំហានទី ១ (៣%): រដ្ឋបាលថ្នាក់ និងរៀបចំសណ្ដាប់ធ្នាប់។
      • ជំហានទី ២ (៧%): ត្រួតពិនិត្យ Pre-Test ស្រាយចម្ងល់ Muddiest Points និងធ្វើ Mini-Modeling (I Do បំភ្លឺចំណុចពិបាកបំផុត ២-៣ នាទី)។
-     • ជំហានទី ៣ (១០%): ដំណាក់កាល Guided Practice (We Do) គ្រូនាំសិស្សអនុវត្តគំរូលំហាត់គន្លឹះរួមគ្នា ៤ សំណួរ ដើម្បីពង្រឹងក្បួនខ្នាត${titleStr}។
+     • ជំហានទី ៣ (១០%): ដំណាក់កាល Guided Practice (We Do) គ្រូនាំសិស្សអនុវត្តគំរូលំហាត់គន្លឹះរួមគ្នា ១–២ លំហាត់ខ្លីៗ ដើម្បីពង្រឹងក្បួនខ្នាត${titleStr} និងប្រគល់បេសកកម្មក្រុម។
      • ជំហានទី ៤ (៧៥% - CORE ACTIVE LEARNING): ដំណាក់កាល Intensive Independent & Collaborative Practice (You Do)៖
        + ដំណាក់កាល ១ (អនុវត្តជាគូ): សិស្សដោះស្រាយលំហាត់កម្រិតមធ្យមជាដៃគូ និងត្រួតពិនិត្យចម្លើយគ្នាទៅវិញទៅមក
        + ដំណាក់កាល ២ (អនុវត្តកម្រិតខ្ពស់ជាក្រុម): ដោះស្រាយលំហាត់ស្មុគស្មាញ ឬស្ថានភាពអនុវត្តជាក់ស្តែងលើ  [ការដោះស្រាយបញ្ហា]
@@ -8004,9 +8004,9 @@ function getMethodPedagogicalPrompt(method, isFlipped, isBd, lessonTitle = '', t
    - អនុវត្តយ៉ាងម៉ឺងម៉ាត់នូវគោលការណ៍ TTT 30% / STT 70% និងជំនាញសតវត្សទី២១ (4Cs)៖
      • ជំហានទី ១ (៣%): រដ្ឋបាលថ្នាក់ និងរៀបចំសណ្ដាប់ធ្នាប់។
      • ជំហានទី ២ (៧%): សិស្សជាអ្នកលើកឡើង Muddiest Points ពីផ្ទះ គ្រូដើរតួជាអ្នកសម្របសម្រួល (Facilitator) បំផុសឱ្យសិស្សឆ្លើយបំភ្លឺគ្នាទៅវិញទៅមក។
-     • ជំហានទី ៣ (១០%): គ្រូចោទសួរ ៤ សំណួរដាស់ការត្រិះរិះ និងប្រគល់កិច្ចការស្វ័យសិក្សាជាក្រុម${titleStr}។
+     • ជំហានទី ៣ (១០%): គ្រូសង្ខេបទ្រឹស្តីស្នូលរហ័ស បំភ្លឺចម្ងល់ និងប្រគល់បេសកកម្មពិភាក្សាស៊ីជម្រៅជាក្រុម${titleStr} (ហាមដាក់សំណួរពិភាក្សាវែងក្នុងជំហាននេះ)។
      • ជំហានទី ៤ (៧៥% - CORE ACTIVE LEARNING): សិស្សគ្រប់គ្រងការរៀនដោយខ្លួនឯង (Learner Autonomy)៖
-       + ដំណាក់កាល ១ (រិះរកដោយស្វ័យភាព): ក្រុមសិស្សពិភាក្សា វិភាគទិន្នន័យ និងស្រង់ខ្លឹមសារដោយសេរីតាមទស្សនៈផ្ទាល់ខ្លួន [ការគិតស៊ីជម្រៅ]
+       + ដំណាក់កាល ១ (ពិភាក្សាសំណួរ HOTS & រិះរកដោយស្វ័យភាព): គ្រូដាក់សំណួរពិភាក្សាក្រុម ៣–៤ សំណួរ HOTS, ក្រុមសិស្សពិភាក្សា វិភាគទិន្នន័យ និងស្រង់ខ្លឹមសារដោយសេរីតាមទស្សនៈផ្ទាល់ខ្លួន [ការគិតស៊ីជម្រៅ]
        + ដំណាក់កាល ២ (សហការផលិតស្នាដៃ): ផលិតលទ្ធផលរួមលើ  ដោយបែងចែកតួនាទីច្បាស់លាស់ [ការសហការ]
        + ដំណាក់កាល ៣ (បទបង្ហាញដឹកនាំដោយសិស្ស): សិស្សដឹកនាំការធ្វើបទបង្ហាញ និងសួរសំណួរដេញដោលគ្នា [ការប្រាស្រ័យទាក់ទង]
        + ដំណាក់កាល ៤ (ការឆ្លុះបញ្ចាំងរួម): ឆ្លុះបញ្ចាំងលើដំណើរការរៀន (Metacognition) និងវាយតម្លៃតាម Rubric
@@ -8307,29 +8307,38 @@ function getDeliveryModePedagogicalPrompt(deliveryMode, onlinePlatform, isFlippe
   return '';
 }
 
-function getHotsGroupDiscussionPromptRule(isEn = false, isBd = false) {
-  const targetSection = isBd
-    ? (isEn ? 'Stage 1 Essential Questions & Stage 3 Explore/Reflect Group Discussions' : 'សំណួរគន្លឹះដំណាក់កាលទី ១ និងការពិភាក្សាក្រុមដំណាក់កាលទី ៣')
-    : (isEn ? 'Group Discussion Activities (Steps 3 & 4)' : 'សកម្មភាពពិភាក្សាជាក្រុម (ជំហានទី ៣ និងទី ៤)');
+function getHotsGroupDiscussionPromptRule(isEn = false, isBd = false, isFlipped = false) {
+  let targetSection;
+  let placementNote = '';
+  if (isBd) {
+    targetSection = isEn ? 'Stage 1 Essential Questions & Stage 3 Explore/Reflect Group Discussions' : 'សំណួរគន្លឹះដំណាក់កាលទី ១ និងការពិភាក្សាក្រុមដំណាក់កាលទី ៣';
+  } else if (isFlipped) {
+    targetSection = isEn ? 'Group Discussion Activities strictly in Step 4 (75% Core Active Learning)' : 'សកម្មភាពពិភាក្សាជាក្រុមស្នូលក្នុង **ជំហានទី ៤ (៧៥% Core Active Learning)**';
+    placementNote = isEn
+      ? '\nCRITICAL STEP PLACEMENT (FLIPPED CLASSROOM): Keep Step 3 (10%) STRICTLY BRIEF (5-10 min mini-synthesis + mission handover ONLY). NEVER put the 3–4 HOTS group discussion questions, Think-Pair-Share, or full Q&A into Step 3 — place ALL of them inside **Step 4 (75%)** where 75-80% of class time takes place!'
+      : '\n⚠️ ការបែងចែកជំហានដាច់ខាត (FLIPPED CLASSROOM): ជំហានទី ៣ (១០%) ត្រូវរក្សាឱ្យខ្លីបំផុត (សង្ខេបទ្រឹស្តីស្នូល ៥-១០ នាទី + ប្រគល់បេសកកម្មក្រុមប៉ុណ្ណោះ) — **ហាមដាច់ខាតដាក់សំណួរពិភាក្សាក្រុម ៣–៤ សំណួរ ចូលក្នុងជំហានទី ៣**! រាល់សំណួរពិភាក្សាក្រុម HOTS, Think-Pair-Share, ចម្លើយគំរូ និងសំណួរជំនួយគ្រូទាំងអស់ ត្រូវដាក់នៅក្នុង **ជំហានទី ៤ (៧៥%)** ទាំងស្រុង!';
+  } else {
+    targetSection = isEn ? 'Group Discussion Activities in Step 3 (60% Core New Lesson) & Step 4 (15%)' : 'សកម្មភាពពិភាក្សាជាក្រុមក្នុង **ជំហានទី ៣ (៦០% មេរៀនថ្មី)** និង **ជំហានទី ៤ (១៥%)**';
+  }
 
   if (isEn) {
     return `
 ═══════════════════════════════════════════════════
 🧠 GROUP DISCUSSION QUESTIONING STANDARD (>= 70% HOTS & REVISED BLOOM'S RUBRIC):
 ═══════════════════════════════════════════════════
-Apply ALL 4 criteria cleanly in ${targetSection}:
+Apply ALL 4 criteria cleanly in ${targetSection}:${placementNote}
 1. >= 70% HOTS Balance: Focus group discussions on 3–4 rich questions where AT LEAST 70% (e.g., 3/4 or 2–3/3) demand Higher-Order Thinking (Analyze, Evaluate, Create/Synthesize), with at most 1 foundational/application (LOTS) question as initial scaffolding. (If uploaded slides specify questions, include them all and elevate authored prompts to >= 70% HOTS.)
 2. Bloom's Action Verb Accuracy: Use true cognitive-demand verbs (Analyze: analyze, compare, contrast, identify root causes; Evaluate: evaluate, justify, critique with evidence; Create: design, propose new solutions, formulate) — NEVER mask rote recall under HOTS verbs.
 3. Constructive Alignment & Teacher Scaffolding: Every discussion question MUST align 100% with the Lesson Objectives and core content. Include brief 1–2 min individual thinking before group sharing (Think-Pair-Share), 1 short probing question cue for stuck groups in teacherActivity, and concise expected key points/answers in contentSummary & studentActivity.
 4. Question Clarity & Clean Format: Write clear, open-ended questions requiring reasoning/evidence ("Why...?", "How...?") tied to real classroom/life context — NEVER write Yes/No closed questions. CRITICAL FORMATTING: NEVER insert Bloom tags like [Analyze], [Evaluate], or [Create] into the printed question text; keep all lesson plan text clean and official.
-5. Concise Actionable Teacher & Student Activities (Left & Right Columns): Keep BOTH teacherActivity and studentActivity as short, punchy action-oriented bullets (1 concise line per action, e.g., "• Teacher opens Google Meet & checks attendance", "• Students join Google Meet & check in"). NEVER write verbose filler (device/hardware/internet speed, long UI button instructions) — keep full discussion questions intact inside "..." in teacherActivity and concise expected student answers in studentActivity.`;
+5. Concise Actionable Teacher Activity (Left Column): Keep teacherActivity as short, punchy action-oriented bullets (1 concise line per action, e.g., "• Teacher opens Google Meet & checks attendance", "• Teacher displays Pre-Test results & clarifies Muddiest Point"). NEVER write verbose filler (hardware/internet speed, long UI button instructions) — keep full discussion questions intact inside "...".`;
   }
 
   return `
 ═══════════════════════════════════════════════════
 🧠 ស្តង់ដារសំណួរពិភាក្សាជាក្រុម (HOTS >= 70% & រូប៊ិកគុណភាព ៤ ចំណុច):
 ═══════════════════════════════════════════════════
-គ្រប់${targetSection} ត្រូវអនុវត្តឱ្យបានម៉ឺងម៉ាត់តាមគោលការណ៍ទាំង ៤ ខាងក្រោម៖
+គ្រប់${targetSection} ត្រូវអនុវត្តឱ្យបានម៉ឺងម៉ាត់តាមគោលការណ៍ទាំង ៤ ខាងក្រោម៖${placementNote}
 ១. សមាមាត្រសំណួរ HOTS >= ៧០% (HOTS Balance): កំណត់សំណួរពិភាក្សាក្រុមត្រឹម ៣–៤ សំណួរស៊ីជម្រៅ (សមាមាត្រពេល ១០–១៥ នាទី) ដែលក្នុងនោះ **យ៉ាងតិច ៧០%** (ឧ. ៣ ក្នុង ៤ សំណួរ ឬ ២-៣ ក្នុង ៣ សំណួរ) ត្រូវជាកម្រិត **HOTS (វិភាគ វាយតម្លៃ បង្កើត/សំយោគ)** និងអនុញ្ញាតត្រឹម ១ សំណួរកម្រិត LOTS/អនុវត្ត ដើម្បីជាជណ្តើរចាប់ផ្តើម។ (បើឯកសារបញ្ចូលមានសំណួរស្រាប់ ត្រូវស្រង់យកទាំងអស់ និងកែសម្រួល/បន្ថែមសំណួរដែលបង្កើតថ្មីឱ្យគ្រប់ >= ៧០% HOTS)។
 ២. ភាពសុក្រឹតនៃកិរិយាសព្ទប្ល៊ូម (Revised Bloom's Verb Accuracy): ប្រើកិរិយាសព្ទសកម្មត្រឹមត្រូវដែលទាមទារការគិតស៊ីជម្រៅពិត (មិនមែនគ្រាន់តែចម្លងពីសៀវភៅ)៖
    • វិភាគ: វិភាគ, ប្រៀបធៀប, បែងចែកភាពខុសគ្នា, ស្វែងរកមូលហេតុ, បង្ហាញទំនាក់ទំនង
@@ -8337,7 +8346,7 @@ Apply ALL 4 criteria cleanly in ${targetSection}:
    • បង្កើត/សំយោគ: បង្កើត, រចនា, រៀបចំផែនការ, ស្នើដំណោះស្រាយថ្មី, កែច្នៃ
 ៣. ភាពស៊ីសង្វាក់នឹងមេរៀន & គន្លឹះសម្របសម្រួល (Alignment & Scaffolding): រាល់សំណួរត្រូវឆ្លើយតប ១០០% នឹងវត្ថុបំណង និងខ្លឹមសារមេរៀន។ ក្នុងប្រអប់ [សកម្មភាពគ្រូ] ត្រូវបញ្ជាក់ការទុកពេលគិតជាបុគ្គល ១-២ នាទីមុនពិភាក្សាក្រុម (Think-Pair-Share) ព្រមទាំងភ្ជាប់ **«សំណួរជំនួយ»** ខ្លី ១ ពេលសិស្សជាប់គាំង; ក្នុងប្រអប់ [ខ្លឹមសារ] ត្រូវមានចម្លើយគំរូ និងគន្លឹះតម្រង់ទិសគ្រូគ្រប់លេខរៀង; និងក្នុង [សកម្មភាពសិស្ស] ត្រូវមានចម្លើយរំពឹងទុកសង្ខេបខ្លីៗ។
 ៤. ភាពច្បាស់លាស់ & រក្សាទម្រង់ផ្លូវការស្អាត (Clarity & Clean Format): ប្រើភាសាខ្មែរខ្លី ច្បាស់ ផ្សារភ្ជាប់បរិបទថ្នាក់រៀន/សង្គមពិត។ **ហាមដាច់ខាត** សំណួរបិទដែលឆ្លើយត្រឹម «បាទ/ចាស» ឬ «ទេ» (ត្រូវបើកចំហឱ្យបញ្ចេញហេតុផល ភស្តុតាង)។ **⚠️ វិធានទម្រង់ស្អាត៖ ហាមដាច់ខាតសរសេរស្លាក [...] ដូចជា [វិភាគ] [វាយតម្លៃ] ឬ [បង្កើត] ជាប់នឹងសំណួរក្នុងតារាងកិច្ចតែងការ — រក្សាទម្រង់សំណួរផ្លូវការស្អាតសម្រាប់ Print និង Export Word!**
-៥. សកម្មភាពគ្រូ និងសកម្មភាពសិស្សសង្ខេបខ្លីៗ ចំចំណុចគោល (Concise Teacher & Student Activity - ជួរឈរឆ្វេង និងស្តាំ): រាល់ចំណុចក្នុងប្រអប់ [សកម្មភាពគ្រូ] និង [សកម្មភាពសិស្ស] ត្រូវសរសេរជា **ចំណុចគោលខ្លីៗ ១ បន្ទាត់ច្បាស់ៗ ស្រឡះល្អ** (ឧ. «• គ្រូបើក Google Meet និងពិនិត្យវត្តមាន», «• សិស្សចូល Google Meet និងកត់ត្រាវត្តមាន», «• សិស្សឆ្លើយតបតាម Chat Storm និងលើកចម្ងល់ Muddiest Point»)។ **ហាមសរសេររាយរ៉ាប់វែងអន្លាយ** (ដូចជា ទូរស័ព្ទដៃ កុំព្យូទ័រ អ៊ីនធឺណិត កាសស្តាប់ Headset ឬពន្យល់របៀបចុចប៊ូតុងលម្អិត) — លើកលែងតែសំណួរពិភាក្សាក្រុមក្នុង «...» (ជួរគ្រូ) និងចម្លើយរំពឹងទុកសង្ខេប (ជួរសិស្ស)!`;
+៥. សកម្មភាពគ្រូសង្ខេបខ្លីៗ ចំចំណុចគោល (Concise Teacher Activity - ជួរឈរខាងឆ្វេង): រាល់ចំណុចក្នុងប្រអប់ [សកម្មភាពគ្រូ] ត្រូវសរសេរជា **ចំណុចគោលខ្លីៗ ១ បន្ទាត់ច្បាស់ៗ** (ឧ. «• គ្រូបើក Google Meet និងពិនិត្យវត្តមាន», «• គ្រូបង្ហាញលទ្ធផល Pre-Test និងស្រាយចម្ងល់ Muddiest Point»)។ **ហាមសរសេររាយរ៉ាប់វែងអន្លាយ** (ដូចជា កុំព្យូទ័រ អ៊ីនធឺណិតល្បឿនលឿន ឬពន្យល់របៀបចុចប៊ូតុងលម្អិត) — លើកលែងតែសំណួរពិភាក្សាក្រុមក្នុង «...» ដែលត្រូវរក្សាឱ្យបានពេញលេញ!`;
 }
 
 // ==========================================================================
@@ -8807,7 +8816,7 @@ async function generateWithGroqAPI(params) {
   const totalMin = parseDurationToMinutes(params.duration);
   const stepTimeHints = calculateStepDurations(params.duration, isFlipped ? 'flipped' : (isBd ? 'backward_design' : 'standard'));
 
-  const methodPrompt = getMethodPedagogicalPrompt(params.method, isFlipped, isBd, params.lessonTitle, params.techniques, params.subject, params.duration) + getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, isFlipped) + getHotsGroupDiscussionPromptRule((params.language === 'en' || state.language === 'en'), isBd);
+  const methodPrompt = getMethodPedagogicalPrompt(params.method, isFlipped, isBd, params.lessonTitle, params.techniques, params.subject, params.duration) + getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, isFlipped) + getHotsGroupDiscussionPromptRule((params.language === 'en' || state.language === 'en'), isBd, isFlipped);
   const isEn = (params.language === 'en' || state.language === 'en');
   const targetLang = isEn ? 'ENGLISH (all content, objectives, pedagogical steps, materials, and activities MUST be written 100% in English)' : 'Khmer';
   const cleanMethod = (params.method && !params.method.includes('សិស្សមជ្ឈមណ្ឌល') && !params.method.toLowerCase().includes('student-centered')) ? params.method : (isEn ? '5E Instructional Model' : 'វិធីសាស្ត្រ 5E Instructional Model');
@@ -8876,7 +8885,7 @@ async function generateWithOpenRouterAPI(params) {
   const apiKey = (state.geminiApiKey || getActiveGeminiApiKey() || localStorage.getItem('gemini_api_key') || '').trim();
   const isFlipped = isFlippedLearningRequest(params);
   const isBd = !isFlipped && isBackwardDesignRequest(params);
-  const methodPrompt = getMethodPedagogicalPrompt(params.method, isFlipped, isBd, params.lessonTitle, params.techniques, params.subject, params.duration) + getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, isFlipped) + getHotsGroupDiscussionPromptRule((params.language === 'en' || state.language === 'en'), isBd);
+  const methodPrompt = getMethodPedagogicalPrompt(params.method, isFlipped, isBd, params.lessonTitle, params.techniques, params.subject, params.duration) + getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, isFlipped) + getHotsGroupDiscussionPromptRule((params.language === 'en' || state.language === 'en'), isBd, isFlipped);
   const isEn = (params.language === 'en' || state.language === 'en');
   const targetLang = isEn ? 'ENGLISH (all content, objectives, pedagogical steps, materials, and activities MUST be written 100% in English)' : 'Khmer';
   const cleanMethod = (params.method && !params.method.includes('សិស្សមជ្ឈមណ្ឌល') && !params.method.toLowerCase().includes('student-centered')) ? params.method : (isEn ? '5E Instructional Model' : 'វិធីសាស្ត្រ 5E Instructional Model');
@@ -9162,7 +9171,7 @@ ${totalMin >= 150 ? `• This is an EXTENDED 3-HOUR / WORKSHOP SESSION (${totalM
    ក. កូតាកំណត់ និងការស្រង់សំណួរពីឯកសារ/ស្លាយ (Question Quotas & Exhaustive Extraction):
       - ប្រសិនបើក្នុងឯកសារ ឬស្លាយមេរៀនដែលបាន Upload មានសំណួរស្រាប់ អ្នកត្រូវតែស្រង់យកសំណួរទាំងអស់មកប្រើប្រាស់ឱ្យគ្រប់ ១០០% ដោយហាមដាច់ខាតកាត់ចោល ឬសង្ខេបមកត្រឹម ២ សំណួរ!
       - កូតាកំណត់តាមទម្រង់សកម្មភាពគរុកោសល្យឧត្តមសិក្សា / គរុនិស្សិត៖
-        • [ការពិភាក្សាក្រុម (Group Discussion)]៖ ត្រូវតែមាន ៤ សំណួរពេញលេញ (១. «...?» ២. «...?» ៣. «...?» ៤. «...?») សម្រាប់ចែកក្រុមពិភាក្សា! (បើក្នុងស្លាយមាន ៤ សំណួរ ត្រូវស្រង់យកទាំង ៤ មកប្រើ)
+        • [ការពិភាក្សាក្រុម (Group Discussion - ដាក់ក្នុងជំហានទី ៤ ទាំងស្រុង)]៖ ត្រូវតែមាន ៣–៤ សំណួរ HOTS ពេញលេញ (១. «...?» ២. «...?» ៣. «...?» ៤. «...?») សម្រាប់ចែកក្រុមពិភាក្សានៅជំហានទី ៤ (៧៥%)! (ជំហានទី ៣ ប្រើសម្រាប់សង្ខេបខ្លឹមសារស្នូល និងប្រគល់បេសកកម្មក្រុមប៉ុណ្ណោះ)
         • [ការស្រាវជ្រាវ (Research / Inquiry Tasks)]៖ ត្រូវមានរហូតដល់ ១០ ប្រធានបទជាក់លាក់ ដើម្បីឱ្យគរុនិស្សិតជ្រើសរើសស្រាវជ្រាវតាមក្រុម!
         • [ការសួរឆ្លើយផ្ទាល់មាត់ (Oral Q&A / Whole-class interactive)]៖ ត្រូវមាន ៦ សំណួរជាក់លាក់សម្រាប់គ្រូសួរ-សិស្សឆ្លើយ!
         • [ករណីសិក្សា (Case Studies / Problem Scenarios)]៖ ត្រូវកំណត់ត្រឹម ១ ឬ ២ ករណីសិក្សាជាក់ស្តែងសម្រាប់ក្រុមនិស្សិតវិភាគស៊ីជម្រៅ!
@@ -9192,7 +9201,7 @@ ${totalMin >= 150 ? `• This is an EXTENDED 3-HOUR / WORKSHOP SESSION (${totalM
    - [C - Condition / លក្ខខណ្ឌ]: មធ្យោបាយ ឬវិធីសាស្ត្ររៀន (ឧ. «តាមរយៈការពន្យល់របស់គ្រូ និងការសង្កេតស្លាយ/វីដេអូ», «តាមរយៈការអានឯកសារគោល», «តាមរយៈការអនុវត្តលំហាត់ជាក់ស្តែង និងការពិភាក្សាជាក្រុម», «តាមរយៈការឆ្លុះបញ្ចាំងលើ Exit Ticket»...)
    - [S / D - Standard / ស្ដង់ដារ ឬ កម្រិតកំណត់]: កម្រិតកំណត់នៃការសម្រេចបាន (ឧ. «បានត្រឹមត្រូវ និងក្បោះក្បាយ», «បានយ៉ាងហោចណាស់ ៨០% ត្រឹមត្រូវ», «បានច្បាស់លាស់ឥតខុសឆ្គង», «ប្រកបដោយភាពជឿជាក់ និងស្ទាត់ជំនាញ», «ប្រកបដោយស្មារតីទទួលខុសត្រូវខ្ពស់»)
    ⚠️ ហាមដាច់ខាតសរសេរតែសកម្មភាពកាត់ៗ (ឧ. «ពន្យល់បានពី...») ដោយគ្មានលក្ខខណ្ឌ (Condition: តាមរយៈ...) និងគ្មានស្ដង់ដារ (Standard: បានត្រឹមត្រូវ...)!
-${getMethodPedagogicalPrompt(params.method, true, false, params.lessonTitle, params.techniques, params.subject, params.duration)}${getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, true)}${getHotsGroupDiscussionPromptRule(isEn, false)}
+${getMethodPedagogicalPrompt(params.method, true, false, params.lessonTitle, params.techniques, params.subject, params.duration)}${getDeliveryModePedagogicalPrompt(params.deliveryMode, params.onlinePlatform, true)}${getHotsGroupDiscussionPromptRule(isEn, false, true)}
 
 CRITICAL INSTRUCTIONS FOR AI GENERATION:
 1. Deep Content Analysis: Thoroughly examine the provided lesson content. Extract real definitions, terms, rules, formulas, and examples. Use them everywhere in the plan.
@@ -9263,17 +9272,17 @@ Return ONLY valid JSON matching this schema:
       "stepNumber": 3,
       "stepTitle": "${getMethodStepTitle(3, params.method, true)}",
       "duration": "${stepTimeHints.step3}",
-      "teacherActivity": "ពន្យល់សង្ខេបតែលើគំនិតស្នូល និងក្របខណ្ឌទ្រឹស្តីសំខាន់ៗនៃមេរៀន និងចោទសួរ ៤ សំណួរតម្រង់ទិស",
-      "contentSummary": "ខ្លឹមសារស្នូល និងទ្រឹស្តីគន្លឹះនៃមេរៀន",
-      "studentActivity": "យកចិត្តទុកដាក់ស្តាប់ កត់ត្រាគំនិតសំខាន់ៗ និងសួរសំណួរ"
+      "teacherActivity": "• គ្រូសង្ខេបទ្រឹស្តីស្នូលរហ័ស ៥-១០ នាទី\\n• គ្រូបំភ្លឺចម្ងល់ និងប្រគល់បេសកកម្មពិភាក្សាក្រុម (គ្មានសំណួរពិភាក្សាវែងនៅជំហាននេះ)",
+      "contentSummary": "ខ្លឹមសារស្នូល និងទ្រឹស្តីគន្លឹះសង្ខេបនៃមេរៀន",
+      "studentActivity": "• សិស្សកត់ត្រាគំនិតស្នូល និងទទួលបេសកកម្មក្រុម"
     },
     {
       "stepNumber": 4,
       "stepTitle": "${getMethodStepTitle(4, params.method, true)}",
       "duration": "${stepTimeHints.step4}",
-      "teacherActivity": "[ពិពណ៌នាសកម្មភាពគ្រូយ៉ាងលម្អិតតាមវិធីសាស្ត្រ «${params.method}» ជា ៤ ដំណាក់កាលច្បាស់លាស់ ធានាថាគ្រូដើរតួជា Facilitator ៣០%]...",
-      "contentSummary": "[សង្ខេបខ្លឹមសារសកម្មភាព និងទ្រឹស្តីគន្លឹះ]...",
-      "studentActivity": "[សកម្មភាពសិស្សយ៉ាងសកម្មឆ្លើយតបទៅនឹងវិធីសាស្ត្រ «${params.method}» ជា ៤ ដំណាក់កាលច្បាស់លាស់ ៧០% STT]... [ជំនាញសហការ និងការគិតស៊ីជម្រៅ 4Cs]"
+      "teacherActivity": "[សកម្មភាពគ្រូខ្លីៗ ៣០% TTT តាមវិធីសាស្ត្រ «${params.method}» រួមទាំង Think-Pair-Share សំណួរពិភាក្សាក្រុម HOTS ៣–៤ សំណួរក្នុង «...» និងសំណួរជំនួយ]...",
+      "contentSummary": "[ចម្លើយគំរូ និងគន្លឹះតម្រង់ទិសគ្រូគ្រប់សំណួរតាមលេខរៀង + ខ្លឹមសារសកម្មភាពក្រុម]...",
+      "studentActivity": "[សកម្មភាពសិស្សខ្លីៗ ៧០% STT រួមទាំងចម្លើយរំពឹងទុកសង្ខេប + ការផលិតស្នាដៃ/ការពារបទបង្ហាញ]... [ជំនាញ 4Cs]"
     },
     {
       "stepNumber": 5,
@@ -15973,8 +15982,13 @@ async function executeSingleStepRegenerate() {
   const wantsVisualDiagram = /(រូបភាព|គំនូសតាង|ក្រាហ្វ|ដ្យាក្រាម|រូបគំនូរ|តារាងរូប|គូររូប|diagram|graph|chart|figure|image|picture|visual|svg|plot|draw|illustration)/i.test(userInstruction);
   const stepNoNum = Number(step.stepNumber || (idx + 1));
   const needsHotsRule = (stepNoNum >= 1 && stepNoNum <= 5) || /(hots|៧០%|70%|ពិភាក្សា|សំណួរ|ប្ល៊ូម|bloom|វិភាគ|វាយតម្លៃ|បង្កើត)/i.test(userInstruction);
+  const flippedStep3Note = (isFlipped && stepNoNum === 3 && !/(បន្ថែមសំណួរ|កែសំណួរពិភាក្សា)/i.test(userInstruction))
+    ? (isEn
+      ? '\nNOTE FOR FLIPPED STEP 3 (10%): Keep Step 3 brief (mini-synthesis + mission handover ONLY) and reserve full 3-4 question group discussion for Step 4.'
+      : '\nចំណាំសម្រាប់ Flipped ជំហានទី ៣ (១០%)៖ រក្សាជំហានទី ៣ ឱ្យខ្លីខ្លឹម (សង្ខេបទ្រឹស្តីស្នូល និងប្រគល់បេសកកម្មក្រុមប៉ុណ្ណោះ) ដោយទុកការពិភាក្សាក្រុម HOTS ៣–៤ សំណួរសម្រាប់ជំហានទី ៤។')
+    : '';
   const hotsStepRuleBlock = needsHotsRule
-    ? getHotsGroupDiscussionPromptRule(isEn, plan.templateType === 'backward_design')
+    ? getHotsGroupDiscussionPromptRule(isEn, plan.templateType === 'backward_design', isFlipped) + flippedStep3Note
     : '';
 
   const diagramPromptRules = wantsVisualDiagram ? `
@@ -18891,7 +18905,7 @@ async function checkLicenseStatus() {
 // ==========================================
 // 🔄 CLOUD AUTO-UPDATER SYSTEM
 // ==========================================
-const CURRENT_APP_VERSION = '2.7.10';
+const CURRENT_APP_VERSION = '2.7.11';
 
 function isRemoteVersionNewer(remoteVer, localVer) {
   const parseV = (v) => (String(v || '').match(/\d+/g) || []).map(Number);
