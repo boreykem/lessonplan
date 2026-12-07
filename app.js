@@ -8321,7 +8321,8 @@ Apply ALL 4 criteria cleanly in ${targetSection}:
 1. >= 70% HOTS Balance: Focus group discussions on 3–4 rich questions where AT LEAST 70% (e.g., 3/4 or 2–3/3) demand Higher-Order Thinking (Analyze, Evaluate, Create/Synthesize), with at most 1 foundational/application (LOTS) question as initial scaffolding. (If uploaded slides specify questions, include them all and elevate authored prompts to >= 70% HOTS.)
 2. Bloom's Action Verb Accuracy: Use true cognitive-demand verbs (Analyze: analyze, compare, contrast, identify root causes; Evaluate: evaluate, justify, critique with evidence; Create: design, propose new solutions, formulate) — NEVER mask rote recall under HOTS verbs.
 3. Constructive Alignment & Teacher Scaffolding: Every discussion question MUST align 100% with the Lesson Objectives and core content. Include brief 1–2 min individual thinking before group sharing (Think-Pair-Share), 1 short probing question cue for stuck groups in teacherActivity, and concise expected key points/answers in contentSummary & studentActivity.
-4. Question Clarity & Clean Format: Write clear, open-ended questions requiring reasoning/evidence ("Why...?", "How...?") tied to real classroom/life context — NEVER write Yes/No closed questions. CRITICAL FORMATTING: NEVER insert Bloom tags like [Analyze], [Evaluate], or [Create] into the printed question text; keep all lesson plan text clean and official.`;
+4. Question Clarity & Clean Format: Write clear, open-ended questions requiring reasoning/evidence ("Why...?", "How...?") tied to real classroom/life context — NEVER write Yes/No closed questions. CRITICAL FORMATTING: NEVER insert Bloom tags like [Analyze], [Evaluate], or [Create] into the printed question text; keep all lesson plan text clean and official.
+5. Concise Actionable Teacher Activity (Left Column): Keep teacherActivity as short, punchy action-oriented bullets (1 concise line per action, e.g., "• Teacher opens Google Meet & checks attendance", "• Teacher displays Pre-Test results & clarifies Muddiest Point"). NEVER write verbose filler (hardware/internet speed, long UI button instructions) — keep full discussion questions intact inside "...".`;
   }
 
   return `
@@ -8335,7 +8336,8 @@ Apply ALL 4 criteria cleanly in ${targetSection}:
    • វាយតម្លៃ: វាយតម្លៃ, វិនិច្ឆ័យ, ថ្លឹងថ្លែងគុណសម្បត្តិ-គុណវិបត្តិ, ផ្តល់ហេតុផលគាំទ្រ, រិះគន់ស្ថាបនា
    • បង្កើត/សំយោគ: បង្កើត, រចនា, រៀបចំផែនការ, ស្នើដំណោះស្រាយថ្មី, កែច្នៃ
 ៣. ភាពស៊ីសង្វាក់នឹងមេរៀន & គន្លឹះសម្របសម្រួល (Alignment & Scaffolding): រាល់សំណួរត្រូវឆ្លើយតប ១០០% នឹងវត្ថុបំណង និងខ្លឹមសារមេរៀន។ ក្នុងប្រអប់ [សកម្មភាពគ្រូ] ត្រូវបញ្ជាក់ការទុកពេលគិតជាបុគ្គល ១-២ នាទីមុនពិភាក្សាក្រុម (Think-Pair-Share) ព្រមទាំងភ្ជាប់ **«សំណួរជំនួយ»** ខ្លី ១ ពេលសិស្សជាប់គាំង; ក្នុងប្រអប់ [ខ្លឹមសារ] ត្រូវមានចម្លើយគំរូ និងគន្លឹះតម្រង់ទិសគ្រូគ្រប់លេខរៀង; និងក្នុង [សកម្មភាពសិស្ស] ត្រូវមានចម្លើយរំពឹងទុកសង្ខេបខ្លីៗ។
-៤. ភាពច្បាស់លាស់ & រក្សាទម្រង់ផ្លូវការស្អាត (Clarity & Clean Format): ប្រើភាសាខ្មែរខ្លី ច្បាស់ ផ្សារភ្ជាប់បរិបទថ្នាក់រៀន/សង្គមពិត។ **ហាមដាច់ខាត** សំណួរបិទដែលឆ្លើយត្រឹម «បាទ/ចាស» ឬ «ទេ» (ត្រូវបើកចំហឱ្យបញ្ចេញហេតុផល ភស្តុតាង)។ **⚠️ វិធានទម្រង់ស្អាត៖ ហាមដាច់ខាតសរសេរស្លាក [...] ដូចជា [វិភាគ] [វាយតម្លៃ] ឬ [បង្កើត] ជាប់នឹងសំណួរក្នុងតារាងកិច្ចតែងការ — រក្សាទម្រង់សំណួរផ្លូវការស្អាតសម្រាប់ Print និង Export Word!**`;
+៤. ភាពច្បាស់លាស់ & រក្សាទម្រង់ផ្លូវការស្អាត (Clarity & Clean Format): ប្រើភាសាខ្មែរខ្លី ច្បាស់ ផ្សារភ្ជាប់បរិបទថ្នាក់រៀន/សង្គមពិត។ **ហាមដាច់ខាត** សំណួរបិទដែលឆ្លើយត្រឹម «បាទ/ចាស» ឬ «ទេ» (ត្រូវបើកចំហឱ្យបញ្ចេញហេតុផល ភស្តុតាង)។ **⚠️ វិធានទម្រង់ស្អាត៖ ហាមដាច់ខាតសរសេរស្លាក [...] ដូចជា [វិភាគ] [វាយតម្លៃ] ឬ [បង្កើត] ជាប់នឹងសំណួរក្នុងតារាងកិច្ចតែងការ — រក្សាទម្រង់សំណួរផ្លូវការស្អាតសម្រាប់ Print និង Export Word!**
+៥. សកម្មភាពគ្រូសង្ខេបខ្លីៗ ចំចំណុចគោល (Concise Teacher Activity - ជួរឈរខាងឆ្វេង): រាល់ចំណុចក្នុងប្រអប់ [សកម្មភាពគ្រូ] ត្រូវសរសេរជា **ចំណុចគោលខ្លីៗ ១ បន្ទាត់ច្បាស់ៗ** (ឧ. «• គ្រូបើក Google Meet និងពិនិត្យវត្តមាន», «• គ្រូបង្ហាញលទ្ធផល Pre-Test និងស្រាយចម្ងល់ Muddiest Point»)។ **ហាមសរសេររាយរ៉ាប់វែងអន្លាយ** (ដូចជា កុំព្យូទ័រ អ៊ីនធឺណិតល្បឿនលឿន ឬពន្យល់របៀបចុចប៊ូតុងលម្អិត) — លើកលែងតែសំណួរពិភាក្សាក្រុមក្នុង «...» ដែលត្រូវរក្សាឱ្យបានពេញលេញ!`;
 }
 
 // ==========================================================================
@@ -15970,7 +15972,7 @@ async function executeSingleStepRegenerate() {
   // Detect if teacher specifically asked for an image / graph / diagram / chart / illustration
   const wantsVisualDiagram = /(រូបភាព|គំនូសតាង|ក្រាហ្វ|ដ្យាក្រាម|រូបគំនូរ|តារាងរូប|គូររូប|diagram|graph|chart|figure|image|picture|visual|svg|plot|draw|illustration)/i.test(userInstruction);
   const stepNoNum = Number(step.stepNumber || (idx + 1));
-  const needsHotsRule = (stepNoNum === 3 || stepNoNum === 4) || /(hots|៧០%|70%|ពិភាក្សា|សំណួរ|ប្ល៊ូម|bloom|វិភាគ|វាយតម្លៃ|បង្កើត)/i.test(userInstruction);
+  const needsHotsRule = (stepNoNum >= 1 && stepNoNum <= 5) || /(hots|៧០%|70%|ពិភាក្សា|សំណួរ|ប្ល៊ូម|bloom|វិភាគ|វាយតម្លៃ|បង្កើត)/i.test(userInstruction);
   const hotsStepRuleBlock = needsHotsRule
     ? getHotsGroupDiscussionPromptRule(isEn, plan.templateType === 'backward_design')
     : '';
@@ -18889,7 +18891,7 @@ async function checkLicenseStatus() {
 // ==========================================
 // 🔄 CLOUD AUTO-UPDATER SYSTEM
 // ==========================================
-const CURRENT_APP_VERSION = '2.7.8';
+const CURRENT_APP_VERSION = '2.7.9';
 
 function isRemoteVersionNewer(remoteVer, localVer) {
   const parseV = (v) => (String(v || '').match(/\d+/g) || []).map(Number);
