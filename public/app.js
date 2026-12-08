@@ -1522,11 +1522,11 @@ const PRESET_TEMPLATES = {
     structure: {
       type: "5_steps",
       steps: [
-        { id: 1, name: "ជំហានទី ១ : រដ្ឋបាលថ្នាក់", duration: "២ នាទី", description: "ពិនិត្យអវត្តមាន អនាម័យ និងវិន័យសណ្តាប់ធ្នាប់" },
-        { id: 2, name: "ជំហានទី ២ : រំលឹកមេរៀនចាស់ / ទំនាក់ទំនងមេរៀន", duration: "៥ នាទី", description: "សួរសំណួររំលឹក និងភ្ជាប់ទៅកាន់មេរៀនថ្មី" },
-        { id: 3, name: "ជំហានទី ៣ : ដំណើរការបង្រៀន និងរៀន (មេរៀនថ្មី)", duration: "៣៥ នាទី", description: "សកម្មភាពគ្រូ ខ្លឹមសារមេរៀន និងសកម្មភាពសិស្ស" },
-        { id: 4, name: "ជំហានទី ៤ : ពង្រឹងពុទ្ធិ (វាយតម្លៃ)", duration: "៥ នាទី", description: "សំណួរវាយតម្លៃ ឬលំហាត់សង្ខេបដើម្បីវាស់ស្ទង់ការយល់ដឹង" },
-        { id: 5, name: "ជំហានទី ៥ : បណ្តាំផ្ញើ និងកិច្ចការផ្ទះ", duration: "៣ នាទី", description: "ដាក់កិច្ចការផ្ទះ និងណែនាំឱ្យអានមេរៀនបន្ត" }
+        { id: 1, name: "ជំហានទី ១ : រដ្ឋបាលថ្នាក់", duration: "៣ នាទី (៥%)", description: "ពិនិត្យអវត្តមាន អនាម័យ សណ្ដាប់ធ្នាប់ និងវិន័យថ្នាក់" },
+        { id: 2, name: "ជំហានទី ២ : រំលឹកមេរៀនចាស់ / ទំនាក់ទំនងមេរៀន", duration: "៧ នាទី (១៥%)", description: "សួរសំណួររំលឹកមេរៀនចាស់ និងភ្ជាប់ទំនាក់ទំនងចូលមេរៀនថ្មី" },
+        { id: 3, name: "ជំហានទី ៣ : ដំណើរការបង្រៀន និងរៀន (មេរៀនថ្មី)", duration: "៣០ នាទី (៦០%)", description: "ពន្យល់ខ្លឹមសារស្នូល និងសំណួរពិភាក្សាក្រុម HOTS ៣-៤ សំណួរ (≥៧០%) តម្រឹម ៣ ជួរឈរ" },
+        { id: 4, name: "ជំហានទី ៤ : ពង្រឹងពុទ្ធិ (វាយតម្លៃ)", duration: "៧ នាទី (១៥%)", description: "លំហាត់អនុវត្ត ៧០% STT ការបង្ហាញលើ Flipchart/ក្ដារឆ្នួន និងវាយតម្លៃ" },
+        { id: 5, name: "ជំហានទី ៥ : បណ្តាំផ្ញើ និងកិច្ចការផ្ទះ", duration: "៣ នាទី (៥%)", description: "ឆ្លុះបញ្ចាំង Exit Ticket 3-2-1 ដាក់កិច្ចការផ្ទះ និងណែនាំអានមេរៀនបន្ត" }
       ]
     }
   },
@@ -9519,41 +9519,41 @@ Return ONLY valid JSON:
       "stepNumber": 1,
       "stepTitle": "ជំហានទី ១ : រដ្ឋបាលថ្នាក់",
       "duration": "${stepTimeHints.step1}",
-      "teacherActivity": "• គ្រូពិនិត្យអនាម័យ សណ្ដាប់ធ្នាប់ក្នុងថ្នាក់ និងសម្លៀកបំពាក់សិស្ស\n• គ្រូពិនិត្យវត្តមាន និងកត់ត្រាចំនួនសិស្សអវត្តមានក្នុងបញ្ជីវត្តមាន",
-      "contentSummary": "• ពង្រឹងវិន័យ អនាម័យថ្នាក់រៀន និងបរិស្ថានសិក្សា\n• សម្រង់វត្តមានសិស្សប្រចាំថ្ងៃ",
-      "studentActivity": "• ប្រធានថ្នាក់ឡើងរាយការណ៍ពីចំនួនសិស្សវត្តមាន និងអវត្តមាន\n• សិស្សទាំងអស់អង្គុយតាមកន្លែង រៀបចំសម្ភារសិក្សា និងគោរពវិន័យ"
+      "teacherActivity": "• គ្រូពិនិត្យអនាម័យ សណ្ដាប់ធ្នាប់ក្នុងថ្នាក់ និងសម្លៀកបំពាក់សិស្ស\\n• គ្រូពិនិត្យវត្តមាន និងកត់ត្រាចំនួនសិស្សអវត្តមានក្នុងបញ្ជីវត្តមាន",
+      "contentSummary": "• ពង្រឹងវិន័យ អនាម័យថ្នាក់រៀន និងបរិស្ថានសិក្សា\\n• សម្រង់វត្តមានសិស្សប្រចាំថ្ងៃ",
+      "studentActivity": "• ប្រធានថ្នាក់រាយការណ៍ចំនួនសិស្សវត្តមាន និងអវត្តមាន\\n• សិស្សរៀបចំសម្ភារសិក្សា និងរក្សាសណ្ដាប់ធ្នាប់"
     },
     {
       "stepNumber": 2,
       "stepTitle": "ជំហានទី ២ : រំលឹកមេរៀនចាស់ / ទំនាក់ទំនងមេរៀន",
       "duration": "${stepTimeHints.step2}",
-      "teacherActivity": "• គ្រូសួរសំណួររំលឹកមេរៀនចាស់ទៅកាន់សិស្ស៖\n  «[សរសេរសំណួរជាក់លាក់ពីមេរៀនមុនដែលទាក់ទងនឹង ${params.lessonTitle}]?»\n• គ្រូហៅសិស្ស ២-៣ នាក់ឱ្យឆ្លើយ និងកោតសរសើរ ព្រមទាំងភ្ជាប់ទំនាក់ទំនងចូលមេរៀនថ្មី",
-      "contentSummary": "• ចម្លើយនៃសំណួររំលឹកមេរៀនចាស់៖\n  [សរសេរចម្លើយត្រឹមត្រូវពេញលេញនៃសំណួររំលឹកខាងលើ]\n• ចំណុចតភ្ជាប់គន្លឹះចូលមេរៀនថ្មី៖ ${params.lessonTitle}",
-      "studentActivity": "• សិស្សស្តាប់ និងស្ម័គ្រចិត្តឆ្លើយសំណួររបស់គ្រូ៖\n  - សិស្សឆ្លើយ (ចម្លើយរំពឹងទុក)៖ «[សង្ខេបចម្លើយដែលរំពឹងថាសិស្សនឹងឆ្លើយ ចេញពីខ្លឹមសារខាងលើ]»\n• សិស្សកត់ត្រាចំណុចតភ្ជាប់ចូលក្នុងសៀវភៅ"
+      "teacherActivity": "• គ្រូសួរសំណួររំលឹកមេរៀនចាស់ទៅកាន់សិស្ស៖\\n  «[សរសេរសំណួរជាក់លាក់ពីមេរៀនមុនដែលទាក់ទងនឹង ${params.lessonTitle}]?»\\n• គ្រូហៅសិស្ស ២-៣ នាក់ឆ្លើយ កោតសរសើរ និងភ្ជាប់ទំនាក់ទំនងចូលមេរៀនថ្មី",
+      "contentSummary": "• ចម្លើយនៃសំណួររំលឹកមេរៀនចាស់៖\\n  [សរសេរចម្លើយត្រឹមត្រូវពេញលេញនៃសំណួររំលឹកខាងលើ]\\n• ចំណុចតភ្ជាប់គន្លឹះចូលមេរៀនថ្មី៖ ${params.lessonTitle}",
+      "studentActivity": "• សិស្សស្ដាប់ និងស្ម័គ្រចិត្តឆ្លើយសំណួររំលឹក៖\\n  - សិស្សឆ្លើយ (ចម្លើយរំពឹងទុក)៖ «[សង្ខេបចម្លើយដែលរំពឹងថាសិស្សនឹងឆ្លើយ ចេញពីខ្លឹមសារខាងលើ]»\\n• សិស្សកត់ត្រាចំណុចតភ្ជាប់ចូលសៀវភៅ"
     },
     {
       "stepNumber": 3,
       "stepTitle": "${getMethodStepTitle(3, params.method, false)}",
       "duration": "${stepTimeHints.step3}",
-      "teacherActivity": "• គ្រូសរសេរចំណងជើងមេរៀនលើក្ដារខៀន៖ «${params.lessonTitle}»\n• គ្រូពន្យល់ខ្លឹមសារគន្លឹះ និងសួរសំណួរទៅកាន់សិស្សតាមវិធីសាស្ត្រ «${params.method}»៖\n  ១. «[សំណួរគន្លឹះទី១ នៃមេរៀនថ្មី]?»\n  ២. «[សំណួរគន្លឹះទី២ នៃមេរៀនថ្មី]?»\n• គ្រូបែងចែកសិស្សជាក្រុម ដាក់កិច្ចការពិភាក្សា និងដើរសម្របសម្រួលតាមក្រុម",
-      "contentSummary": "«${params.lessonTitle}»\n• ខ្លឹមសារស្នូល និងចម្លើយនៃសំណួរ៖\n  - ចម្លើយទី១៖ [សរសេរចម្លើយពេញលេញ និយមន័យ ទ្រឹស្តីត្រឹមត្រូវ]\n  - ចម្លើយទី២៖ [សរសេរចម្លើយពេញលេញ រូបមន្ត ឧទាហរណ៍ជាក់ស្ដែង]\n  - [ខ្លឹមសារលម្អិតបន្ថែម ៤-៦ ចំណុចចេញពីមេរៀន]",
-      "studentActivity": "• សិស្សកត់ត្រាចំណងជើងមេរៀនចូលក្នុងសៀវភៅ និងយកចិត្តទុកដាក់ស្តាប់ការពន្យល់\n• សិស្សឆ្លើយសំណួររបស់គ្រូ (ចម្លើយរំពឹងទុក)៖\n  - សិស្សឆ្លើយ៖ «[សង្ខេបចម្លើយរំពឹងទុករបស់សិស្សលើសំណួរទី១ និងទី២ ចេញពីខ្លឹមសារខាងលើ]»\n• សិស្សចូលរួមពិភាក្សាដោះស្រាយកិច្ចការជាក្រុម និងកត់ត្រាខ្លឹមសារត្រឹមត្រូវ"
+      "teacherActivity": "• គ្រូសរសេរចំណងជើងមេរៀន «${params.lessonTitle}» និងពន្យល់សង្ខេបនិយមន័យ/ទ្រឹស្តីស្នូល\\n• គ្រូបែងចែកក្រុម និងចោទសំណួរពិភាក្សាកម្រិតខ្ពស់ HOTS ៣–៤ សំណួរ (≥៧០% វិភាគ/វាយតម្លៃ/បង្កើត) តាមវិធីសាស្ត្រ «${params.method}»៖\\n«១. [សំណួរទី១ ភ្ជាប់វត្ថុបំណង វិភាគ/ប្រៀបធៀប — ហាមសួរបាទ/ទេ]?»\\n«២. [សំណួរទី២ កម្រិតវិភាគ ឬវាយតម្លៃដោយមានហេតុផល/ភស្តុតាង]?»\\n«៣. [សំណួរទី៣ កម្រិតវាយតម្លៃ ឬដោះស្រាយស្ថានភាពជាក់ស្ដែង]?»\\n«៤. [សំណួរទី៤ កម្រិតបង្កើត ឬអនុវត្តចំណេះដឹងក្នុងបរិបទថ្មី]?»\\n• គ្រូអនុវត្ត Think-Pair-Share ដើរសម្របសម្រួលតាមក្រុម និងប្រើសំណួរជំនួយពេលសិស្សជាប់គាំង៖ «[សំណួរជំនួយជំរុញការគិត]?»",
+      "contentSummary": "«${params.lessonTitle}»\\n• ខ្លឹមសារស្នូល និងទ្រឹស្តីគន្លឹះ៖ [សង្ខេបនិយមន័យ ទ្រឹស្តី រូបមន្ត ឬគំនូសតាងគន្លឹះនៃមេរៀន]\\n• ចម្លើយទី១៖ [ចម្លើយពេញលេញត្រឹមត្រូវនៃសំណួរទី១ មានឧទាហរណ៍បញ្ជាក់]\\n• ចម្លើយទី២៖ [ចម្លើយពេញលេញត្រឹមត្រូវនៃសំណួរទី២ មានការវិភាគច្បាស់លាស់]\\n• ចម្លើយទី៣៖ [ចម្លើយពេញលេញត្រឹមត្រូវនៃសំណួរទី៣ មានការវាយតម្លៃ/ភស្តុតាង]\\n• ចម្លើយទី៤៖ [ចម្លើយពេញលេញត្រឹមត្រូវនៃសំណួរទី៤ មានដំណោះស្រាយ/ការអនុវត្តជាក់ស្ដែង]",
+      "studentActivity": "• សិស្សកត់ត្រាចំណងជើងមេរៀន ស្ដាប់ទ្រឹស្តីស្នូល និងគិតបុគ្គល-ពិភាក្សាដៃគូ-ចែករំលែកក្នុងក្រុម (Think-Pair-Share)\\n• សិស្សឆ្លើយ (ចម្លើយរំពឹងទុក)៖\\n- សំណួរទី១៖ [សង្ខេបចម្លើយរំពឹងទុករបស់សិស្សចេញពីចម្លើយទី១]\\n- សំណួរទី២៖ [សង្ខេបចម្លើយរំពឹងទុករបស់សិស្សចេញពីចម្លើយទី២]\\n- សំណួរទី៣៖ [សង្ខេបចម្លើយរំពឹងទុករបស់សិស្សចេញពីចម្លើយទី៣]\\n- សំណួរទី៤៖ [សង្ខេបចម្លើយរំពឹងទុករបស់សិស្សចេញពីចម្លើយទី៤]\\n• តំណាងក្រុមឡើងបង្ហាញលទ្ធផលពិភាក្សា និងសំយោគចំណុចគន្លឹះ [ជំនាញ 4Cs]"
     },
     {
       "stepNumber": 4,
       "stepTitle": "${getMethodStepTitle(4, params.method, false)}",
       "duration": "${stepTimeHints.step4}",
-      "teacherActivity": "• [ពិពណ៌នាសកម្មភាពគ្រូយ៉ាងសកម្មតាមវិធីសាស្ត្រ «${params.method}» ធានាថាគ្រូសម្របសម្រួល ៣០% STT ៧០%]...\n• គ្រូដាក់សំណួរ/កិច្ចការអនុវត្តជាក្រុមលើ Flipchart ឬក្ដារឆ្នួន និងវាយតម្លៃតាម Rubric",
-      "contentSummary": "• ចម្លើយនៃកិច្ចការអនុវត្ត និងដំណោះស្រាយជាក្រុម៖\n  - ចម្លើយ ឬដំណោះស្រាយពេញលេញតាមវិធីសាស្ត្រ\n• ក្បួនគន្លឹះដែលសិស្សត្រូវចងចាំ",
-      "studentActivity": "• [សកម្មភាពសិស្សអនុវត្តយ៉ាងសកម្មតាមវិធីសាស្ត្រ «${params.method}» លើ Flipchart/ក្ដារឆ្នួន ៧០% STT]... [ជំនាញ 4Cs]"
+      "teacherActivity": "• គ្រូដាក់កិច្ចការអនុវត្ត/លំហាត់ពង្រឹងពុទ្ធិតាមវិធីសាស្ត្រ «${params.method}» (TTT ៣០% / STT ៧០%)\\n• គ្រូសម្របសម្រួលការធ្វើបទបង្ហាញលើ Flipchart ឬក្ដារឆ្នួន និងផ្ដល់ព័ត៌មានត្រឡប់តាម Rubric",
+      "contentSummary": "• ចម្លើយនៃលំហាត់អនុវត្ត និងដំណោះស្រាយជាក្រុម៖\\n  - [សរសេរលំហាត់/ករណីសិក្សាខ្លី និងដំណោះស្រាយត្រឹមត្រូវពេញលេញ]\\n• ក្បួនគន្លឹះដែលសិស្សត្រូវចងចាំ",
+      "studentActivity": "• សិស្សអនុវត្តដោះស្រាយលំហាត់/កិច្ចការពង្រឹងពុទ្ធិលើ Flipchart ឬក្ដារឆ្នួន (៧០% STT) [ជំនាញ 4Cs]\\n• ក្រុមផ្សេងផ្ដល់មតិយោបល់ស្ថាបនា និងកត់ត្រាដំណោះស្រាយត្រឹមត្រូវ"
     },
     {
       "stepNumber": 5,
       "stepTitle": "ជំហានទី ៥ : បណ្តាំផ្ញើ និងកិច្ចការផ្ទះ",
       "duration": "${stepTimeHints.step5}",
-      "teacherActivity": "• គ្រូសង្ខេបចំណុចសំខាន់ៗនៃមេរៀន ${params.lessonTitle} ឡើងវិញ\n• គ្រូដាក់កិច្ចការផ្ទះ៖ «[ពិពណ៌នាលំហាត់ ឬកិច្ចការស្រាវជ្រាវជាក់លាក់]?»\n• គ្រូផ្ដាំផ្ញើអប់រំទូន្មានសីលធម៌ និងការមើលមេរៀនបន្តសម្រាប់ម៉ោងក្រោយ",
-      "contentSummary": "• ចំណុចសំខាន់ៗ ៣-៥ ដែលសិស្សត្រូវចងចាំពីមេរៀន ${params.lessonTitle}\n• កិច្ចការផ្ទះ៖ [សរសេរខ្លឹមសារកិច្ចការផ្ទះឱ្យបានច្បាស់លាស់]\n• បណ្ដាំផ្ញើអប់រំសីលធម៌ និងសុវត្ថិភាព",
-      "studentActivity": "• សិស្សកត់ត្រាកិច្ចការផ្ទះចូលក្នុងសៀវភៅដោយយកចិត្តទុកដាក់\n• សិស្សឆ្លើយបញ្ជាក់ការយល់ដឹង៖ «សិស្សយល់ច្បាស់ពីកិច្ចការផ្ទះ និងសន្យាអនុវត្តឱ្យបានគ្រប់គ្នា»\n• សិស្សរៀបចំសម្ភារ និងជម្រាបលាគ្រូ"
+      "teacherActivity": "• គ្រូឱ្យសិស្សធ្វើការឆ្លុះបញ្ចាំងចុងម៉ោងតាម Exit Ticket 3-2-1 (៣ ចំណុចដែលចេះ, ២ ចំណុចចាប់អារម្មណ៍, ១ សំណួរនៅឆ្ងល់)\\n• គ្រូដាក់កិច្ចការផ្ទះ៖ «[ពិពណ៌នាលំហាត់ ឬកិច្ចការស្រាវជ្រាវជាក់លាក់]?»\\n• គ្រូផ្ដាំផ្ញើអប់រំសីលធម៌ និងណែនាំអានមេរៀនបន្តសម្រាប់ម៉ោងក្រោយ",
+      "contentSummary": "• ការឆ្លុះបញ្ចាំង Exit Ticket 3-2-1 និងចំណុចសង្ខេបសំខាន់ៗនៃមេរៀន ${params.lessonTitle}\\n• កិច្ចការផ្ទះ៖ [សរសេរខ្លឹមសារកិច្ចការផ្ទះឱ្យបានច្បាស់លាស់]\\n• បណ្ដាំផ្ញើអប់រំសីលធម៌ និងការត្រៀមមេរៀនបន្ទាប់",
+      "studentActivity": "• សិស្សសរសេរ Exit Ticket 3-2-1 ប្រគល់ជូនគ្រូមុនចេញពីថ្នាក់\\n• សិស្សកត់ត្រាកិច្ចការផ្ទះ និងបញ្ជាក់ការយល់ដឹងពីការអនុវត្តនៅផ្ទះ\\n• សិស្សរៀបចំសម្ភារ និងជម្រាបលាគ្រូ"
     }
   ]
 }`;
@@ -9583,9 +9583,9 @@ ${isFlipped ? `2. UNIVERSITY / TEACHER EDUCATION COLLEGE (TEC) QUESTIONING QUOTA
    - ការពិភាក្សាក្រុម (Group Discussion): Must have EXACTLY 4 comprehensive questions (១. «...?» ២. «...?» ៣. «...?» ៤. «...?»). If 4 questions exist in the uploaded slides, use all 4 verbatim!
    - ការស្រាវជ្រាវ (Research / Investigative Topics): Must provide up to 10 specific topics (១ ដល់ ១០) for student groups to choose from.
    - ការសួរឆ្លើយផ្ទាល់មាត់ (Oral Q&A): Must formulate 6 specific questions for teacher-student interaction.
-   - ករណីសិក្សា (Case Studies): Provide 1 to 2 detailed real-life scenario case studies.` : `2. ដំណើរការជាក់លាក់ ខ្លីៗ និងងាយយល់បំផុត (CONCISE, ACTIONABLE CLASSROOM ACTIVITIES & PROBLEM-POSING):
-   - ជំហានទី ៣ & ទី ៤: ត្រូវផ្តោតលើ «ការដាក់បញ្ហា (Problem-Posing)» ការពន្យល់ក្បួនខ្នាត និងការចោទសួរសំណួរគន្លឹះខ្លីៗ ២-៣ សំណួរ ដែលងាយយល់ និងទាក់ទងនឹងខ្លឹមសារមេរៀនដោយផ្ទាល់!
-   - ហាមដាច់ខាតសរសេរពាក្យស្មុគស្មាញ ឬរាយបញ្ជីប្រធានបទច្រើនហួសប្រមាណ។ ត្រូវរៀបចំសកម្មភាពជាក់ស្តែង ខ្លី ខ្លឹម ងាយយល់ និងងាយយកទៅបង្រៀន!
+   - ករណីសិក្សា (Case Studies): Provide 1 to 2 detailed real-life scenario case studies.` : `2. ដំណើរការ ៥ ជំហានស្តង់ដារ MoEYS (៥%-១៥%-៦០%-១៥%-៥% — HOTS STEP 3 & ACTIVE STEP 4):
+   - ជំហានទី ៣ (៦០% — មេរៀនថ្មី): ត្រូវពន្យល់ខ្លឹមសារស្នូល/និយមន័យ/ទ្រឹស្តីជាមុន រួចចោទសំណួរពិភាក្សាក្រុមកម្រិតខ្ពស់ HOTS ចំនួន ៣–៤ សំណួរ (≥៧០% វិភាគ/វាយតម្លៃ/បង្កើត, ហាមសួរបាទ/ទេ) ដែលតម្រឹម ១-ទល់-១ ទាំង ៣ ជួរឈរ («១. ...?» | • ចម្លើយទី១៖ ... | - សំណួរទី១៖ ...)!
+   - ជំហានទី ៤ (១៥% — ពង្រឹងពុទ្ធិ): ផ្តោតលើលំហាត់អនុវត្ត ឬករណីសិក្សាខ្លីៗ ៧០% STT / ៣០% TTT និងវាយតម្លៃដឹងលទ្ធផលជាក់ស្ដែង; ជំហានទី ៥ (៥%): ដាក់ Exit Ticket 3-2-1 និងកិច្ចការផ្ទះច្បាស់លាស់។
    - វត្ថុបំណង៖ វិជ្ជាសម្បទា ១ ចំណុច, បំណិនសម្បទា ១ ចំណុច, ចរិយាសម្បទា ១ ចំណុច (កុំដាក់លើសពី ១ ចំណុចអោយសោះ) ដោយផ្អែកលើក្បួន ACS (Action-Condition-Standard)!`}
 3. 3-COLUMN 1-TO-1 ALIGNMENT:
    - teacherActivity: List every single question clearly inside quotation marks «...» (e.g. «១. ...?», «២. ...?», «៣. ...?», «៤. ...?»).
@@ -13786,23 +13786,35 @@ function renderLessonPlanToA4(data) {
     <div class="doc-lesson-banner">
       ${data.chapter ? `<div><strong>${escapeHtml(data.chapter)}</strong></div>` : ''}
       <div style="font-size: 11.5pt; font-weight: bold; color: #1e293b;">${escapeHtml(data.lessonTitle || '')}</div>
-      ${data.method ? `<div style="font-size: 9.5pt; color: #475569; margin-top: 2px;"><strong>${isEn ? 'Teaching Method:' : 'វិធីសាស្ត្របង្រៀន៖'}</strong> ${escapeHtml(data.method)}</div>` : ''}
+      ${(isBd && data.method) ? `<div style="font-size: 9.5pt; color: #475569; margin-top: 2px;"><strong>${isEn ? 'Teaching Method:' : 'វិធីសាស្ត្របង្រៀន៖'}</strong> ${escapeHtml(data.method)}</div>` : ''}
       ${(data.deliveryMode && data.deliveryMode !== 'in_person') ? `<div style="font-size: 9.5pt; color: #0369a1; margin-top: 2px;"><strong>${isEn ? 'Delivery Mode:' : 'របៀបបង្រៀន៖'}</strong> ${escapeHtml(getDeliveryModeBadgeText(data.deliveryMode, data.onlinePlatform, isEn))}</div>` : ''}
     </div>
   `;
 
-  // Common Signatures HTML
+  // Adaptive Signatures HTML (Higher-Ed/TEC vs Primary/Secondary School)
+  const isHigherEdStd = (() => {
+    const gradeStr = String((data && data.grade) || '').toLowerCase();
+    const schoolStr = String((data && data.school) || '').toLowerCase();
+    return gradeStr.includes('ឆ្នាំទី') || gradeStr.includes('year') || gradeStr.includes('និស្សិត') || gradeStr.includes('គរុនិស្សិត') || gradeStr.includes('ក្រេឌីត') || gradeStr.includes('credit') || gradeStr.includes('tec') || gradeStr.includes('វិទ្យាស្ថាន') || schoolStr.includes('វិទ្យាស្ថាន') || schoolStr.includes('សាកលវិទ្យាល័យ') || schoolStr.includes('មហាវិទ្យាល័យ') || schoolStr.includes('university') || schoolStr.includes('college');
+  })();
+  const stdLeaderRoleHtml = isEn
+    ? (isHigherEdStd ? 'Head of Department / School Management' : 'School Principal / Director')
+    : (isHigherEdStd ? 'ប្រធានដេប៉ាតឺម៉ង់ / គណៈគ្រប់គ្រង' : 'នាយក/នាយិកាសាលា');
+  const stdTeacherRoleHtml = isEn
+    ? (isHigherEdStd ? 'Instructor Signature' : "Teacher's Signature")
+    : (isHigherEdStd ? 'ហត្ថលេខាគ្រូឧទ្ទេស' : 'ហត្ថលេខាគ្រូបង្រៀន');
+
   const signaturesHtml = `
     <!-- Signatures -->
     <div class="doc-footer-signatures">
       <div class="sig-box">
         <div>${isEn ? 'Seen and Approved' : 'បានឃើញ និងឯកភាព'}</div>
-        <div style="font-weight: bold; margin-top: 2px;">${isEn ? 'School Principal / Director' : 'នាយក/នាយិកាសាលា'}</div>
+        <div style="font-weight: bold; margin-top: 2px;">${stdLeaderRoleHtml}</div>
         <div class="sig-space"></div>
       </div>
       <div class="sig-box">
         <div>${escapeHtml(data.dateStr || '')}</div>
-        <div style="font-weight: bold; margin-top: 2px;">${isEn ? "Teacher's Signature" : 'ហត្ថលេខាគ្រូបង្រៀន'}</div>
+        <div style="font-weight: bold; margin-top: 2px;">${stdTeacherRoleHtml}</div>
         <div class="sig-space"></div>
         <div style="font-weight: bold;">${escapeHtml(data.teacher || '')}</div>
       </div>
@@ -14168,7 +14180,7 @@ function renderLessonPlanToA4(data) {
     </div>
 
     <!-- Teaching Method -->
-    <div class="doc-section-title" style="font-size: 11.5pt;">${isEn ? 'III. TEACHING METHODOLOGY' : '៣. វិធីសាស្រ្ដបង្រៀន'}</div>
+    <div class="doc-section-title">${isEn ? 'III. TEACHING METHODOLOGY' : 'III. វិធីសាស្រ្ដបង្រៀន (Teaching Methodology)'}</div>
     <div style="margin-left: 10px; margin-bottom: 12px; font-size: 10pt;">
       ${renderTeachingMethodContent(data.method, '5_steps', isEn, data)}
     </div>
@@ -15234,7 +15246,15 @@ async function handleExportWord(exportOptions = {}) {
       );
     }
 
-    // Signatures Table closing the Lesson Plan
+    // Adaptive Signatures Table closing the Lesson Plan (Higher-Ed/TEC vs Primary/Secondary School)
+    const isHigherEdStdWord = (() => {
+      const gradeStr = String((data && data.grade) || '').toLowerCase();
+      const schoolStr = String((data && data.school) || '').toLowerCase();
+      return gradeStr.includes('ឆ្នាំទី') || gradeStr.includes('year') || gradeStr.includes('និស្សិត') || gradeStr.includes('គរុនិស្សិត') || gradeStr.includes('ក្រេឌីត') || gradeStr.includes('credit') || gradeStr.includes('tec') || gradeStr.includes('វិទ្យាស្ថាន') || schoolStr.includes('វិទ្យាស្ថាន') || schoolStr.includes('សាកលវិទ្យាល័យ') || schoolStr.includes('មហាវិទ្យាល័យ') || schoolStr.includes('university') || schoolStr.includes('college');
+    })();
+    const stdLeaderRoleWord = isHigherEdStdWord ? "ប្រធានដេប៉ាតឺម៉ង់ / គណៈគ្រប់គ្រង" : "នាយក/នាយិកាសាលា";
+    const stdTeacherRoleWord = isHigherEdStdWord ? "ហត្ថលេខាគ្រូឧទ្ទេស" : "ហត្ថលេខាគ្រូបង្រៀន";
+
     docChildren.push(
       new Table({
         width: { size: 100, type: WidthType.PERCENTAGE },
@@ -15246,7 +15266,7 @@ async function handleExportWord(exportOptions = {}) {
                 borders: { top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE } },
                 children: [
                   new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "បានឃើញ និងឯកភាព", size: 22 })] }),
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "នាយក/នាយិកាសាលា", bold: true, size: 22 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: stdLeaderRoleWord, bold: true, size: 22 })] }),
                 ]
               }),
               new TableCell({
@@ -15254,7 +15274,7 @@ async function handleExportWord(exportOptions = {}) {
                 borders: { top: { style: BorderStyle.NONE }, bottom: { style: BorderStyle.NONE }, left: { style: BorderStyle.NONE }, right: { style: BorderStyle.NONE } },
                 children: [
                   new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${data.dateStr || ''}`, size: 22 })] }),
-                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "ហត្ថលេខាគ្រូបង្រៀន", bold: true, size: 22 })] }),
+                  new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: stdTeacherRoleWord, bold: true, size: 22 })] }),
                   new Paragraph({ text: "" }),
                   new Paragraph({ text: "" }),
                   new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `${data.teacher || ''}`, bold: true, size: 22 })] }),
@@ -19066,7 +19086,7 @@ async function checkLicenseStatus() {
 // ==========================================
 // 🔄 CLOUD AUTO-UPDATER SYSTEM
 // ==========================================
-const CURRENT_APP_VERSION = '2.7.13';
+const CURRENT_APP_VERSION = '2.7.14';
 
 function isRemoteVersionNewer(remoteVer, localVer) {
   const parseV = (v) => (String(v || '').match(/\d+/g) || []).map(Number);

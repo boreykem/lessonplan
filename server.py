@@ -2319,7 +2319,7 @@ def add_no_cache_headers(response):
 
 
 
-APP_VERSION = "2.7.13"
+APP_VERSION = "2.7.14"
 APP_RELEASE_DATE = "2026-11-18"
 
 
@@ -3963,15 +3963,15 @@ def export_docx():
             doc.add_paragraph(f"  • {ph}")
         doc.add_paragraph()
 
-        # In-Class Process Table
+        # In-Class Process Table (Exact 3-Column MoEYS Standard Layout with 1-to-1 Q&A Alignment)
         p_steps_h = doc.add_paragraph()
         p_steps_h.add_run("IV. ដំណើរការបង្រៀន និងរៀនក្នុងថ្នាក់ (Teaching Process)").bold = True
         p_steps_h.runs[0].font.size = Pt(12)
 
-        step_table = doc.add_table(rows=1, cols=4)
+        step_table = doc.add_table(rows=1, cols=3)
         step_table.alignment = WD_TABLE_ALIGNMENT.CENTER
         step_table.style = 'Table Grid'
-        headers = ["ជំហាន/ពេល", "សកម្មភាពគ្រូ", "ខ្លឹមសារមេរៀន", "សកម្មភាពសិស្ស"]
+        headers = ["សកម្មភាពគ្រូ", "ខ្លឹមសារ", "សកម្មភាពសិស្ស"]
         for hi, htext in enumerate(headers):
             cell = step_table.cell(0, hi)
             cell.text = htext
@@ -3979,40 +3979,46 @@ def export_docx():
             cell.paragraphs[0].runs[0].bold = True
 
         for step in steps:
-            sub_rows = split_step_into_aligned_rows(step)
-            start_row_idx = len(step_table.rows)
-            for s_idx, sub_row in enumerate(sub_rows):
+            hdr_cells = step_table.add_row().cells
+            hdr_cells[0].text = ""
+            hdr_cells[1].text = f"{step.get('stepTitle', '')} ({step.get('duration', '')})"
+            hdr_cells[1].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+            if hdr_cells[1].paragraphs[0].runs:
+                hdr_cells[1].paragraphs[0].runs[0].bold = True
+            hdr_cells[1]._tc.get_or_add_tcPr().append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="FEF08A"/>'))
+            hdr_cells[2].text = ""
+
+            for sub_row in split_step_into_aligned_rows(step):
                 row_cells = step_table.add_row().cells
-                if s_idx == 0:
-                    row_cells[0].text = f"{step.get('stepTitle', '')}\n({step.get('duration', '')})"
-                    row_cells[0].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
-                    if row_cells[0].paragraphs[0].runs:
-                        row_cells[0].paragraphs[0].runs[0].bold = True
-                row_cells[1].text = sub_row["teacher"]
-                row_cells[2].text = sub_row["content"]
-                if row_cells[2].paragraphs[0].runs:
-                    row_cells[2].paragraphs[0].runs[0].bold = True
-                row_cells[3].text = sub_row["student"]
-            end_row_idx = len(step_table.rows) - 1
-            if end_row_idx > start_row_idx:
-                step_table.cell(start_row_idx, 0).merge(step_table.cell(end_row_idx, 0))
+                row_cells[0].text = sub_row["teacher"]
+                row_cells[1].text = sub_row["content"]
+                if row_cells[1].paragraphs[0].runs:
+                    row_cells[1].paragraphs[0].runs[0].bold = True
+                row_cells[2].text = sub_row["student"]
 
         doc.add_paragraph()
 
     if not is_flipped:
-        # Signatures Table closing the Lesson Plan
+        # Adaptive Signatures Table closing the Lesson Plan (Higher-Ed/TEC vs Primary/Secondary)
+        grade_l = str(data.get("grade", "") or "").lower()
+        school_l = str(data.get("school", "") or "").lower()
+        higher_ed_tokens = ("ឆ្នាំទី", "year", "និស្សិត", "គរុនិស្សិត", "ក្រេឌីត", "credit", "tec", "វិទ្យាស្ថាន", "សាកលវិទ្យាល័យ", "មហាវិទ្យាល័យ", "university", "college")
+        is_higher_ed_std = any(tok in grade_l or tok in school_l for tok in higher_ed_tokens)
+        leader_role_std = "ប្រធានដេប៉ាតឺម៉ង់ / គណៈគ្រប់គ្រង" if is_higher_ed_std else "នាយក/នាយិកាសាលា"
+        teacher_role_std = "ហត្ថលេខាគ្រូឧទ្ទេស" if is_higher_ed_std else "ហត្ថលេខាគ្រូបង្រៀន"
+
         sig_table = doc.add_table(rows=1, cols=2)
         sig_table.alignment = WD_TABLE_ALIGNMENT.CENTER
 
         sig_left = sig_table.cell(0, 0)
         p_sl = sig_left.paragraphs[0]
         p_sl.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_sl.add_run("បានឃើញ និងឯកភាព\nនាយក/នាយិកាវិទ្យាស្ថាន / សាលា\n\n\n\n\n").bold = True
+        p_sl.add_run(f"បានឃើញ និងឯកភាព\n{leader_role_std}\n\n\n\n\n").bold = True
 
         sig_right = sig_table.cell(0, 1)
         p_sr = sig_right.paragraphs[0]
         p_sr.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_sr.add_run(f"{data.get('dateStr', '')}\nហត្ថលេខាគ្រូបង្រៀន\n\n\n\n\n{data.get('teacher', '')}").bold = True
+        p_sr.add_run(f"{data.get('dateStr', '')}\n{teacher_role_std}\n\n\n\n\n{data.get('teacher', '')}").bold = True
 
         # Appendix: Pre-Test & Post-Test on the page after signatures
         has_pre = bool(data.get("preTestQCM"))
