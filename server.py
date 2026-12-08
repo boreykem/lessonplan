@@ -2319,7 +2319,7 @@ def add_no_cache_headers(response):
 
 
 
-APP_VERSION = "2.7.14"
+APP_VERSION = "2.7.15"
 APP_RELEASE_DATE = "2026-11-18"
 
 

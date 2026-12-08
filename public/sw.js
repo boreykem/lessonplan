@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lessonplan-cache-v2714';
+const CACHE_NAME = 'lessonplan-cache-v2715';
 const ASSETS_TO_CACHE = [
   './',
   'index.html',

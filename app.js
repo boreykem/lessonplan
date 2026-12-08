@@ -4164,9 +4164,16 @@ function renderPedagogicalQualityScore(data) {
       `;
     }).join('');
 
-    const verdictHtml = aiAudit.overallVerdict
-      ? `<div class="audit-summary-verdict"><strong>🕵️ សេចក្តីវាយតម្លៃរួមពីអធិការកិច្ច AI៖</strong> ${escapeHtml(aiAudit.overallVerdict)}</div>`
+    const isFlippedUi = (data.presetId === 'flipped_learning_5step') || (data.presetId !== 'moeys_standard_5step' && (data.templateType === 'flipped_learning' || data.templateType === 'flipped_classroom'));
+    const isBdUi = !isFlippedUi && (data.presetId === 'backward_design_ubd' || data.templateType === 'backward_design' || Boolean(data.stage1));
+    const isMoeys5StepUi = !isFlippedUi && !isBdUi;
+    const moeysStandardBadgeHtml = isMoeys5StepUi
+      ? `<div style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.76rem; font-weight: 700; color: #1e40af; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px; padding: 3px 10px; margin-bottom: 8px;">🏛️ ${isEn ? 'Audit Standard: MoEYS 5-Step (5%-15%-60%-15%-5%)' : 'ស្តង់ដារវាយតម្លៃ៖ MoEYS ៥ ជំហាន (៥%-១៥%-៦០%-១៥%-៥%)'}</div>`
       : '';
+
+    const verdictHtml = aiAudit.overallVerdict
+      ? `${moeysStandardBadgeHtml}<div class="audit-summary-verdict"><strong>🕵️ សេចក្តីវាយតម្លៃរួមពីអធិការកិច្ច AI៖</strong> ${escapeHtml(aiAudit.overallVerdict)}</div>`
+      : moeysStandardBadgeHtml;
 
     const strengths = Array.isArray(aiAudit.strengths) ? aiAudit.strengths.filter(Boolean) : [];
     const strengthsHtml = strengths.length > 0 ? `
@@ -4471,10 +4478,55 @@ async function runDeepAiPedagogicalAudit(planData, isManualTrigger = false, prev
   renderPedagogicalQualityScore(plan);
 
   const isEn = (state.language === 'en');
-  const isFlipped = (plan.presetId === 'flipped_learning_5step' || plan.templateType === 'flipped_learning');
+  const auditPresetId = plan.presetId || state.selectedPresetId || '';
+  const isFlipped = (auditPresetId === 'flipped_learning_5step') || (auditPresetId !== 'moeys_standard_5step' && (plan.templateType === 'flipped_learning' || plan.templateType === 'flipped_classroom'));
+  const isBd = !isFlipped && ((auditPresetId === 'backward_design_ubd') || (auditPresetId !== 'moeys_standard_5step' && (plan.templateType === 'backward_design' || Boolean(plan.stage1))));
+  const isMoeys5Step = !isFlipped && !isBd;
   const selectedTechs = (Array.isArray(plan.techniques) && plan.techniques.length > 0)
     ? plan.techniques
     : (typeof getSelectedTechniques === 'function' ? getSelectedTechniques() : []);
+
+  // Pre-compute verified step duration ratios ONLY for MoEYS 5-Step (keeps Flipped Classroom 100% untouched)
+  let moeysTimingContextBlock = '';
+  let moeysDeliveryContextLine = '';
+  if (isMoeys5Step) {
+    const totalTargetMins = (typeof parseDurationToMinutes === 'function') ? parseDurationToMinutes(plan.duration || '60') : 60;
+    const stepBreakdown = [];
+    let sumMins = 0;
+    let step3Pct = 0;
+    let step4Pct = 0;
+    (plan.steps || []).forEach((st, idx) => {
+      const sNo = st.stepNumber || (idx + 1);
+      const mins = (typeof parseStepDurationToMinutes === 'function') ? parseStepDurationToMinutes(st.duration) : 0;
+      sumMins += mins;
+      const pct = totalTargetMins > 0 ? Math.round((mins / totalTargetMins) * 100) : 0;
+      if (sNo === 3) step3Pct = pct;
+      if (sNo === 4) step4Pct = pct;
+      stepBreakdown.push(`Step ${sNo}: ${mins}m (${pct}%)`);
+    });
+    const sumAligned = Math.abs(sumMins - totalTargetMins) <= 5;
+    const moeysRatioOk = sumAligned && step3Pct >= 50 && step3Pct <= 70 && step4Pct >= 10 && step4Pct <= 22;
+    moeysTimingContextBlock = `\n- Verified Step Timing (Code-Computed): Total=${totalTargetMins}m (Sum=${sumMins}m) | ${stepBreakdown.join(', ')} -> ${moeysRatioOk ? '✅ COMPLIANT with MoEYS 5%-15%-60%-15%-5% standard (DO NOT penalize Step 3 for being ~60% or Step 4 for being ~15%!)' : '⚠️ Check ratio alignment against MoEYS 5%-15%-60%-15%-5%.'}`;
+    const dMode = plan.deliveryMode || 'in_person';
+    const dPlatform = plan.onlinePlatform ? ` (${plan.onlinePlatform})` : '';
+    moeysDeliveryContextLine = `\n- Delivery Mode: ${dMode === 'online' ? `Online Live Class${dPlatform} — evaluate digital active tools (Breakout Rooms, Google Docs, Padlet, Digital Exit Ticket), NEVER demand physical paper Flipchart A0!` : (dMode === 'hybrid' ? `Hybrid Class${dPlatform} — evaluate blended physical + digital tools.` : 'In-Person Classroom')}`;
+  }
+
+  const evidenceExampleHint = isMoeys5Step
+    ? 'ជំ.៣៖ ពន្យល់ទ្រឹស្តីស្នូល + សំណួរពិភាក្សា HOTS ៤ សំណួរ (បែងចែកដំណាក់កាលរងច្បាស់លាស់)'
+    : 'ជំ.៤៖ បែងចែក ៤ ដំណាក់កាលរង (២០+៤០+៤៥+៣០ នាទី) + ប្រើ Six Thinking Hats';
+
+  const moeysSpecificAuditMandates = isMoeys5Step ? `
+[MoEYS 5-STEP SPECIFIC AUDIT MANDATES — STRICT COMPLIANCE]
+- STEP-NUMBER ACCURACY: Always verify the EXACT step number where the cited evidence actually lives! NEVER claim in feedback that questions/activities are in "ជំហានទី ៤" when your own evidence cites "ជ.៣" (or vice versa).
+- MoEYS 5%-15%-60%-15%-5% TIME ALLOCATION RULE:
+  • Step 3 (~60% of total duration) IS INTENTIONALLY the longest main core lesson (core theory/definitions + 3–4 HOTS group discussion questions + timed sub-phases when >= 45 min). NEVER call Step 3 "too long" (វែងពេក) when it is ~55–65% of total time!
+  • Step 4 (~15% of total duration) IS INTENTIONALLY a shorter consolidation/reinforcement step. NEVER call Step 4 "too short" (ខ្លីពេក) when it is ~12–18% of total time!
+  • WORKLOAD SCOPING CHECK: If Step 4 (~15%) has too many heavy tasks crammed inside (e.g., full group discussion + collaborative writing + Gallery Walk + peer feedback all inside 15%), DO NOT blame the minutes! Instead, advise rebalancing the WORKLOAD: move heavy group discussion/collaborative drafting into Step 3 (60%) and scope Step 4 (15%) to concise consolidation/presentation & formative feedback.
+- MoEYS CORE CHECKLIST:
+  • Objectives: Exactly 1 measurable ACS bullet per domain (Knowledge, Skills, Attitudes).
+  • 3-Column 1-to-1 Alignment: Teacher questions («១. ...?») ↔ Content full answers (• ចម្លើយទី១៖ ...) ↔ Student summarized expected answers (- សំណួរទី១៖ ...).
+  • Step 5 (5%): Must include Exit Ticket 3-2-1 + clear homework (NEVER place Exit Ticket in Steps 2–4).` : '';
 
   const stepsDigest = (plan.steps || []).map((st, idx) => {
     const n = st.stepNumber || (idx + 1);
@@ -4500,7 +4552,7 @@ Audit ONLY the LESSON PLAN content below (DO NOT penalize for missing external P
 
 [EVIDENCE-BASED ANTI-BIAS MANDATE]
 - NEVER inflate scores out of politeness (NO sycophancy) AND NEVER invent trivial nitpicks when all 6 pillars are genuinely strong!
-- For EVERY pillar, you MUST provide a short, concrete "evidence" snippet pointing to specific text/step in the lesson plan (e.g., "ជំ.៤៖ បែងចែក ៤ ដំណាក់កាលរង (២០+៤០+៤៥+៣០ នាទី) + ប្រើ Six Thinking Hats").
+- For EVERY pillar, you MUST provide a short, concrete "evidence" snippet pointing to specific text/step in the lesson plan (e.g., "${evidenceExampleHint}").
 - Scoring calibration:
   • Weak/generic draft: 55–72/100
   • Solid draft with real gaps: 78–89/100
@@ -4510,13 +4562,13 @@ Audit ONLY the LESSON PLAN content below (DO NOT penalize for missing external P
   2. Content & Q&A Accuracy + HOTS 4-Criteria Rubric (20 pts): Are concepts, formulas/examples, and answers scientifically accurate AND do group discussions meet: (a) >= 70% HOTS balance in group discussions (Analyze/Evaluate/Create; >= 40% HOTS overall), (b) genuine Bloom's action verb accuracy (not disguised rote recall), (c) 100% alignment with objectives + expected answer cues, and (d) clear open-ended phrasing demanding reasoning/evidence (NO closed Yes/No questions)? Step Placement Check: For Flipped Classroom, deep HOTS group discussion (3-4 questions) belongs in Step 4 (75%) while Step 3 (10%) stays brief (mini-synthesis & mission handover); for MoEYS 5-Step, group discussion belongs in Step 3 (60%) / Step 4. If lacking HOTS >= 70% or misplaced into Flipped Step 3, flag it in "improvements" with a concrete "fixInstruction" — and remind NOT to insert visible [វិភាគ]/[វាយតម្លៃ]/[បង្កើត] bracket tags in the printed table!
   3. Techniques & Engagement (20 pts): Are the Teaching Method and selected Active Techniques truly orchestrated with concrete 70% STT actions (including brief Think-Pair-Share solo thinking and probing cues, not just name-dropped)?
   4. Materials & Visual Usage (15 pts): Are the Teacher & Student materials listed in Section II ACTUALLY used inside Steps 1–5?
-  5. Pacing & Scaffolding Flow (15 pts): Is workload realistic for each step's minutes (including timed sub-phases for long steps) with logical progression?
-  6. Formative Assessment & Closure (10 pts): Quality of in-class understanding checks, feedback, reflection, and meaningful closure/homework.
+  5. Pacing & Scaffolding Flow (15 pts): Is workload realistic for each step's minutes (including timed sub-phases for long steps) with logical progression?${isMoeys5Step ? ' (For MoEYS 5-Step, respect 5%-15%-60%-15%-5% minutes — evaluate whether activity workload fits each step, NOT whether Step 3 is ~60% or Step 4 is ~15%!)' : ''}
+  6. Formative Assessment & Closure (10 pts): Quality of in-class understanding checks, feedback, reflection, and meaningful closure/homework.${moeysSpecificAuditMandates}
 ${reAuditContextBlock}
 [LESSON PLAN TO AUDIT]
 - Subject: ${plan.subject || ''} | Grade: ${plan.grade || ''} | Duration: ${plan.duration || ''}
 - Lesson Title: ${plan.lessonTitle || ''}
-- Format: ${isFlipped ? 'Flipped Classroom (3%-7%-10%-75%-5%)' : 'MoEYS Standard 5-Step (5%-15%-60%-15%-5%)'}
+- Format: ${isFlipped ? 'Flipped Classroom (3%-7%-10%-75%-5%)' : 'MoEYS Standard 5-Step (5%-15%-60%-15%-5%)'}${moeysTimingContextBlock}${moeysDeliveryContextLine}
 - Teaching Method: ${plan.method || ''}
 - Intended Active Techniques: ${selectedTechs.join(', ') || 'None specified'}
 - Objectives:
@@ -4684,8 +4736,19 @@ async function autoFixAllAuditGaps() {
   else if (apiKey.startsWith('sk-or-')) provider = 'openrouter';
 
   const isEn = (state.language === 'en');
+  const fixPresetId = plan.presetId || state.selectedPresetId || '';
+  const isFlippedFix = (fixPresetId === 'flipped_learning_5step') || (fixPresetId !== 'moeys_standard_5step' && (plan.templateType === 'flipped_learning' || plan.templateType === 'flipped_classroom'));
+  const isBdFix = !isFlippedFix && ((fixPresetId === 'backward_design_ubd') || (fixPresetId !== 'moeys_standard_5step' && (plan.templateType === 'backward_design' || Boolean(plan.stage1))));
+  const isMoeys5StepFix = !isFlippedFix && !isBdFix;
   const audit = plan.aiAuditReport;
   const prevScore = audit.totalScore || 0;
+
+  const moeysFixMetaBlock = isMoeys5StepFix
+    ? `\n- Format: MoEYS Standard 5-Step (5%-15%-60%-15%-5% — Step 3 = 60% core lesson, Step 4 = 15% reinforcement, Step 5 = 5% closure)\n- Delivery Mode: ${plan.deliveryMode === 'online' ? `Online Live Class${plan.onlinePlatform ? ` (${plan.onlinePlatform})` : ''} (use digital tools only, NO physical paper Flipchart A0)` : (plan.deliveryMode === 'hybrid' ? `Hybrid Class${plan.onlinePlatform ? ` (${plan.onlinePlatform})` : ''}` : 'In-Person Classroom')}`
+    : '';
+  const moeysFixWorkloadRule = isMoeys5StepFix
+    ? `\n5b. MoEYS 5-STEP WORKLOAD REBALANCING (CRITICAL): Keep exact original step durations (5%-15%-60%-15%-5%). Place core definitions/theory + 3–4 HOTS group discussion questions (aligned 1-to-1 across all 3 columns: «១. ...?» | • ចម្លើយទី១៖ ... | - សំណួរទី១៖ ...) + timed sub-phases (when Step 3 >= 45 min) inside Step 3 (60%). Scope Step 4 (15%) realistically for concise reinforcement/presentation & formative feedback — if Step 4 was overloaded with too many heavy tasks, shift heavy group discussion/collaborative drafting into Step 3 (60%)! Keep Exit Ticket 3-2-1 + homework strictly in Step 5 (5%).`
+    : '';
 
   // Build exact checklist of every gap across ALL 6 pillars + recommendations
   const pillarGaps = (audit.pillars || [])
@@ -4718,7 +4781,7 @@ ${combinedAuditFeedback || 'Polish objectives measurability, explicit use of all
 
 [LESSON METADATA & MATERIALS (MUST BE USED IN STEPS)]
 - Subject: ${plan.subject || ''} | Grade: ${plan.grade || ''} | Duration: ${plan.duration || ''}
-- Lesson Title: ${plan.lessonTitle || ''}
+- Lesson Title: ${plan.lessonTitle || ''}${moeysFixMetaBlock}
 - Teaching Method: ${plan.method || ''}
 - Active Techniques: ${(plan.techniques || []).join(', ')}
 - Teacher Materials: ${(plan.materials?.teacher || []).join(', ')}
@@ -4735,9 +4798,9 @@ ${JSON.stringify(currentStepsJson, null, 2)}
 2. Keep EXACTLY ${plan.steps.length} steps with their EXACT original stepNumber, stepTitle, and duration!
 3. If any step is long (e.g. >= 45 min), organize it into clear timed sub-phases (e.g., (១) ... [២០ នាទី], (២) ... [៤០ នាទី]...) whose sub-minutes sum to that step's exact duration!
 4. Explicitly weave ALL listed Teacher & Student Materials (e.g., stickers, Flipcharts, Rubrics, handouts) into the actual Teacher & Student activities!
-5. Do NOT overload short steps (e.g., 5 min step should have focused, realistic actions).
+5. Do NOT overload short steps (e.g., 5 min step should have focused, realistic actions).${moeysFixWorkloadRule}
 6. Output Language: ${isEn ? 'Professional Academic English' : 'Standard Formal Khmer (ភាសាខ្មែរផ្លូវការគរុកោសល្យ ១០០% — ហាមប្រើអក្សរថៃ/វៀតណាម/ចិន)'}.
-${getHotsGroupDiscussionPromptRule(isEn, plan.templateType === 'backward_design', (plan.presetId === 'flipped_learning_5step' || plan.templateType === 'flipped_learning'))}
+${getHotsGroupDiscussionPromptRule(isEn, plan.templateType === 'backward_design', isFlippedFix)}
 7. Return ONLY valid JSON with EXACTLY these 2 keys:
 {
   "objectives": {
@@ -19086,7 +19149,7 @@ async function checkLicenseStatus() {
 // ==========================================
 // 🔄 CLOUD AUTO-UPDATER SYSTEM
 // ==========================================
-const CURRENT_APP_VERSION = '2.7.14';
+const CURRENT_APP_VERSION = '2.7.15';
 
 function isRemoteVersionNewer(remoteVer, localVer) {
   const parseV = (v) => (String(v || '').match(/\d+/g) || []).map(Number);
