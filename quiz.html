@@ -442,9 +442,31 @@
     }
 
     // Initialize Quiz from Server / Cloud / URL
+    let classroomSyncConfig = null;
     async function initQuiz() {
       const urlParams = new URLSearchParams(window.location.search);
       const quizId = urlParams.get('id') || urlParams.get('quizId') || urlParams.get('pin');
+      const cbUrl = (urlParams.get('cb') || '').trim();
+      const cbSig = (urlParams.get('sig') || '').trim();
+      const preStuCode = (urlParams.get('stu_code') || '').trim();
+      const preStuName = (urlParams.get('stu_name') || '').trim();
+      if (cbUrl && cbSig) {
+        classroomSyncConfig = { cbUrl, cbSig, stuCode: preStuCode, stuName: preStuName };
+      }
+      if (preStuName || preStuCode) {
+        const nameInp = document.getElementById('inputName');
+        if (nameInp) {
+          nameInp.value = preStuCode && !preStuName.includes(preStuCode)
+            ? `${preStuCode} · ${preStuName}`.trim()
+            : (preStuName || preStuCode);
+          if (cbSig) {
+            nameInp.readOnly = true;
+            nameInp.style.background = '#f0fdf4';
+            nameInp.style.borderColor = '#86efac';
+            nameInp.title = 'បានភ្ជាប់ឈ្មោះដោយស្វ័យប្រវត្តិពីសាលារៀនអនឡាញ';
+          }
+        }
+      }
       let payload = null;
 
       // 1. Fetch from Server / MongoDB Cloud API
@@ -664,7 +686,30 @@
           body: JSON.stringify(payload)
         });
 
-        if (res.ok) {
+        let classroomSynced = false;
+        if (classroomSyncConfig && classroomSyncConfig.cbUrl && classroomSyncConfig.cbSig) {
+          try {
+            const cbRes = await fetch(classroomSyncConfig.cbUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                sig: classroomSyncConfig.cbSig,
+                score: score,
+                total: questions.length,
+                percentage: finalPercentage,
+                quiz_title: quizData.title || ''
+              })
+            });
+            classroomSynced = cbRes.ok;
+          } catch (cbErr) {
+            console.warn('Classroom Hub sync failed:', cbErr);
+          }
+        }
+
+        if (classroomSynced) {
+          statusBadge.className = 'cloud-status-badge cloud-status-success';
+          statusBadge.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> ពិន្ទុរបស់អ្នកត្រូវបានបញ្ជូនចូលប្រព័ន្ធសាលារៀនអនឡាញដោយស្វ័យប្រវត្តិរួចរាល់!';
+        } else if (res.ok) {
           statusBadge.className = 'cloud-status-badge cloud-status-success';
           statusBadge.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> ពិន្ទុរបស់អ្នកត្រូវបានបញ្ជូនចូលតារាងគ្រូរួចរាល់ដោយជោគជ័យ!';
         } else {
