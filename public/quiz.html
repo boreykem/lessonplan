@@ -599,6 +599,7 @@
 
       const questions = quizData.questions || [];
       let score = 0;
+      const wrongItems = [];
 
       questions.forEach((q, idx) => {
         const qNum = q.number || (idx + 1);
@@ -631,6 +632,18 @@
           else if (correct.includes('C') || correct.includes('គ') || correct === '3') rightLetter = 'C';
           else if (correct.includes('D') || correct.includes('ឃ') || correct === '4') rightLetter = 'D';
           document.getElementById('lbl_' + qNum + '_' + rightLetter)?.classList.add('correct-ans');
+          const optsObj = Array.isArray(q.options)
+            ? { A: q.options[0], B: q.options[1], C: q.options[2], D: q.options[3] }
+            : (q.options || {});
+          const khMap = { A: 'ក', B: 'ខ', C: 'គ', D: 'ឃ' };
+          const cTxt = userChoice ? String(optsObj[userChoice] || optsObj[userChoice.toLowerCase()] || '').trim() : '';
+          const rTxt = String(optsObj[rightLetter] || optsObj[rightLetter.toLowerCase()] || '').trim();
+          wrongItems.push({
+            q_no: Number(qNum),
+            question: String(q.question || q.text || ('សំណួរទី ' + qNum)).trim().slice(0, 320),
+            chosen: userChoice ? `${khMap[userChoice] || userChoice}${cTxt ? '៖ ' + cTxt.slice(0, 140) : ''}` : 'មិនបានឆ្លើយ',
+            correct: `${khMap[rightLetter] || rightLetter}${rTxt ? '៖ ' + rTxt.slice(0, 140) : ''}`
+          });
         }
       });
 
@@ -697,7 +710,8 @@
                 score: score,
                 total: questions.length,
                 percentage: finalPercentage,
-                quiz_title: quizData.title || ''
+                quiz_title: quizData.title || '',
+                wrong_items: wrongItems
               })
             });
             classroomSynced = cbRes.ok;
